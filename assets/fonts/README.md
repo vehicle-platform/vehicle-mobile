@@ -1,12 +1,10 @@
-# Bundled fonts (D-130)
+# Bundled fonts (D-130, replaced by D-152 item 6)
 
-Both families are licensed under the SIL Open Font License 1.1 (each `OFL.txt` sits next to its font files). They are bundled as assets and never fetched at runtime.
+Both families are licensed under the SIL Open Font License 1.1 (each `OFL.txt` sits next to its font files). They are bundled as assets and never fetched at runtime, so the app works offline and on web.
 
-| Family | Use | Version / source revision | Licence | Source |
+| Family | Use | Source revision | Licence | Source |
 |---|---|---|---|---|
-| Instrument Sans | text (UI labels, body) | variable font `wdth,wght` as published in google/fonts at commit 0b58fb370093f9a9f4ff785d94405710b79de67c (upstream: Instrument/instrument-sans) | SIL OFL 1.1, copyright 2022 The Instrument Sans Project Authors | https://github.com/google/fonts/tree/main/ofl/instrumentsans , https://github.com/Instrument/instrument-sans |
-| Barlow Semi Condensed | numbers and readouts (Regular, Medium, SemiBold, Bold) | static TTFs as published in google/fonts `ofl/barlowsemicondensed` (upstream: jpt/barlow) | SIL OFL 1.1, copyright 2017 The Barlow Project Authors | https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed , https://github.com/jpt/barlow |
+| Chakra Petch | screen and app-bar titles, the KANTHAKA wordmark (SemiBold 600, Bold 700) | static TTFs from google/fonts `ofl/chakrapetch` at commit ea38d571f5afd617cab890d5e86377c75ced3e99 | SIL OFL 1.1, copyright 2018 The Chakra Petch Project Authors | https://github.com/google/fonts/tree/main/ofl/chakrapetch |
+| Archivo | body text (normal width), numbers and readouts (`wdth` 70, tabular figures), the launch quote | variable font `wdth,wght` from google/fonts `ofl/archivo` at the same commit | SIL OFL 1.1, copyright 2020 The Archivo Project Authors | https://github.com/google/fonts/tree/main/ofl/archivo , https://github.com/Omnibus-Type/Archivo |
 
-Why these two: Instrument Sans is a neutral modern grotesk with full Latin Extended coverage (Turkish letters); Barlow Semi Condensed is a highway-signage derived, semi-condensed face with tabular figures, which suits instrument readouts.
-
-Files are used unmodified. Update by replacing the files and the revision above.
+Both cover the Turkish letters (checked by `test/font_glyph_test.dart`). Files are used unmodified. Update by replacing the files and the revision above.

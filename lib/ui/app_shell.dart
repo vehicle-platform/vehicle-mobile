@@ -425,7 +425,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                     const SizedBox(height: Spacing.xs),
                     Text(
                       l.assistantName.toUpperCase(),
-                      style: textFace(11, FontWeight.w600,
+                      style: titleFace(12, FontWeight.w700,
                           color: context.vehicle.accent, letterSpacing: 1.4),
                     ),
                   ],
