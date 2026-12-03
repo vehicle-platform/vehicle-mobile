@@ -1,12 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:vehicle_defs/vehicle_defs.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'package:vehicle_mobile/l10n/l10n.dart';
 import 'package:vehicle_mobile/models/gps_block.dart';
@@ -17,7 +15,7 @@ import 'package:vehicle_mobile/services/ble_service.dart';
 import 'package:vehicle_mobile/services/session_recorder.dart';
 import 'package:vehicle_mobile/services/session_store.dart';
 import 'package:vehicle_mobile/services/session_upload.dart';
-import 'package:vehicle_mobile/services/recording_activity.dart';
+import 'package:vehicle_mobile/services/ride_session_controller.dart';
 import 'package:vehicle_mobile/ui/shell/shell_scope.dart';
 import 'package:vehicle_mobile/ui/rides/bringup_screen.dart';
 import 'package:vehicle_mobile/ui/rides/ride_history_screen.dart';
@@ -26,8 +24,6 @@ import 'package:vehicle_mobile/ui/telemetry/link_status.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
 import 'package:vehicle_mobile/ui/widgets/common.dart';
 import 'package:vehicle_mobile/ui/widgets/readout.dart';
-
-const String _lastUsedMetaPrefsKey = 'session_recorder.last_used_meta';
 
 const List<String> _weatherOptions = ['dry', 'wet', 'unknown'];
 const List<String> _routeTypeOptions = [
@@ -60,9 +56,14 @@ class RecordScreen extends StatefulWidget {
     required this.bleService,
     this.initiallyConnected = false,
     this.settingsChanged,
+    this.session,
   });
 
   final BleService bleService;
+
+  /// The shared ride session (T86: it also runs from "bike live" while this
+  /// screen is closed). Null: the screen creates and owns one.
+  final RideSessionController? session;
 
   /// BLE state when the screen is created (it is built lazily, possibly after
   /// the connection was made, so the connection stream alone is not enough).
@@ -77,17 +78,15 @@ class RecordScreen extends StatefulWidget {
 }
 
 class _RecordScreenState extends State<RecordScreen> {
+  late final RideSessionController _session;
+  late final bool _ownsSession;
   late final SessionRecorder _recorder;
+  bool _wasRecording = false;
   late final SessionStore _store;
   late final SessionUploader _uploader;
   final AppSettingsStore _settingsStore = const AppSettingsStore();
 
-  StreamSubscription<Uint8List>? _packetSub;
-  StreamSubscription<Uint8List>? _imuPacketSub;
-  StreamSubscription<Uint8List>? _gpsPacketSub;
-  StreamSubscription<Uint8List>? _vehicleSignalPacketSub;
   StreamSubscription<GpsLinkStatus>? _gpsLinkSub;
-  StreamSubscription<int>? _mtuSub;
   StreamSubscription<bool>? _connSub;
   Timer? _tickTimer;
 
@@ -115,7 +114,11 @@ class _RecordScreenState extends State<RecordScreen> {
   @override
   void initState() {
     super.initState();
-    _recorder = SessionRecorder();
+    _ownsSession = widget.session == null;
+    _session = widget.session ??
+        RideSessionController(bleService: widget.bleService);
+    _recorder = _session.recorder;
+    _wasRecording = _recorder.isRecording;
     _store = SessionStore();
     _uploader =
         SessionUploader(documentsDirProvider: _store.documentsDirProvider);
@@ -123,21 +126,10 @@ class _RecordScreenState extends State<RecordScreen> {
     _isConnected = widget.initiallyConnected;
     widget.settingsChanged?.addListener(_loadSettings);
 
-    _packetSub =
-        widget.bleService.rawPacketStream.listen(_recorder.handleRawPacket);
-    _imuPacketSub =
-        widget.bleService.rawImuBlockStream.listen(_recorder.handleRawImuBlock);
-    _gpsPacketSub =
-        widget.bleService.rawGpsBlockStream.listen(_recorder.handleRawGpsBlock);
-    _vehicleSignalPacketSub = widget.bleService.rawVehicleSignalBlockStream
-        .listen(_recorder.handleRawVehicleSignalBlock);
-    _gpsLinkSub = widget.bleService.gpsLinkStream.listen((status) {
-      _recorder.handleGpsLinkStatus(status);
+    _gpsLinkSub = widget.bleService.gpsLinkStream.listen((_) {
       if (mounted) setState(() {});
     });
-    _mtuSub = widget.bleService.mtuStream.listen(_recorder.handleMtuNegotiated);
     _connSub = widget.bleService.connectionStream.listen((connected) {
-      _recorder.handleConnectionChange(connected);
       if (mounted) setState(() => _isConnected = connected);
     });
 
@@ -158,22 +150,14 @@ class _RecordScreenState extends State<RecordScreen> {
 
   @override
   void dispose() {
-    _packetSub?.cancel();
-    _imuPacketSub?.cancel();
-    _gpsPacketSub?.cancel();
-    _vehicleSignalPacketSub?.cancel();
     _gpsLinkSub?.cancel();
-    _mtuSub?.cancel();
     _connSub?.cancel();
     _tickTimer?.cancel();
     widget.settingsChanged?.removeListener(_loadSettings);
     _recorder.removeListener(_onRecorderChanged);
-    RecordingActivity.active.value = false;
-    if (_recorder.isRecording) {
-      // Best-effort: don't leave a dangling recording if the user backs out.
-      unawaited(_recorder.stop());
-      unawaited(WakelockPlus.disable());
-    }
+    // A screen-owned session is stopped best-effort so backing out leaves no
+    // dangling recording; the shared one keeps running (bike live drives it).
+    if (_ownsSession) _session.dispose();
     _riderNameCtrl.dispose();
     _riderWeightCtrl.dispose();
     _extraLoadCtrl.dispose();
@@ -188,14 +172,18 @@ class _RecordScreenState extends State<RecordScreen> {
   }
 
   void _onRecorderChanged() {
-    RecordingActivity.active.value = _recorder.isRecording;
+    final recording = _recorder.isRecording;
+    // A session that ended without this screen's Stop button (bike live
+    // grace period) still has to show up in the list.
+    if (_wasRecording && !recording) unawaited(_refreshSessions());
+    _wasRecording = recording;
     if (mounted) setState(() {});
   }
 
   Future<void> _loadLastUsedMeta() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_lastUsedMetaPrefsKey);
+      final raw = prefs.getString(kLastUsedMetaPrefsKey);
       if (raw == null) return;
       final json = jsonDecode(raw) as Map<String, dynamic>;
       if (!mounted) return;
@@ -225,7 +213,7 @@ class _RecordScreenState extends State<RecordScreen> {
   Future<void> _saveLastUsedMeta(SessionMeta meta) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      _lastUsedMetaPrefsKey,
+      kLastUsedMetaPrefsKey,
       jsonEncode({
         'rider_name': meta.riderName,
         'rider_weight_kg': meta.riderWeightKg,
@@ -276,17 +264,13 @@ class _RecordScreenState extends State<RecordScreen> {
 
   Future<void> _startRecording() async {
     final meta = _buildMetaFromForm();
-    final finalMeta = await _recorder.start(meta);
-    // The GPS subscription may have settled before this recording started.
-    _recorder.handleGpsLinkStatus(widget.bleService.gpsLinkStatus);
+    final finalMeta = await _session.start(meta);
     await _saveLastUsedMeta(finalMeta);
-    await WakelockPlus.enable();
     if (mounted) setState(() {});
   }
 
   Future<void> _stopRecording() async {
-    final summary = await _recorder.stop();
-    await WakelockPlus.disable();
+    final summary = await _session.stop();
     await _refreshSessions();
     if (!mounted) return;
     setState(() {});

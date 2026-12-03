@@ -382,6 +382,42 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assistantChatsRetry => 'Tekrar dene';
 
   @override
+  String get buttonDiagTitle => 'Düğme tanılama';
+
+  @override
+  String get buttonDiagHint =>
+      'İnterkom düğmesine, kulaklık tuşuna veya gidon düğmesine basın. Tetiklenen her giriş zamanıyla listelenir. Varsayılan asistan standart olduğunda ve bu uygulama olduğunda, ekran açık ve kapalıyken tekrarlayın.';
+
+  @override
+  String get buttonDiagEmpty => 'Henüz bir şey yok. Düğmeye basın.';
+
+  @override
+  String get buttonDiagCopy => 'Kaydı kopyala';
+
+  @override
+  String get buttonDiagShare => 'Kaydı paylaş';
+
+  @override
+  String get buttonDiagClear => 'Temizle';
+
+  @override
+  String get buttonDiagSnapshot => 'Ses yolunu oku';
+
+  @override
+  String get buttonDiagCopied => 'Kayıt kopyalandı';
+
+  @override
+  String get buttonDiagUnavailable =>
+      'Düğme tanılama Android uygulamasını gerektirir.';
+
+  @override
+  String get settingsButtonDiag => 'Düğme tanılama';
+
+  @override
+  String get settingsButtonDiagHint =>
+      'Hata ayıklama: interkom düğmesinin veya kulaklık tuşunun hangi girişi tetiklediğini gösterir.';
+
+  @override
   String get settingsDisplay => 'Görünüm';
 
   @override

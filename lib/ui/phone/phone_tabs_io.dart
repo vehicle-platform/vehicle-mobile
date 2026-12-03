@@ -2,7 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:vehicle_mobile/models/rider_input.dart';
+import 'package:vehicle_mobile/services/bike_live.dart';
 import 'package:vehicle_mobile/services/ble_service.dart';
+import 'package:vehicle_mobile/services/dispatch/bike_live_flag.dart';
+import 'package:vehicle_mobile/services/ride_session_controller.dart';
 import 'package:vehicle_mobile/ui/diagnostics_screen.dart';
 import 'package:vehicle_mobile/ui/live_screen.dart';
 import 'package:vehicle_mobile/ui/phone/phone_tabs.dart';
@@ -23,16 +26,41 @@ PhoneTabs? createPhoneTabs() {
 
 /// The real phone destinations. One BLE connection is shared by every screen,
 /// so recording captures the same live connection Live and Signals show.
+///
+/// Also owns the "bike live" state (T86, D-148): the ride session follows it
+/// and the native assistant dispatcher reads it through a flag.
 class IoPhoneTabs implements PhoneTabs {
-  IoPhoneTabs({BleService? bleService, TelemetryStore? store})
+  IoPhoneTabs(
+      {BleService? bleService,
+      TelemetryStore? store,
+      BikeLiveFlagSink? flagSink})
       : bleService = bleService ?? BleService(),
         _ownsStore = store == null {
     _store = store ?? (TelemetryStore()..attach(this.bleService));
+    session = RideSessionController(bleService: this.bleService);
+    bikeLive = BikeLiveService()
+      ..attach(
+        connection: this.bleService.connectionStream,
+        // An empty packetVersion-0 record is a decode failure, not a frame.
+        frames: this.bleService.telemetryStream.where((d) => d.packetVersion != 0),
+        initiallyConnected: _store.connected,
+      );
+    _autoSession = AutoRideSession(bikeLive: bikeLive, session: session);
+    _flagWriter = BikeLiveFlagWriter(
+        bikeLive: bikeLive, sink: flagSink ?? ChannelBikeLiveFlagSink());
   }
 
   final BleService bleService;
   final bool _ownsStore;
   late final TelemetryStore _store;
+
+  /// The ride session shared by the Record screen and the auto driver.
+  late final RideSessionController session;
+
+  /// Link up and fresh frames (D-148 item 2).
+  late final BikeLiveService bikeLive;
+  late final AutoRideSession _autoSession;
+  late final BikeLiveFlagWriter _flagWriter;
 
   @override
   Widget live({required VoidCallback onOpenRecord}) => LiveScreen(
@@ -45,6 +73,7 @@ class IoPhoneTabs implements PhoneTabs {
   Widget record({required ValueListenable<int> settingsChanged}) =>
       RecordScreen(
         bleService: bleService,
+        session: session,
         initiallyConnected: _store.connected,
         settingsChanged: settingsChanged,
       );
@@ -57,6 +86,10 @@ class IoPhoneTabs implements PhoneTabs {
 
   @override
   void dispose() {
+    _flagWriter.dispose();
+    _autoSession.dispose();
+    bikeLive.dispose();
+    session.dispose();
     if (_ownsStore) _store.dispose();
   }
 }

@@ -382,6 +382,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantChatsRetry => 'Try again';
 
   @override
+  String get buttonDiagTitle => 'Button diagnostic';
+
+  @override
+  String get buttonDiagHint =>
+      'Press the intercom button, the headset key or the handlebar button. Every entry that fires is listed with its time. Repeat with the standard assistant as default and with this app as default, screen on and off.';
+
+  @override
+  String get buttonDiagEmpty => 'Nothing yet. Press the button.';
+
+  @override
+  String get buttonDiagCopy => 'Copy log';
+
+  @override
+  String get buttonDiagShare => 'Share log';
+
+  @override
+  String get buttonDiagClear => 'Clear';
+
+  @override
+  String get buttonDiagSnapshot => 'Read audio route';
+
+  @override
+  String get buttonDiagCopied => 'Log copied';
+
+  @override
+  String get buttonDiagUnavailable =>
+      'The button diagnostic needs the Android app.';
+
+  @override
+  String get settingsButtonDiag => 'Button diagnostic';
+
+  @override
+  String get settingsButtonDiagHint =>
+      'Debug: shows which entry the intercom button or headset key fires.';
+
+  @override
   String get settingsDisplay => 'Display';
 
   @override
