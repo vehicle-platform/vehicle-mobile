@@ -443,6 +443,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sunlightModeOff => 'Sunlight mode off';
 
   @override
+  String get linkUp => 'Live';
+
+  @override
+  String get linkDown => 'Not connected';
+
+  @override
+  String get revScaleUnit => 'x1000 rpm';
+
+  @override
   String get formatToday => 'Today';
 
   @override

@@ -6,5 +6,8 @@
   "themeSunlight": "Sunlight",
   "settingsDisplayHint": "Sunlight shows black text on white with thicker borders, for reading the phone in direct daylight.",
   "sunlightModeOn": "Sunlight mode on",
-  "sunlightModeOff": "Sunlight mode off"
+  "sunlightModeOff": "Sunlight mode off",
+  "linkUp": "Live",
+  "linkDown": "Not connected",
+  "revScaleUnit": "x1000 rpm"
 }

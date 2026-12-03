@@ -443,6 +443,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sunlightModeOff => 'Gün ışığı modu kapalı';
 
   @override
+  String get linkUp => 'Canlı';
+
+  @override
+  String get linkDown => 'Bağlı değil';
+
+  @override
+  String get revScaleUnit => 'x1000 dev/dk';
+
+  @override
   String get formatToday => 'Bugün';
 
   @override

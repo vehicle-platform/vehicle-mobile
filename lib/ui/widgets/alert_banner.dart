@@ -46,19 +46,26 @@ class AlertBanner extends StatelessWidget {
       label: [message, if (value != null) '$value ${unit ?? ''}'.trim()]
           .join('. '),
       child: Material(
-        color: t.surfaceRaised,
+        color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
+          customBorder: vehicleShape(t),
           child: Container(
             width: double.infinity,
             constraints:
                 const BoxConstraints(minHeight: Spacing.touchTarget + 8),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(color: color, width: 6),
-                bottom: BorderSide(color: t.hairline),
-              ),
-            ),
+            decoration: t.isCockpit
+                ? ShapeDecoration(
+                    color: Color.alphaBlend(
+                        color.withValues(alpha: 0.14), t.background),
+                    shape: vehicleShape(t))
+                : BoxDecoration(
+                    color: t.surfaceRaised,
+                    border: Border(
+                      left: BorderSide(color: color, width: 6),
+                      bottom: BorderSide(color: t.hairline),
+                    ),
+                  ),
             padding: const EdgeInsets.symmetric(
                 horizontal: Spacing.lg, vertical: Spacing.md),
             child: Row(
@@ -77,7 +84,8 @@ class AlertBanner extends StatelessWidget {
                     children: [
                       Text(value!,
                           style: numberFace(32, FontWeight.w600,
-                              color: color, height: 1.0)),
+                                  color: color, height: 1.0)
+                              .copyWith(shadows: neonTextGlow(t, color))),
                       if (unit != null) ...[
                         const SizedBox(width: Spacing.xs),
                         Text(unit!,

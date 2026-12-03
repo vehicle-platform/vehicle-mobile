@@ -128,9 +128,9 @@ class StatusPill extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 32),
       padding: const EdgeInsets.symmetric(
           horizontal: Spacing.md, vertical: Spacing.xs),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.chip),
-        border: Border.all(color: color),
+      decoration: ShapeDecoration(
+        shape: vehicleShape(context.vehicle,
+            cut: Chamfer.cutSmall, side: BorderSide(color: color)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -173,15 +173,20 @@ class InfoBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(Spacing.md),
-      decoration: BoxDecoration(
-        color: context.vehicle.surface,
-        border: Border(
-          left: BorderSide(color: color, width: 4),
-          top: BorderSide(color: context.vehicle.hairline),
-          right: BorderSide(color: context.vehicle.hairline),
-          bottom: BorderSide(color: context.vehicle.hairline),
-        ),
-      ),
+      decoration: context.vehicle.isCockpit
+          ? ShapeDecoration(
+              color: Color.alphaBlend(
+                  color.withValues(alpha: 0.12), context.vehicle.background),
+              shape: vehicleShape(context.vehicle))
+          : BoxDecoration(
+              color: context.vehicle.surface,
+              border: Border(
+                left: BorderSide(color: color, width: 4),
+                top: BorderSide(color: context.vehicle.hairline),
+                right: BorderSide(color: context.vehicle.hairline),
+                bottom: BorderSide(color: context.vehicle.hairline),
+              ),
+            ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -220,9 +225,9 @@ class StateChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
           horizontal: Spacing.sm, vertical: Spacing.xs),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.chip),
-        border: Border.all(color: color),
+      decoration: ShapeDecoration(
+        shape: vehicleShape(context.vehicle,
+            cut: Chamfer.cutSmall, side: BorderSide(color: color)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

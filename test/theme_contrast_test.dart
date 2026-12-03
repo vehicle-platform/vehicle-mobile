@@ -37,6 +37,8 @@ void main() {
         'advisory (amber)': t.advisory,
         'critical (red)': t.critical,
         'record': t.record,
+        'linkUp (connected)': t.linkUp,
+        'linkDown (not connected)': t.linkDown,
       };
       final surfaces = {
         'background': t.background,
@@ -53,6 +55,9 @@ void main() {
       }
       test('onAccent on accent', () {
         expect(contrast(t.onAccent, t.accent), greaterThanOrEqualTo(target));
+      });
+      test('accentDim (off segments) stays visible on the background', () {
+        expect(contrast(t.accentDim, t.background), greaterThan(1.1));
       });
       test('hairline stays visible but is not a text colour', () {
         expect(contrast(t.hairline, t.background), greaterThan(1.1));

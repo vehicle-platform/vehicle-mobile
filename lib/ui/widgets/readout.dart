@@ -15,6 +15,7 @@ class Readout extends StatelessWidget {
     this.unit,
     this.color,
     this.size = ReadoutSize.medium,
+    this.glow = false,
     this.crossAxisAlignment = CrossAxisAlignment.start,
   });
 
@@ -25,6 +26,9 @@ class Readout extends StatelessWidget {
   /// State colour of the value; null = primary text.
   final Color? color;
   final ReadoutSize size;
+
+  /// Neon glow on the value (alert state only; cockpit theme).
+  final bool glow;
   final CrossAxisAlignment crossAxisAlignment;
 
   @override
@@ -32,7 +36,8 @@ class Readout extends StatelessWidget {
     final t = context.vehicle;
     final valueColor = color ?? t.textPrimary;
     final valueStyle = numberFace(size.valueSize, FontWeight.w600,
-        color: valueColor, height: 1.05);
+            color: valueColor, height: 1.05)
+        .copyWith(shadows: glow ? neonTextGlow(t, valueColor) : null);
     final unitStyle = numberFace(size.unitSize, FontWeight.w500,
         color: t.textSecondary, height: 1.05);
     return Semantics(

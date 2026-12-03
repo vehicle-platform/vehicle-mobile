@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:vehicle_mobile/ui/theme/shapes.dart';
 import 'package:vehicle_mobile/ui/theme/spacing.dart';
 import 'package:vehicle_mobile/ui/theme/tokens.dart';
 import 'package:vehicle_mobile/ui/theme/typography.dart';
 
+export 'package:vehicle_mobile/ui/theme/shapes.dart';
 export 'package:vehicle_mobile/ui/theme/spacing.dart';
 export 'package:vehicle_mobile/ui/theme/tokens.dart';
 export 'package:vehicle_mobile/ui/theme/typography.dart';
@@ -37,8 +39,13 @@ ThemeData buildAppTheme(
     surfaceContainerHighest: t.surfaceRaised,
   );
   final textTheme = buildTextTheme(t);
-  final shape =
-      RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.chip));
+  final cockpit = t.isCockpit;
+  final OutlinedBorder buttonShape = cockpit
+      ? const BeveledRectangleBorder(borderRadius: Chamfer.corners)
+      : RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.chip));
+  // Neon glow of the primary button (cockpit only): a soft same-hue shadow.
+  final double glowElevation = cockpit ? 8 : 0;
+  final Color glowColor = t.accent.withValues(alpha: 0.55);
   const minButton = Size(64, Spacing.touchTarget);
 
   return ThemeData(
@@ -64,10 +71,14 @@ ThemeData buildAppTheme(
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.card),
-        side: BorderSide(color: t.hairline, width: stroke),
-      ),
+      shape: cockpit
+          ? BeveledRectangleBorder(
+              borderRadius: Chamfer.corners,
+              side: BorderSide(color: t.hairline, width: stroke))
+          : RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Radii.card),
+              side: BorderSide(color: t.hairline, width: stroke),
+            ),
     ),
     dividerTheme:
         DividerThemeData(color: t.outline, thickness: stroke, space: stroke),
@@ -82,7 +93,9 @@ ThemeData buildAppTheme(
       iconTheme: WidgetStateProperty.resolveWith((states) {
         final selected = states.contains(WidgetState.selected);
         return IconThemeData(
-            color: selected ? t.accent : t.textSecondary, size: 24);
+            color: selected ? t.accent : t.textSecondary,
+            size: 24,
+            shadows: selected ? neonTextGlow(t, t.accent, blur: 10) : null);
       }),
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
         final selected = states.contains(WidgetState.selected);
@@ -90,6 +103,7 @@ ThemeData buildAppTheme(
           color: selected ? t.accent : t.textSecondary,
           fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
           letterSpacing: 0.4,
+          shadows: selected ? neonTextGlow(t, t.accent, blur: 10) : null,
         );
       }),
     ),
@@ -99,10 +113,15 @@ ThemeData buildAppTheme(
       indicatorColor: Colors.transparent,
       minWidth: 80,
       labelType: NavigationRailLabelType.all,
-      selectedIconTheme: IconThemeData(color: t.accent, size: 24),
+      selectedIconTheme: IconThemeData(
+          color: t.accent,
+          size: 24,
+          shadows: neonTextGlow(t, t.accent, blur: 10)),
       unselectedIconTheme: IconThemeData(color: t.textSecondary, size: 24),
-      selectedLabelTextStyle: textTheme.labelMedium!
-          .copyWith(color: t.accent, fontWeight: FontWeight.w600),
+      selectedLabelTextStyle: textTheme.labelMedium!.copyWith(
+          color: t.accent,
+          fontWeight: FontWeight.w600,
+          shadows: neonTextGlow(t, t.accent, blur: 10)),
       unselectedLabelTextStyle: textTheme.labelMedium,
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -111,7 +130,9 @@ ThemeData buildAppTheme(
         backgroundColor: t.accent,
         foregroundColor: t.onAccent,
         textStyle: textTheme.labelLarge,
-        shape: shape,
+        shape: buttonShape,
+        elevation: glowElevation,
+        shadowColor: glowColor,
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -119,9 +140,10 @@ ThemeData buildAppTheme(
         minimumSize: minButton,
         backgroundColor: t.accent,
         foregroundColor: t.onAccent,
-        elevation: 0,
+        elevation: glowElevation,
+        shadowColor: glowColor,
         textStyle: textTheme.labelLarge,
-        shape: shape,
+        shape: buttonShape,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -130,7 +152,7 @@ ThemeData buildAppTheme(
         foregroundColor: t.textPrimary,
         side: BorderSide(color: t.textSecondary, width: stroke),
         textStyle: textTheme.labelLarge,
-        shape: shape,
+        shape: buttonShape,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -138,7 +160,7 @@ ThemeData buildAppTheme(
         minimumSize: minButton,
         foregroundColor: t.accent,
         textStyle: textTheme.labelLarge,
-        shape: shape,
+        shape: buttonShape,
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
@@ -147,26 +169,40 @@ ThemeData buildAppTheme(
         foregroundColor: t.textPrimary,
       ),
     ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: t.surfaceRaised,
-      labelStyle: textTheme.bodyMedium!.copyWith(color: t.textSecondary),
-      hintStyle: textTheme.bodyMedium!.copyWith(color: t.noData),
-      contentPadding: const EdgeInsets.symmetric(
-          horizontal: Spacing.lg, vertical: Spacing.md),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.chip),
-        borderSide: BorderSide(color: t.outline, width: stroke),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.chip),
-        borderSide: BorderSide(color: t.outline, width: stroke),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.chip),
-        borderSide: BorderSide(color: t.accent, width: 2),
-      ),
-    ),
+    inputDecorationTheme: cockpit
+        ? InputDecorationTheme(
+            filled: false,
+            labelStyle: textTheme.bodyMedium!.copyWith(color: t.textSecondary),
+            hintStyle: textTheme.bodyMedium!.copyWith(color: t.noData),
+            contentPadding: const EdgeInsets.symmetric(
+                horizontal: Spacing.xs, vertical: Spacing.md),
+            border: UnderlineInputBorder(
+                borderSide: BorderSide(color: t.textSecondary, width: stroke)),
+            enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: t.textSecondary, width: stroke)),
+            focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: t.accent, width: 2)),
+          )
+        : InputDecorationTheme(
+            filled: true,
+            fillColor: t.surfaceRaised,
+            labelStyle: textTheme.bodyMedium!.copyWith(color: t.textSecondary),
+            hintStyle: textTheme.bodyMedium!.copyWith(color: t.noData),
+            contentPadding: const EdgeInsets.symmetric(
+                horizontal: Spacing.lg, vertical: Spacing.md),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(Radii.chip),
+              borderSide: BorderSide(color: t.outline, width: stroke),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(Radii.chip),
+              borderSide: BorderSide(color: t.outline, width: stroke),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(Radii.chip),
+              borderSide: BorderSide(color: t.accent, width: 2),
+            ),
+          ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((s) =>
           s.contains(WidgetState.selected) ? t.onAccent : t.textSecondary),
@@ -192,6 +228,7 @@ ThemeData buildAppTheme(
         selectedForegroundColor: t.accent,
         side: BorderSide(color: t.outline, width: stroke),
         textStyle: textTheme.labelLarge,
+        shape: buttonShape,
       ),
     ),
     snackBarTheme: SnackBarThemeData(
@@ -199,18 +236,17 @@ ThemeData buildAppTheme(
       backgroundColor: t.surfaceRaised,
       contentTextStyle: textTheme.bodyMedium,
       actionTextColor: t.accent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.chip),
-        side: BorderSide(color: t.outline, width: stroke),
-      ),
+      shape: vehicleShape(t, side: BorderSide(color: t.outline, width: stroke)),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: t.surfaceRaised,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: textTheme.titleLarge,
       contentTextStyle: textTheme.bodyMedium,
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.card)),
+      shape: cockpit
+          ? vehicleShape(t, side: BorderSide(color: t.outline, width: stroke))
+          : RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Radii.card)),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       color: t.accent,

@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 /// Colour tokens of the app (D-130 item 1). One place; screens read them
 /// through `context.vehicle` and never hard-code a colour.
 ///
-/// Colour carries meaning only: one teal [accent] for live/active state,
-/// amber [advisory] (D-129 class P2), red [critical] (class P1). Surfaces are
-/// graphite in the dark theme, a barely warm off-white in the light theme and
-/// plain white in the sunlight theme; no gradients, glows or shadows.
+/// Colour carries meaning only: one blue [accent] for the active state, green
+/// [linkUp] / red [linkDown] for the link (always with a text label), yellow
+/// [advisory] (D-129 class P2) and red [critical] (class P1). The dark theme
+/// is the cockpit theme (D-151: black glass, chamfered shapes, neon glow only
+/// on live items); light and sunlight keep their plain surfaces.
 @immutable
 class VehicleTokens extends ThemeExtension<VehicleTokens> {
   const VehicleTokens({
@@ -19,6 +20,9 @@ class VehicleTokens extends ThemeExtension<VehicleTokens> {
     required this.accent,
     required this.onAccent,
     required this.live,
+    required this.linkUp,
+    required this.linkDown,
+    required this.accentDim,
     required this.stale,
     required this.noData,
     required this.notPolled,
@@ -46,6 +50,15 @@ class VehicleTokens extends ThemeExtension<VehicleTokens> {
 
   /// Signal / link states.
   final Color live;
+
+  /// Link indicator: connected / live (green in the dark theme).
+  final Color linkUp;
+
+  /// Link indicator: not connected (red in the dark theme).
+  final Color linkDown;
+
+  /// Off segments of the rev bar and unfilled progress ticks.
+  final Color accentDim;
   final Color stale;
   final Color noData;
   final Color notPolled;
@@ -54,7 +67,10 @@ class VehicleTokens extends ThemeExtension<VehicleTokens> {
   /// Recording indicator / record action.
   final Color record;
 
-  /// Advisory (D-129 P2): amber.
+  /// True for the cockpit dark theme (chamfer shapes and glow apply there).
+  bool get isCockpit => background == dark.background;
+
+  /// Advisory (D-129 P2): yellow in the dark theme, amber in the others.
   Color get advisory => stale;
 
   /// Critical (D-129 P1): red.
@@ -66,22 +82,26 @@ class VehicleTokens extends ThemeExtension<VehicleTokens> {
   /// Warning tone for caution banners (same hue as [advisory]).
   Color get warning => stale;
 
-  /// Dark graphite (default).
+  /// Cockpit dark (default, D-151): open black glass, bright ink, neon blue
+  /// for the active state, green/red for the link, yellow P2, red P1.
   static const VehicleTokens dark = VehicleTokens(
-    background: Color(0xFF0F1114),
-    surface: Color(0xFF16191D),
-    surfaceRaised: Color(0xFF1E2227),
-    outline: Color(0xFF2C3238),
-    textPrimary: Color(0xFFEDEFF1),
-    textSecondary: Color(0xFFA2AAB2),
-    accent: Color(0xFF2DD4BF),
-    onAccent: Color(0xFF04201C),
-    live: Color(0xFF2DD4BF),
-    stale: Color(0xFFF5B83D),
-    noData: Color(0xFF8E98A3),
+    background: Color(0xFF04060A),
+    surface: Color(0xFF0A0F17),
+    surfaceRaised: Color(0xFF101824),
+    outline: Color(0xFF1C2A3C),
+    textPrimary: Color(0xFFFAFCFF),
+    textSecondary: Color(0xFFB8C6D8),
+    accent: Color(0xFF4FCDFF),
+    onAccent: Color(0xFF00131F),
+    live: Color(0xFF4FCDFF),
+    linkUp: Color(0xFF3DFF9A),
+    linkDown: Color(0xFFFF5470),
+    accentDim: Color(0xFF0F2A3D),
+    stale: Color(0xFFFFE04A),
+    noData: Color(0xFF8592A3),
     notPolled: Color(0xFF8F9BB0),
-    error: Color(0xFFFF6B6B),
-    record: Color(0xFFFF5A5A),
+    error: Color(0xFFFF5470),
+    record: Color(0xFFFF5470),
   );
 
   /// Warm off-white (follows the system setting); every text and state colour
@@ -96,6 +116,9 @@ class VehicleTokens extends ThemeExtension<VehicleTokens> {
     accent: Color(0xFF096A61),
     onAccent: Color(0xFFFFFFFF),
     live: Color(0xFF096A61),
+    linkUp: Color(0xFF0B6B3A),
+    linkDown: Color(0xFFB3261E),
+    accentDim: Color(0xFFD3D1CB),
     stale: Color(0xFF8A5700),
     noData: Color(0xFF5B6168),
     notPolled: Color(0xFF50607A),
@@ -117,6 +140,9 @@ class VehicleTokens extends ThemeExtension<VehicleTokens> {
     accent: Color(0xFF00504A),
     onAccent: Color(0xFFFFFFFF),
     live: Color(0xFF00504A),
+    linkUp: Color(0xFF00501F),
+    linkDown: Color(0xFF8A1A14),
+    accentDim: Color(0xFFB6BCC4),
     stale: Color(0xFF633D00),
     noData: Color(0xFF363C43),
     notPolled: Color(0xFF2F3C55),
@@ -135,6 +161,9 @@ class VehicleTokens extends ThemeExtension<VehicleTokens> {
     Color? accent,
     Color? onAccent,
     Color? live,
+    Color? linkUp,
+    Color? linkDown,
+    Color? accentDim,
     Color? stale,
     Color? noData,
     Color? notPolled,
@@ -151,6 +180,9 @@ class VehicleTokens extends ThemeExtension<VehicleTokens> {
       accent: accent ?? this.accent,
       onAccent: onAccent ?? this.onAccent,
       live: live ?? this.live,
+      linkUp: linkUp ?? this.linkUp,
+      linkDown: linkDown ?? this.linkDown,
+      accentDim: accentDim ?? this.accentDim,
       stale: stale ?? this.stale,
       noData: noData ?? this.noData,
       notPolled: notPolled ?? this.notPolled,
@@ -173,6 +205,9 @@ class VehicleTokens extends ThemeExtension<VehicleTokens> {
       accent: mix(accent, other.accent),
       onAccent: mix(onAccent, other.onAccent),
       live: mix(live, other.live),
+      linkUp: mix(linkUp, other.linkUp),
+      linkDown: mix(linkDown, other.linkDown),
+      accentDim: mix(accentDim, other.accentDim),
       stale: mix(stale, other.stale),
       noData: mix(noData, other.noData),
       notPolled: mix(notPolled, other.notPolled),

@@ -26,6 +26,7 @@ import 'package:vehicle_mobile/ui/assistant/assistant_screen.dart';
 import 'package:vehicle_mobile/ui/garage/garage_screen.dart';
 import 'package:vehicle_mobile/ui/rides/ride_summary_screen.dart';
 import 'package:vehicle_mobile/ui/shell/command_bar.dart';
+import 'package:vehicle_mobile/ui/shell/alert_scope.dart';
 import 'package:vehicle_mobile/ui/shell/master_detail.dart';
 import 'package:vehicle_mobile/ui/shell/ride_destination.dart';
 import 'package:vehicle_mobile/ui/shell/shell_scope.dart';
@@ -574,33 +575,36 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       const SingleActivator(LogicalKeyboardKey.keyK, meta: true):
           _openCommandBar,
     };
-    return ShellScope(
-      openSettings: _openSettings,
-      openCommandBar: _openCommandBar,
-      child: NotificationScope(
-        center: _center,
-        onAsk: _askAssistant,
-        child: CallbackShortcuts(
-          bindings: shortcuts,
-          child: Focus(
-            autofocus: true,
-            child: ListenableBuilder(
-              listenable: _alerts,
-              builder: (context, _) {
-                final banner = _alerts.banner;
-                return Column(
-                  children: [
-                    _AlertBannerSlot(alert: banner, onTap: _openAlert),
-                    Expanded(
-                      child: MediaQuery.removePadding(
-                        context: context,
-                        removeTop: banner != null,
-                        child: scaffold,
+    return AlertScope(
+      controller: _alerts,
+      child: ShellScope(
+        openSettings: _openSettings,
+        openCommandBar: _openCommandBar,
+        child: NotificationScope(
+          center: _center,
+          onAsk: _askAssistant,
+          child: CallbackShortcuts(
+            bindings: shortcuts,
+            child: Focus(
+              autofocus: true,
+              child: ListenableBuilder(
+                listenable: _alerts,
+                builder: (context, _) {
+                  final banner = _alerts.banner;
+                  return Column(
+                    children: [
+                      _AlertBannerSlot(alert: banner, onTap: _openAlert),
+                      Expanded(
+                        child: MediaQuery.removePadding(
+                          context: context,
+                          removeTop: banner != null,
+                          child: scaffold,
+                        ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),
