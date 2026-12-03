@@ -404,6 +404,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantSearchBar => 'Search chats';
 
   @override
+  String get launchQuoteText =>
+      'Attention is the path to the deathless; inattention, the path to death.';
+
+  @override
+  String get launchQuoteSource => 'Dhammapada 21';
+
+  @override
+  String get settingsLaunchQuote => 'Launch quote';
+
+  @override
+  String get settingsLaunchQuoteHint =>
+      'Shows the opening screen with a short reminder when the app starts. It never appears while the bike is moving.';
+
+  @override
   String get buttonDiagTitle => 'Button diagnostic';
 
   @override

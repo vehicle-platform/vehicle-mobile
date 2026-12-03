@@ -95,6 +95,7 @@ void main() {
   test('the theme uses the bundled text and number faces', () {
     final theme = buildAppTheme();
     expect(theme.textTheme.bodyMedium!.fontFamily, VehicleFonts.text);
+    expect(theme.textTheme.titleLarge!.fontFamily, VehicleFonts.titles);
     expect(theme.textTheme.displayLarge!.fontFamily, VehicleFonts.numbers);
   });
 }

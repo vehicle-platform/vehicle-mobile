@@ -6,6 +6,7 @@ import 'package:vehicle_mobile/l10n/l10n.dart';
 import 'package:vehicle_mobile/l10n/locale_controller.dart';
 import 'package:vehicle_mobile/models/host.dart';
 import 'package:vehicle_mobile/services/app_settings.dart';
+import 'package:vehicle_mobile/services/launch_quote_pref.dart';
 import 'package:vehicle_mobile/services/assistant_provider_client.dart';
 import 'package:vehicle_mobile/services/auth_client.dart';
 import 'package:vehicle_mobile/services/auth_events.dart';
@@ -67,6 +68,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final Map<String, bool> _hasToken = {};
   String? _activeId;
   bool _uploadOnlyOnWifi = true;
+  bool _launchQuote = true;
   bool _readAnswers = defaultReadAnswers();
   bool _loading = true;
   bool _checking = false;
@@ -87,6 +89,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     List<Host> hosts;
     AppSettings settings;
     var readAnswers = defaultReadAnswers();
+    var launchQuote = true;
     final tokens = <String, bool>{};
     AccountInfo? account;
     try {
@@ -96,6 +99,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         tokens[host.id] = (await hostStore.readToken(host.id)) != null;
       }
       readAnswers = await const VoiceSettings().readAnswers();
+      launchQuote = await const LaunchQuotePref().load();
       if (settings.hostId != null) {
         account = await AuthStore(hostStore).readAccount(settings.hostId!);
       }
@@ -120,6 +124,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _hasSession = (settings.apiToken ?? '').isNotEmpty;
       _uploadOnlyOnWifi = settings.uploadOnlyOnWifi;
       _readAnswers = readAnswers;
+      _launchQuote = launchQuote;
       _loading = false;
       _checking = false;
       _loadFailed = false;
@@ -243,6 +248,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await const VoiceSettings().setReadAnswers(value);
   }
 
+  Future<void> _setLaunchQuote(bool value) async {
+    setState(() => _launchQuote = value);
+    await const LaunchQuotePref().save(value);
+  }
+
   Future<void> _setWifiOnly(bool value) async {
     setState(() => _uploadOnlyOnWifi = value);
     await widget.store.save(AppSettings(uploadOnlyOnWifi: value));
@@ -330,6 +340,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _languageSection(context),
                     const SizedBox(height: Spacing.lg),
                     _displaySection(context),
+                    const SizedBox(height: Spacing.sm),
+                    SectionCard(
+                      child: _SwitchRow(
+                        title: l.settingsLaunchQuote,
+                        subtitle: l.settingsLaunchQuoteHint,
+                        value: _launchQuote,
+                        onChanged: _setLaunchQuote,
+                      ),
+                    ),
                     const SizedBox(height: Spacing.lg),
                     const AlertTypesSection(),
                     const SizedBox(height: Spacing.lg),

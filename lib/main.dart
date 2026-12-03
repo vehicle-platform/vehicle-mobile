@@ -7,6 +7,7 @@ import 'package:vehicle_mobile/l10n/locale_controller.dart';
 import 'package:vehicle_mobile/services/app_settings.dart';
 import 'package:vehicle_mobile/ui/app_shell.dart';
 import 'package:vehicle_mobile/ui/auth/auth_gate.dart';
+import 'package:vehicle_mobile/ui/brand/launch_intro.dart';
 import 'package:vehicle_mobile/ui/phone/phone_tabs.dart';
 import 'package:vehicle_mobile/ui/phone/phone_tabs_factory.dart';
 import 'package:vehicle_mobile/ui/theme/theme_controller.dart';
@@ -24,7 +25,8 @@ class Cl250TelemetryApp extends StatelessWidget {
       PhoneTabs? phoneTabs,
       this.settingsStore = const AppSettingsStore(),
       LocaleController? localeController,
-      ThemeController? themeController})
+      ThemeController? themeController,
+      this.showIntro = true})
       : phoneTabs = phoneTabs ?? createPhoneTabs(),
         localeController = localeController ?? LocaleController(),
         themeController = themeController ?? ThemeController();
@@ -34,6 +36,9 @@ class Cl250TelemetryApp extends StatelessWidget {
 
   /// The display choice: system (dark first), dark, light or sunlight.
   final ThemeController themeController;
+
+  /// Whether the launch intro may show (tests of other screens turn it off).
+  final bool showIntro;
 
   /// Where the login gate reads the host and its session (tests inject one).
   final AppSettingsStore settingsStore;
@@ -79,10 +84,14 @@ class Cl250TelemetryApp extends StatelessWidget {
       ),
       // D-122: the app opens once the active host has a session. The phone
       // may skip the login (BLE and recording need no server).
-      home: AuthGate(
-        store: settingsStore,
-        allowSkip: phoneTabs != null,
-        builder: (_) => AppShell(phoneTabs: phoneTabs),
+      home: LaunchGate(
+        moving: phoneTabs?.moving,
+        skip: !showIntro,
+        child: AuthGate(
+          store: settingsStore,
+          allowSkip: phoneTabs != null,
+          builder: (_) => AppShell(phoneTabs: phoneTabs),
+        ),
       ),
     );
   }

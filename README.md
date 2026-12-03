@@ -10,7 +10,7 @@ Ported from `HondaCl250_Telemetry@legacy-final` (`mobile_app/flutter_app`) per D
 
 ## Screens and navigation (D-130)
 
-High-contrast dark Material 3 design (`lib/ui/theme/app_theme.dart`, bundled Instrument Sans and Barlow Semi Condensed fonts in `lib/ui/theme/typography.dart`, spacing scale 4/8/12/16/24/32 in `lib/ui/theme/spacing.dart`). Layout adapts by window width (`lib/ui/theme/layout.dart`):
+High-contrast dark Material 3 design (`lib/ui/theme/app_theme.dart`, bundled Chakra Petch and Archivo fonts (SIL OFL, `assets/fonts/`) in `lib/ui/theme/typography.dart`, spacing scale 4/8/12/16/24/32 in `lib/ui/theme/spacing.dart`). Layout adapts by window width (`lib/ui/theme/layout.dart`):
 
 - **< 600 px (phone / narrow):** bottom navigation bar, full-width content, 16 px gutters; Settings is opened from the header.
 - **600–900 px:** left navigation rail with single panes and Settings in the rail.

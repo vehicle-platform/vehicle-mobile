@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 
+import 'package:vehicle_mobile/ui/brand/kanthaka_logo.dart';
 import 'package:vehicle_mobile/l10n/l10n.dart';
 import 'package:vehicle_mobile/l10n/rider_format.dart';
 import 'package:vehicle_mobile/models/ride_summary.dart';
@@ -103,7 +103,8 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
   List<String> _validSelection(RidesTable table) {
     final names = table.columns.map((column) => column.name).toSet();
     return _selected
-        .where((name) => names.contains(name) && !logbookBaseColumns.contains(name))
+        .where((name) =>
+            names.contains(name) && !logbookBaseColumns.contains(name))
         .take(2)
         .toList(growable: false);
   }
@@ -181,6 +182,8 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.navLogbook),
+        leading: brandLeading(context),
+        leadingWidth: 56,
         actions: [
           const HeaderActions(),
           IconButton(
@@ -359,13 +362,13 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
                     FilterChip(
                       label: Text(quantityText(l, name)),
                       selected: _selected.contains(name),
-                      onSelected: !_selected.contains(name) &&
-                              _selected.length >= 2
-                          ? null
-                          : (_) {
-                              _toggleColumn(name);
-                              setSheetState(() {});
-                            },
+                      onSelected:
+                          !_selected.contains(name) && _selected.length >= 2
+                              ? null
+                              : (_) {
+                                  _toggleColumn(name);
+                                  setSheetState(() {});
+                                },
                     ),
                 ],
               );

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart' show MaxLengthEnforcement;
 
+import 'package:vehicle_mobile/ui/brand/kanthaka_logo.dart';
 import 'package:vehicle_mobile/l10n/l10n.dart';
 import 'package:vehicle_mobile/models/chat_message.dart';
 import 'package:vehicle_mobile/models/conversation.dart';
@@ -601,6 +602,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
         return Scaffold(
           appBar: AppBar(
             toolbarHeight: 64,
+            leading: brandLeading(context),
+            leadingWidth: 56,
             title: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

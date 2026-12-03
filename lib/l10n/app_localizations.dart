@@ -794,6 +794,30 @@ abstract class AppLocalizations {
   /// **'Search chats'**
   String get assistantSearchBar;
 
+  /// No description provided for @launchQuoteText.
+  ///
+  /// In en, this message translates to:
+  /// **'Attention is the path to the deathless; inattention, the path to death.'**
+  String get launchQuoteText;
+
+  /// No description provided for @launchQuoteSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhammapada 21'**
+  String get launchQuoteSource;
+
+  /// No description provided for @settingsLaunchQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Launch quote'**
+  String get settingsLaunchQuote;
+
+  /// No description provided for @settingsLaunchQuoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the opening screen with a short reminder when the app starts. It never appears while the bike is moving.'**
+  String get settingsLaunchQuoteHint;
+
   /// No description provided for @buttonDiagTitle.
   ///
   /// In en, this message translates to:

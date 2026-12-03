@@ -39,17 +39,15 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/brand/
   fonts:
-    - family: InstrumentSans
+    - family: Archivo
       fonts:
-        - asset: assets/fonts/instrument-sans/InstrumentSans-Variable.ttf
-    - family: BarlowSemiCondensed
+        - asset: assets/fonts/archivo/Archivo-Variable.ttf
+    - family: ChakraPetch
       fonts:
-        - asset: assets/fonts/barlow-semi-condensed/BarlowSemiCondensed-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/barlow-semi-condensed/BarlowSemiCondensed-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/barlow-semi-condensed/BarlowSemiCondensed-SemiBold.ttf
+        - asset: assets/fonts/chakra-petch/ChakraPetch-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/barlow-semi-condensed/BarlowSemiCondensed-Bold.ttf
+        - asset: assets/fonts/chakra-petch/ChakraPetch-Bold.ttf
           weight: 700
