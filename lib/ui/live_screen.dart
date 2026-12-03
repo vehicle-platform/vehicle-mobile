@@ -7,11 +7,14 @@ import 'package:vehicle_mobile/ui/widgets/sunlight_toggle.dart';
 import 'package:vehicle_mobile/l10n/l10n.dart';
 import 'package:vehicle_mobile/services/ble_service.dart';
 import 'package:vehicle_mobile/services/mark_queue.dart';
+import 'package:vehicle_mobile/models/live_alert.dart';
+import 'package:vehicle_mobile/ui/shell/alert_scope.dart';
 import 'package:vehicle_mobile/ui/shell/shell_scope.dart';
 import 'package:vehicle_mobile/ui/telemetry/link_status.dart';
 import 'package:vehicle_mobile/ui/telemetry/signal_view.dart';
 import 'package:vehicle_mobile/ui/telemetry/telemetry_store.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
+import 'package:vehicle_mobile/ui/widgets/cockpit.dart';
 import 'package:vehicle_mobile/ui/widgets/common.dart';
 import 'package:vehicle_mobile/ui/widgets/mark_picker.dart';
 import 'package:vehicle_mobile/ui/widgets/readout.dart';
@@ -177,14 +180,17 @@ class _LiveScreenState extends State<LiveScreen> {
     );
   }
 
-  // ---- main column: warnings, hero, rpm + throttle ----
+  // ---- main column: link, speed, rev bar, two readouts (glance view) ----
 
   Widget _mainColumn(BuildContext context, SignalSnapshot snapshot) {
     final store = widget.store;
     final l = context.l10n;
+    final t = context.vehicle;
     final speed = snapshot.byName(VehicleSignalNames.vehicleSpeed);
     final rpm = snapshot.byName(VehicleSignalNames.engineSpeed);
-    final throttle = snapshot.byName(VehicleSignalNames.throttlePos);
+    final coolant = snapshot.byName(VehicleSignalNames.coolantTemp);
+    final battery = snapshot.byName(VehicleSignalNames.batteryVoltage);
+    final alert = AlertScope.bannerOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -204,42 +210,48 @@ class _LiveScreenState extends State<LiveScreen> {
         ),
         const SizedBox(height: Spacing.md),
         if (speed != null) _SignalReadout(view: speed, size: ReadoutSize.hero),
-        const SizedBox(height: Spacing.lg),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (rpm != null)
-              Expanded(
-                  child: _SignalReadout(view: rpm, size: ReadoutSize.large)),
-            const SizedBox(width: Spacing.md),
-            if (throttle != null)
-              Expanded(
-                child: _SignalReadout(
-                    view: throttle, size: ReadoutSize.large, showBar: true),
-              ),
-          ],
+        if (rpm != null) ...[
+          const SizedBox(height: Spacing.md),
+          RevBar(
+            fraction: rpm.isLive ? rpm.fraction : null,
+            scaleLabels: revScaleLabels(rpm.signal.max),
+            semanticLabel: '${rpm.label} ${rpm.valueText}',
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(l.revScaleUnit,
+                style: Theme.of(context).textTheme.bodySmall),
+          ),
+        ],
+        const SizedBox(height: Spacing.md),
+        // Max two more readouts, split by a vertical hairline (D-151).
+        DecoratedBox(
+          decoration:
+              BoxDecoration(border: Border(top: BorderSide(color: t.hairline))),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (coolant != null)
+                  Expanded(child: _GlanceReadout(view: coolant, alert: alert)),
+                if (coolant != null && battery != null)
+                  VerticalDivider(width: 1, thickness: 1, color: t.hairline),
+                if (battery != null)
+                  Expanded(child: _GlanceReadout(view: battery, alert: alert)),
+              ],
+            ),
+          ),
         ),
       ],
     );
   }
 
-  // ---- side column: coolant, battery, status strip, record ----
+  // ---- side column: status strip, mark and record ----
 
   Widget _sideColumn(BuildContext context, SignalSnapshot snapshot) {
-    final coolant = snapshot.byName(VehicleSignalNames.coolantTemp);
-    final battery = snapshot.byName(VehicleSignalNames.batteryVoltage);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (coolant != null) Expanded(child: _SignalReadout(view: coolant)),
-            const SizedBox(width: Spacing.md),
-            if (battery != null) Expanded(child: _SignalReadout(view: battery)),
-          ],
-        ),
-        const SizedBox(height: Spacing.lg),
         SectionLabel(context.l10n.rideStatusLabel),
         _StatusStrip(store: widget.store),
         const SizedBox(height: Spacing.lg),
@@ -265,7 +277,7 @@ class _LiveScreenState extends State<LiveScreen> {
           style: FilledButton.styleFrom(
             backgroundColor: context.vehicle.record,
             foregroundColor: context.vehicle.onAccent,
-            minimumSize: const Size.fromHeight(56),
+            minimumSize: const Size.fromHeight(64),
           ),
           onPressed: widget.onOpenRecord,
           icon: const Icon(Icons.fiber_manual_record),
@@ -276,24 +288,84 @@ class _LiveScreenState extends State<LiveScreen> {
   }
 }
 
-/// One live signal as an instrument readout: label, tabular value and unit.
-/// The value takes the state colour only when it is not live; a state chip
-/// and (optionally) a range bar sit under it.
-class _SignalReadout extends StatelessWidget {
-  const _SignalReadout(
-      {required this.view,
-      this.size = ReadoutSize.medium,
-      this.showBar = false});
+/// Scale labels of the rev bar: the catalog maximum in thousands, in four
+/// even steps (`0`, `3`, `6`, `9`, `12`).
+List<String> revScaleLabels(double max) {
+  final thousands = max / 1000;
+  return [
+    for (var i = 0; i <= 4; i++)
+      (thousands * i / 4).toStringAsFixed(thousands * i / 4 % 1 == 0 ? 0 : 1),
+  ];
+}
+
+/// True when an alert's unit is the unit of [signal] (the app only follows the
+/// server's alert; it never decides a threshold).
+bool alertMatchesSignal(LiveAlert? alert, SignalView view) {
+  final unit = alert?.unit;
+  if (unit == null || unit.isEmpty) return false;
+  String norm(String u) => displayUnit(u).toLowerCase().replaceAll(' ', '');
+  final sig = norm(view.signal.unit);
+  final al = norm(unit);
+  return sig.isNotEmpty && (sig == al || (sig == '°c' && al == 'c'));
+}
+
+/// A readout of the glance view: label, tabular value, progress tick. The
+/// value turns yellow (P2) or red (P1) while a server alert of that unit is
+/// active; the alert text itself is the banner.
+class _GlanceReadout extends StatelessWidget {
+  const _GlanceReadout({required this.view, required this.alert});
 
   final SignalView view;
-  final ReadoutSize size;
-  final bool showBar;
+  final LiveAlert? alert;
 
   @override
   Widget build(BuildContext context) {
     final t = context.vehicle;
+    final hit = view.isLive && alertMatchesSignal(alert, view);
+    final tint = hit
+        ? (alert!.alertClass == LiveAlertClass.p1 ? t.critical : t.advisory)
+        : null;
+    final color = view.isLive ? tint : stateColor(context, view.state);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          Spacing.xs, Spacing.sm, Spacing.md, Spacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Readout(
+            label: view.label,
+            value: view.valueText,
+            unit: view.unitText,
+            size: ReadoutSize.large,
+            color: color,
+            glow: hit,
+          ),
+          const SizedBox(height: Spacing.sm),
+          ReadoutTick(
+              fraction: view.isLive ? (view.fraction ?? 0) : 0,
+              color: tint ?? t.accent),
+          if (!view.isLive) ...[
+            const SizedBox(height: Spacing.sm),
+            StateChip(view.state, nrc: view.nrc),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One live signal as an instrument readout: label, tabular value and unit.
+/// The value takes the state colour only when it is not live; a state chip
+/// sits under it.
+class _SignalReadout extends StatelessWidget {
+  const _SignalReadout({required this.view, this.size = ReadoutSize.medium});
+
+  final SignalView view;
+  final ReadoutSize size;
+
+  @override
+  Widget build(BuildContext context) {
     final live = view.isLive;
-    final fraction = view.fraction;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -304,18 +376,6 @@ class _SignalReadout extends StatelessWidget {
           size: size,
           color: live ? null : stateColor(context, view.state),
         ),
-        if (showBar) ...[
-          const SizedBox(height: Spacing.sm),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(Radii.chip),
-            child: LinearProgressIndicator(
-              value: fraction ?? 0,
-              minHeight: 4,
-              backgroundColor: t.surfaceRaised,
-              color: t.accent,
-            ),
-          ),
-        ],
         if (!live) ...[
           const SizedBox(height: Spacing.sm),
           StateChip(view.state, nrc: view.nrc),
@@ -336,7 +396,6 @@ class _ConnectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = context.vehicle;
     final l = context.l10n;
     final connected = store.connected;
     final since = store.sinceLastPacket;
@@ -355,7 +414,7 @@ class _ConnectionCard extends StatelessWidget {
       subtitle = l.rideTapConnect;
     }
     return SectionCard(
-      padding: const EdgeInsets.all(Spacing.md),
+      padding: const EdgeInsets.symmetric(vertical: Spacing.md),
       child: Wrap(
         spacing: Spacing.md,
         runSpacing: Spacing.md,
@@ -364,23 +423,12 @@ class _ConnectionCard extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                connected
-                    ? Icons.bluetooth_connected
-                    : Icons.bluetooth_disabled,
-                color: connected ? t.live : t.noData,
-                size: 28,
-              ),
-              const SizedBox(width: Spacing.md),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 200),
+                constraints: const BoxConstraints(maxWidth: 220),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
-                        style: theme.textTheme.titleMedium!
-                            .copyWith(color: connected ? t.live : null),
-                        overflow: TextOverflow.ellipsis),
+                    LinkIndicator(up: connected, label: title),
                     Text(subtitle, style: theme.textTheme.bodySmall),
                   ],
                 ),
@@ -389,11 +437,15 @@ class _ConnectionCard extends StatelessWidget {
           ),
           connected
               ? OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(64, 64)),
                   onPressed: onPressed,
                   icon: const Icon(Icons.link_off),
                   label: Text(l.rideDisconnect),
                 )
               : FilledButton.icon(
+                  style:
+                      FilledButton.styleFrom(minimumSize: const Size(64, 64)),
                   onPressed: connecting ? null : onPressed,
                   icon: connecting
                       ? const SizedBox(

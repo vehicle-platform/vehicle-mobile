@@ -691,7 +691,7 @@ class _RecordScreenState extends State<RecordScreen> {
                     _isConnected
                         ? Icons.bluetooth_connected
                         : Icons.bluetooth_disabled,
-                    color: _isConnected ? t.live : t.noData,
+                    color: _isConnected ? t.linkUp : t.linkDown,
                     size: 20,
                   ),
                   const SizedBox(width: Spacing.sm),

@@ -866,6 +866,24 @@ abstract class AppLocalizations {
   /// **'Sunlight mode off'**
   String get sunlightModeOff;
 
+  /// No description provided for @linkUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get linkUp;
+
+  /// No description provided for @linkDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get linkDown;
+
+  /// No description provided for @revScaleUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'x1000 rpm'**
+  String get revScaleUnit;
+
   /// No description provided for @formatToday.
   ///
   /// In en, this message translates to:

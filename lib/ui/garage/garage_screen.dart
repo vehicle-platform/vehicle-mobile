@@ -5,9 +5,11 @@ import 'package:vehicle_mobile/models/app_notification.dart';
 import 'package:vehicle_mobile/services/app_settings.dart';
 import 'package:vehicle_mobile/ui/faults/faults_screen.dart';
 import 'package:vehicle_mobile/ui/notifications/notifications_screen.dart';
+import 'package:vehicle_mobile/ui/shell/alert_scope.dart';
 import 'package:vehicle_mobile/ui/shell/master_detail.dart';
 import 'package:vehicle_mobile/ui/shell/shell_scope.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
+import 'package:vehicle_mobile/ui/widgets/cockpit.dart';
 
 /// Garage destination (D-130 item 2): the bike's health. The notification
 /// inbox and the fault catalogue behind a two-way switch; on a wide window the
@@ -64,7 +66,17 @@ class _GarageScreenState extends State<GarageScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.navGarage),
-        actions: const [HeaderActions()],
+        actions: [
+          Builder(builder: (context) {
+            final up = AlertScope.connectedOf(context);
+            return up == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(right: Spacing.sm),
+                    child: LinkIndicator(up: up));
+          }),
+          const HeaderActions(),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(Spacing.touchTarget),
           child: Align(

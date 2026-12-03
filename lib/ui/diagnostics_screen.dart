@@ -76,7 +76,7 @@ class DiagnosticsScreen extends StatelessWidget {
                 value: store.connected
                     ? l.rideConnected.toLowerCase()
                     : l.rideDisconnected.toLowerCase(),
-                valueColor: store.connected ? t.live : t.noData,
+                valueColor: store.connected ? t.linkUp : t.linkDown,
               ),
               KeyValueRow(
                   label: l.rideDiagDevice, value: store.deviceName ?? '--'),
