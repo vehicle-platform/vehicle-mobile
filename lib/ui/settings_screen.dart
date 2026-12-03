@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'package:vehicle_mobile/ui/theme/theme_controller.dart';
@@ -15,6 +16,7 @@ import 'package:vehicle_mobile/services/host_resolver.dart';
 import 'package:vehicle_mobile/services/token_guard.dart';
 import 'package:vehicle_mobile/services/voice/voice_settings.dart';
 import 'package:vehicle_mobile/ui/notifications/notification_scope.dart';
+import 'package:vehicle_mobile/ui/debug/button_diagnostic_screen.dart';
 import 'package:vehicle_mobile/ui/settings/alert_types_section.dart';
 import 'package:vehicle_mobile/ui/settings/assistant_memory_screen.dart';
 import 'package:vehicle_mobile/ui/settings/assistant_model_screen.dart';
@@ -350,6 +352,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onChanged: _setReadAnswers,
                       ),
                     ),
+                    if (!kIsWeb &&
+                        defaultTargetPlatform == TargetPlatform.android) ...[
+                      const SizedBox(height: Spacing.sm),
+                      SectionCard(
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(l.settingsButtonDiag),
+                          subtitle: Text(l.settingsButtonDiagHint),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      const ButtonDiagnosticScreen())),
+                        ),
+                      ),
+                    ],
                     if (_account != null) ...[
                       AssistantModelSection(
                           key: ValueKey('assistant-model-$_activeId'),

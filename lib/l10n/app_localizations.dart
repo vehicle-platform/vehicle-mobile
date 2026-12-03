@@ -752,6 +752,72 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get assistantChatsRetry;
 
+  /// No description provided for @buttonDiagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Button diagnostic'**
+  String get buttonDiagTitle;
+
+  /// No description provided for @buttonDiagHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the intercom button, the headset key or the handlebar button. Every entry that fires is listed with its time. Repeat with the standard assistant as default and with this app as default, screen on and off.'**
+  String get buttonDiagHint;
+
+  /// No description provided for @buttonDiagEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet. Press the button.'**
+  String get buttonDiagEmpty;
+
+  /// No description provided for @buttonDiagCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy log'**
+  String get buttonDiagCopy;
+
+  /// No description provided for @buttonDiagShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share log'**
+  String get buttonDiagShare;
+
+  /// No description provided for @buttonDiagClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get buttonDiagClear;
+
+  /// No description provided for @buttonDiagSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Read audio route'**
+  String get buttonDiagSnapshot;
+
+  /// No description provided for @buttonDiagCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Log copied'**
+  String get buttonDiagCopied;
+
+  /// No description provided for @buttonDiagUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The button diagnostic needs the Android app.'**
+  String get buttonDiagUnavailable;
+
+  /// No description provided for @settingsButtonDiag.
+  ///
+  /// In en, this message translates to:
+  /// **'Button diagnostic'**
+  String get settingsButtonDiag;
+
+  /// No description provided for @settingsButtonDiagHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug: shows which entry the intercom button or headset key fires.'**
+  String get settingsButtonDiagHint;
+
   /// No description provided for @settingsDisplay.
   ///
   /// In en, this message translates to:

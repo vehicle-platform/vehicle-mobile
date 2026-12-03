@@ -1,0 +1,13 @@
+{
+  "buttonDiagTitle": "Düğme tanılama",
+  "buttonDiagHint": "İnterkom düğmesine, kulaklık tuşuna veya gidon düğmesine basın. Tetiklenen her giriş zamanıyla listelenir. Varsayılan asistan standart olduğunda ve bu uygulama olduğunda, ekran açık ve kapalıyken tekrarlayın.",
+  "buttonDiagEmpty": "Henüz bir şey yok. Düğmeye basın.",
+  "buttonDiagCopy": "Kaydı kopyala",
+  "buttonDiagShare": "Kaydı paylaş",
+  "buttonDiagClear": "Temizle",
+  "buttonDiagSnapshot": "Ses yolunu oku",
+  "buttonDiagCopied": "Kayıt kopyalandı",
+  "buttonDiagUnavailable": "Düğme tanılama Android uygulamasını gerektirir.",
+  "settingsButtonDiag": "Düğme tanılama",
+  "settingsButtonDiagHint": "Hata ayıklama: interkom düğmesinin veya kulaklık tuşunun hangi girişi tetiklediğini gösterir."
+}
