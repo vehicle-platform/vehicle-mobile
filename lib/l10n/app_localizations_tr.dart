@@ -404,6 +404,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assistantSearchBar => 'Sohbetlerde ara';
 
   @override
+  String get launchQuoteText =>
+      'Dikkat ölümsüzlüğe, dikkatsizlik ölüme giden yoldur.';
+
+  @override
+  String get launchQuoteSource => 'Dhammapada 21';
+
+  @override
+  String get settingsLaunchQuote => 'Açılış sözü';
+
+  @override
+  String get settingsLaunchQuoteHint =>
+      'Uygulama açılırken kısa bir hatırlatmayla açılış ekranını gösterir. Motor hareket halindeyken hiç görünmez.';
+
+  @override
   String get buttonDiagTitle => 'Düğme tanılama';
 
   @override

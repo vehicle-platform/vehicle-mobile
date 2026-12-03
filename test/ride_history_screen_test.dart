@@ -105,8 +105,7 @@ Future<void> _drain(WidgetTester tester) async {
 /// The row title of a ride created at [iso] (local time of the machine).
 String _when(String iso) =>
     RiderFormat(lookupAppLocalizations(const Locale('en')),
-            now: () => DateTime(2030))
-        .dateTime(DateTime.parse(iso));
+        now: () => DateTime(2030)).dateTime(DateTime.parse(iso));
 
 /// A [Readout] with this value and unit (the value and unit are separate texts).
 Finder _readout(String value, String unit) => find.byWidgetPredicate(
@@ -216,8 +215,10 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
-    final newer = tester.getTopLeft(find.text(_when('2026-01-16T09:00:00Z'))).dy;
-    final older = tester.getTopLeft(find.text(_when('2026-01-15T09:00:00Z'))).dy;
+    final newer =
+        tester.getTopLeft(find.text(_when('2026-01-16T09:00:00Z'))).dy;
+    final older =
+        tester.getTopLeft(find.text(_when('2026-01-15T09:00:00Z'))).dy;
     expect(newer, lessThan(older));
     // Rider quantities first, with human labels; no engineering signals.
     expect(find.text('DISTANCE'), findsNWidgets(2));
@@ -472,11 +473,11 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    final client = RideClient(httpClient: MockClient((request) async => _ok(
-        _ridesJson(rows: [
-          _row('20260116-090000-bbbb', '2026-01-16T09:00:00Z',
-              speed: 82.5, rpm: 7000, lean: 12),
-        ]))));
+    final client = RideClient(
+        httpClient: MockClient((request) async => _ok(_ridesJson(rows: [
+              _row('20260116-090000-bbbb', '2026-01-16T09:00:00Z',
+                  speed: 82.5, rpm: 7000, lean: 12),
+            ]))));
     await tester.pumpWidget(MaterialApp(
       theme: buildAppTheme(),
       locale: const Locale('tr'),
@@ -508,11 +509,11 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    final client = RideClient(httpClient: MockClient((request) async => _ok(
-        _ridesJson(rows: [
-          _row('20260116-090000-bbbb', '2026-01-16T09:00:00Z',
-              speed: 82.5, rpm: 7000, lean: 12),
-        ]))));
+    final client = RideClient(
+        httpClient: MockClient((request) async => _ok(_ridesJson(rows: [
+              _row('20260116-090000-bbbb', '2026-01-16T09:00:00Z',
+                  speed: 82.5, rpm: 7000, lean: 12),
+            ]))));
     final opened = <String>[];
     await tester.pumpWidget(_host(RideHistoryScreen(
       settingsStore: _store('https://vehicle-server.example.com', 't'),

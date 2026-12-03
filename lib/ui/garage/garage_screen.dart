@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:vehicle_mobile/ui/brand/kanthaka_logo.dart';
 import 'package:vehicle_mobile/l10n/l10n.dart';
 import 'package:vehicle_mobile/models/app_notification.dart';
 import 'package:vehicle_mobile/services/app_settings.dart';
@@ -66,6 +67,8 @@ class _GarageScreenState extends State<GarageScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.navGarage),
+        leading: brandLeading(context),
+        leadingWidth: 56,
         actions: [
           Builder(builder: (context) {
             final up = AlertScope.connectedOf(context);

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:vehicle_defs/vehicle_defs.dart';
 
+import 'package:vehicle_mobile/ui/brand/kanthaka_logo.dart';
 import 'package:vehicle_mobile/ui/widgets/sunlight_toggle.dart';
 import 'package:vehicle_mobile/l10n/l10n.dart';
 import 'package:vehicle_mobile/services/ble_service.dart';
@@ -137,6 +138,8 @@ class _LiveScreenState extends State<LiveScreen> {
       // The Ride sub-navigation already names this screen: no title here.
       appBar: AppBar(
         toolbarHeight: 48,
+        leading: brandLeading(context),
+        leadingWidth: 56,
         actions: [
           const SunlightToggle(),
           IconButton(
@@ -437,8 +440,8 @@ class _ConnectionCard extends StatelessWidget {
           ),
           connected
               ? OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(64, 64)),
+                  style:
+                      OutlinedButton.styleFrom(minimumSize: const Size(64, 64)),
                   onPressed: onPressed,
                   icon: const Icon(Icons.link_off),
                   label: Text(l.rideDisconnect),

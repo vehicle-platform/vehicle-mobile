@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:vehicle_mobile/ui/brand/kanthaka_logo.dart';
 import 'package:vehicle_mobile/l10n/l10n.dart';
 import 'package:vehicle_mobile/l10n/rider_format.dart';
 import 'package:vehicle_mobile/models/app_notification.dart';
@@ -414,6 +415,22 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: IntrinsicHeight(
             child: NavigationRail(
+              leading: Padding(
+                padding:
+                    const EdgeInsets.only(top: Spacing.lg, bottom: Spacing.md),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const KanthakaLogo(size: 32),
+                    const SizedBox(height: Spacing.xs),
+                    Text(
+                      l.assistantName.toUpperCase(),
+                      style: textFace(11, FontWeight.w600,
+                          color: context.vehicle.accent, letterSpacing: 1.4),
+                    ),
+                  ],
+                ),
+              ),
               selectedIndex: railIndex,
               labelType: NavigationRailLabelType.all,
               onDestinationSelected: (i) => _select(others[i]),

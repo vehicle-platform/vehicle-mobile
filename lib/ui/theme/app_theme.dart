@@ -63,7 +63,9 @@ ThemeData buildAppTheme(
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: textTheme.titleLarge,
+      // Header titles carry the accent (D-152) with the cockpit glow.
+      titleTextStyle: textTheme.titleLarge!.copyWith(
+          color: t.accent, shadows: neonTextGlow(t, t.accent, blur: 10)),
       foregroundColor: t.textPrimary,
     ),
     cardTheme: CardThemeData(

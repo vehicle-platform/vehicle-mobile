@@ -32,7 +32,8 @@ void main() {
           reason: label);
     }
     // Opens on the assistant.
-    expect(find.text('Hello, I am Kanthaka. What would you like to know?'), findsOneWidget);
+    expect(find.text('Hello, I am Kanthaka. What would you like to know?'),
+        findsOneWidget);
   });
 
   testWidgets('a wide computer window uses a navigation rail', (tester) async {
