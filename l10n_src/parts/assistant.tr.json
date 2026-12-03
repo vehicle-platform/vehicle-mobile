@@ -1,5 +1,5 @@
 {
-  "assistantGreeting": "Merhaba, ben Sürüş Asistanı. Ne öğrenmek istersin?",
+  "assistantGreeting": "Merhaba, ben Kanthaka. Ne öğrenmek istersin?",
   "assistantExample1": "Son sürüşüm nasıldı?",
   "assistantExample2": "Son sürüşün özeti",
   "assistantExample3": "Kayıtlı arızalar var mı?",
@@ -152,5 +152,12 @@
   "assistantDeleteFailed": "Sohbet silinemedi.",
   "assistantSearchFailed": "Arama başarısız oldu. Tekrar dene.",
   "assistantChatsLoadFailed": "Sohbetlerin yüklenemedi.",
-  "assistantChatsRetry": "Tekrar dene"
+  "assistantChatsRetry": "Tekrar dene",
+  "assistantYou": "Sen",
+  "assistantListening": "Dinliyor",
+  "assistantRideNote": "Sürüş sırasında yazı girişi kapalı. Cevaplar interkomdan sesli de okunuyor.",
+  "assistantRideEmpty": "İnterkom tuşuna basıp sor.",
+  "assistantDataPanelTitle": "Bu cevaptaki veriler",
+  "assistantDataPanelEmpty": "Bu cevapta henüz veri yok.",
+  "assistantSearchBar": "Sohbetlerde ara"
 }

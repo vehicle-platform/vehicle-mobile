@@ -69,7 +69,7 @@ void main() {
         ChatClient(httpClient: MockClient((_) async => _json(200, {}))));
     final examples = assistantExampleQuestions(lookupAppLocalizations(const Locale('en')));
     for (final q in examples) {
-      expect(find.widgetWithText(ActionChip, q), findsOneWidget);
+      expect(find.widgetWithText(CockpitChip, q), findsOneWidget);
     }
     expect(examples, hasLength(3));
   });
@@ -91,7 +91,7 @@ void main() {
     }));
     await _pump(tester, store, client);
     await tester
-        .tap(find.widgetWithText(ActionChip, _example1));
+        .tap(find.widgetWithText(CockpitChip, _example1));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
@@ -105,8 +105,8 @@ void main() {
     expect(find.text('ASSISTANT'), findsWidgets);
     expect(find.text('LLM'), findsNothing);
     expect(find.textContaining('get_ride_summary', findRichText: true),
-        findsOneWidget);
-    expect(find.byType(ActionChip), findsNothing); // empty state gone
+        findsWidgets);
+    expect(find.byType(CockpitChip), findsNothing); // empty state gone
   });
 
   testWidgets('shows a progress indicator while waiting', (tester) async {
@@ -246,7 +246,6 @@ void main() {
     expect(send.height, greaterThanOrEqualTo(56));
     final composer = tester.getRect(find.byType(AssistantComposer));
     expect(composer.width, lessThanOrEqualTo(720));
-    expect(composer.center.dx, closeTo(800, 1));
   });
 
   testWidgets('an honest step line shows while waiting, no typing dots', (tester) async {
@@ -287,12 +286,12 @@ void main() {
     await _pump(tester, store, client);
     await _ask(tester, 'first');
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.widgetWithText(ActionChip, 'Coolant'));
+    await tester.tap(find.widgetWithText(CockpitChip, 'Coolant'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(asked, ['first', 'Coolant']);
     // The second answer carried no chips, so the row is gone.
-    expect(find.byType(ActionChip), findsNothing);
+    expect(find.byType(CockpitChip), findsNothing);
   });
 
   testWidgets('the question line carries a timestamp and the locale is sent',

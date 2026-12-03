@@ -20,7 +20,7 @@ abstract final class Chamfer {
 
 /// The border of buttons, chips and banners: chamfered in the cockpit theme,
 /// slightly rounded elsewhere. [side] draws an optional outline.
-ShapeBorder vehicleShape(VehicleTokens t,
+OutlinedBorder vehicleShape(VehicleTokens t,
     {double cut = Chamfer.cut, BorderSide side = BorderSide.none}) {
   if (t.isCockpit) {
     return BeveledRectangleBorder(

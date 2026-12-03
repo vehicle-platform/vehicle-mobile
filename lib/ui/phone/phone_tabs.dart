@@ -16,5 +16,9 @@ abstract class PhoneTabs {
   /// Handlebar push-to-talk actions (BLE `riderInput`, D-121 item 5); null
   /// where there is no BLE.
   Stream<RiderInputAction>? get riderInputActions;
+
+  /// True while the bike is moving (vehicle speed with hysteresis, D-151);
+  /// null where there is no BLE.
+  ValueListenable<bool>? get moving;
   void dispose();
 }

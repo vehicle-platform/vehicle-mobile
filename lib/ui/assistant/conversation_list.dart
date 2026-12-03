@@ -230,8 +230,8 @@ class _ConversationListPaneState extends State<ConversationListPane> {
           subtitle: Text(hit.snippet,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall!
-                  .copyWith(color: t.textSecondary)),
+              style:
+                  theme.textTheme.bodySmall!.copyWith(color: t.textSecondary)),
           onTap: () => widget.onSelect(hit.conversationId),
         );
       },

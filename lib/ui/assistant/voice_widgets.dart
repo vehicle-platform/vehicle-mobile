@@ -80,13 +80,12 @@ class _MicButtonState extends State<MicButton>
                   key: const ValueKey('mic-ring'),
                   width: 56 + 8 * _ring.value,
                   height: 56 + 8 * _ring.value,
-                  decoration: BoxDecoration(
-                    borderRadius:
-                        BorderRadius.circular(Radii.card + 4 * _ring.value),
-                    border: Border.all(
-                        color: t.accent
-                            .withValues(alpha: 0.35 + 0.55 * _ring.value),
-                        width: 2),
+                  decoration: ShapeDecoration(
+                    shape: vehicleShape(t,
+                        side: BorderSide(
+                            color: t.accent
+                                .withValues(alpha: 0.35 + 0.55 * _ring.value),
+                            width: 2)),
                   ),
                 ),
               ),
@@ -95,11 +94,13 @@ class _MicButtonState extends State<MicButton>
               iconSize: 26,
               style: IconButton.styleFrom(
                 fixedSize: const Size(56, 56),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(Radii.card)),
-                backgroundColor:
-                    _listening ? t.surfaceRaised : Colors.transparent,
-                foregroundColor: _listening ? t.accent : t.textPrimary,
+                shape: vehicleShape(t),
+                backgroundColor: _listening
+                    ? t.surfaceRaised
+                    : (t.isCockpit ? t.accent : Colors.transparent),
+                foregroundColor: _listening
+                    ? t.accent
+                    : (t.isCockpit ? t.onAccent : t.textPrimary),
               ),
               icon: busy
                   ? const SizedBox(
@@ -162,12 +163,13 @@ class HoldToTalkButton extends StatelessWidget {
           curve: Motion.curve,
           width: double.infinity,
           height: height,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: listening ? t.surfaceRaised : Colors.transparent,
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(
-                color: listening ? t.accent : t.hairline,
-                width: listening ? 2 : 1),
+            shape: vehicleShape(t,
+                side: BorderSide(
+                    color: listening ? t.accent : t.hairline,
+                    width: listening ? 2 : 1)),
+            shadows: listening ? neonGlow(t, t.accent) : null,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

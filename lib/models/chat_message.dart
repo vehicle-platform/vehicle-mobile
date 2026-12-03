@@ -72,6 +72,48 @@ class AnsweringModel {
   }
 }
 
+/// One cited passage of the knowledge library (`sources` of `POST /chat`).
+class ChatSourceRef {
+  const ChatSourceRef({required this.id, required this.title, this.snippet});
+
+  /// Fault id or `<document>#<section>`.
+  final String id;
+  final String title;
+
+  /// At most 200 characters of the passage; null when absent.
+  final String? snippet;
+
+  /// Short locator shown next to the title: the section of `doc#section`,
+  /// else the id.
+  String get locator {
+    final i = id.indexOf('#');
+    return i >= 0 && i + 1 < id.length ? id.substring(i + 1) : id;
+  }
+
+  static ChatSourceRef? tryFromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id'];
+    final title = json['title'];
+    if (id is! String || id.isEmpty) return null;
+    final snippet = json['snippet'];
+    return ChatSourceRef(
+      id: id,
+      title: title is String && title.trim().isNotEmpty ? title.trim() : id,
+      snippet: snippet is String && snippet.trim().isNotEmpty
+          ? snippet.trim()
+          : null,
+    );
+  }
+}
+
+List<ChatSourceRef> _parseSources(Object? value) {
+  if (value is! List) return const [];
+  return [
+    for (final item in value)
+      if (ChatSourceRef.tryFromJson(item) case final ref?) ref,
+  ];
+}
+
 /// A parsed 200 response of `POST /chat`.
 class ChatAnswer {
   const ChatAnswer({
@@ -82,6 +124,7 @@ class ChatAnswer {
     this.elapsedMs,
     this.model,
     this.chips = const [],
+    this.sources = const [],
     this.conversationId,
   });
 
@@ -99,6 +142,9 @@ class ChatAnswer {
   /// Follow-up questions offered by the server (`chips`, optional: absent on
   /// older servers). Non-string entries are ignored.
   final List<String> chips;
+
+  /// Cited knowledge passages (`sources`, absent on older servers).
+  final List<ChatSourceRef> sources;
 
   /// Stored conversation id returned by the server (D-128); null for temporary
   /// chats or older servers.
@@ -123,6 +169,7 @@ class ChatAnswer {
       elapsedMs: elapsed is num ? elapsed.toInt() : null,
       model: AnsweringModel.tryFromJson(json['model']),
       chips: _parseChips(json['chips']),
+      sources: _parseSources(json['sources']),
       conversationId: convId is String && convId.isNotEmpty ? convId : null,
     );
   }
@@ -153,6 +200,7 @@ class ChatMessage {
         elapsedMs = null,
         model = null,
         chips = const [],
+        sources = const [],
         time = at ?? DateTime.now(),
         isFailure = false;
 
@@ -165,6 +213,7 @@ class ChatMessage {
         elapsedMs = answer.elapsedMs,
         model = answer.model,
         chips = answer.chips,
+        sources = answer.sources,
         time = at ?? DateTime.now(),
         isFailure = false;
 
@@ -177,6 +226,7 @@ class ChatMessage {
         elapsedMs = null,
         model = null,
         chips = const [],
+        sources = const [],
         time = at ?? DateTime.now(),
         isFailure = true;
 
@@ -191,6 +241,7 @@ class ChatMessage {
     this.model,
     DateTime? at,
   })  : chips = const [],
+        sources = const [],
         time = at ?? DateTime.now(),
         isFailure = false;
 
@@ -202,6 +253,7 @@ class ChatMessage {
   final int? elapsedMs;
   final AnsweringModel? model;
   final List<String> chips;
+  final List<ChatSourceRef> sources;
   final DateTime time;
   final bool isFailure;
 
