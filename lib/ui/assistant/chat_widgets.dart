@@ -121,6 +121,7 @@ class _Answer extends StatelessWidget {
             )
           else
             text,
+          if (message.sources.isNotEmpty) SourceLines(sources: message.sources),
           if (message.tool != null)
             DataCard(tool: message.tool!, result: message.result),
           if (note != null) ...[
@@ -466,6 +467,89 @@ class AssistantStepLine extends StatelessWidget {
                       .copyWith(color: t.accent)),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Numbered source lines under a knowledge answer (`[1] Title, locator`);
+/// tapping a line shows the cited snippet.
+class SourceLines extends StatelessWidget {
+  const SourceLines({super.key, required this.sources});
+
+  final List<ChatSourceRef> sources;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: Spacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < sources.length; i++)
+            _SourceLine(index: i + 1, source: sources[i]),
+        ],
+      ),
+    );
+  }
+}
+
+class _SourceLine extends StatefulWidget {
+  const _SourceLine({required this.index, required this.source});
+
+  final int index;
+  final ChatSourceRef source;
+
+  @override
+  State<_SourceLine> createState() => _SourceLineState();
+}
+
+class _SourceLineState extends State<_SourceLine> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.vehicle;
+    final theme = Theme.of(context);
+    final s = widget.source;
+    final snippet = s.snippet;
+    return Semantics(
+      button: snippet != null,
+      child: InkWell(
+        onTap: snippet == null ? null : () => setState(() => _open = !_open),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Spacing.touchTarget),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text.rich(
+                TextSpan(
+                  style: theme.textTheme.bodySmall,
+                  children: [
+                    TextSpan(
+                        text: '[${widget.index}] ',
+                        style:
+                            numberFace(14, FontWeight.w600, color: t.accent)),
+                    TextSpan(text: s.title),
+                    if (s.locator != s.title)
+                      TextSpan(
+                          text: ', ${s.locator}',
+                          style: TextStyle(color: t.noData)),
+                  ],
+                ),
+              ),
+              if (_open && snippet != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: Spacing.xs),
+                  child: Text(snippet,
+                      key: ValueKey('source-snippet-${widget.index}'),
+                      style: theme.textTheme.bodySmall!
+                          .copyWith(color: t.textSecondary)),
+                ),
+            ],
+          ),
         ),
       ),
     );
