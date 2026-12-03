@@ -379,11 +379,11 @@ void main() {
           of: find.byType(NavigationRail), matching: find.text('Settings')));
       await tester.pumpAndSettle();
       expect(
-          find.text('Hello, I am the Ride Assistant. What would you like to know?'), findsNothing);
+          find.text('Hello, I am Kanthaka. What would you like to know?'), findsNothing);
 
       await intercom.nativeVoiceCommand();
       await _settle(tester);
-      expect(find.text('Hello, I am the Ride Assistant. What would you like to know?'),
+      expect(find.text('Hello, I am Kanthaka. What would you like to know?'),
           findsOneWidget);
       expect(voice.state, VoiceState.listening);
       expect(stt.listenCalls, 1);

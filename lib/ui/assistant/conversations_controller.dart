@@ -138,8 +138,7 @@ class ConversationsController extends ChangeNotifier {
         baseUrl: target.$1, token: target.$2, id: conv.id, title: title);
     if (_disposed || !res.isSuccess || res.value == null) return false;
     _conversations = [
-      for (final item in _conversations)
-        item.id == conv.id ? res.value! : item,
+      for (final item in _conversations) item.id == conv.id ? res.value! : item,
     ];
     _changed();
     return true;
@@ -176,8 +175,8 @@ class ConversationsController extends ChangeNotifier {
     _searching = true;
     _searchFailed = false;
     _changed();
-    final res = await _client.search(
-        baseUrl: target.$1, token: target.$2, query: q);
+    final res =
+        await _client.search(baseUrl: target.$1, token: target.$2, query: q);
     if (_disposed || seq != _searchSeq) return;
     _searching = false;
     if (res.isSuccess) {

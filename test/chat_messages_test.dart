@@ -177,9 +177,9 @@ void main() {
       expect(find.textContaining('computed by', findRichText: true),
           findsOneWidget);
       expect(find.textContaining('get_ride_summary', findRichText: true),
-          findsOneWidget);
+          findsWidgets);
       // The data card shows labelled values with units right away.
-      expect(find.text('DISTANCE'), findsOneWidget);
+      expect(find.text('Distance'), findsOneWidget);
       expect(find.text('12.4'), findsOneWidget);
       expect(find.text('km'), findsOneWidget);
       expect(find.text('98.0'), findsOneWidget);
@@ -210,7 +210,7 @@ void main() {
       await tester.pumpWidget(_host(TranscriptEntry(
           message: ChatMessage.user('hello', at: DateTime(2026, 11, 25, 9, 5)))));
       expect(find.text('hello'), findsOneWidget);
-      expect(find.text('09:05'), findsOneWidget);
+      expect(find.text('09:05 \u00b7 You'), findsOneWidget);
       expect(find.byType(SourceBadge), findsNothing);
       expect(find.byType(CircleAvatar), findsNothing);
     });
@@ -220,11 +220,11 @@ void main() {
       final tapped = <String>[];
       await tester.pumpWidget(_host(
           FollowUpChips(chips: const ['Coolant', 'Battery'], onTap: tapped.add)));
-      await tester.tap(find.widgetWithText(ActionChip, 'Battery'));
+      await tester.tap(find.widgetWithText(CockpitChip, 'Battery'));
       expect(tapped, ['Battery']);
       await tester.pumpWidget(
           _host(FollowUpChips(chips: const [], onTap: tapped.add)));
-      expect(find.byType(ActionChip), findsNothing);
+      expect(find.byType(CockpitChip), findsNothing);
     });
   });
 }

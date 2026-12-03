@@ -1,5 +1,5 @@
 {
-  "assistantGreeting": "Hello, I am the Ride Assistant. What would you like to know?",
+  "assistantGreeting": "Hello, I am Kanthaka. What would you like to know?",
   "assistantExample1": "How was my last ride?",
   "assistantExample2": "Summary of the last ride",
   "assistantExample3": "Any recorded faults?",
@@ -152,5 +152,12 @@
   "assistantDeleteFailed": "Could not delete the conversation.",
   "assistantSearchFailed": "Search failed. Try again.",
   "assistantChatsLoadFailed": "Could not load your conversations.",
-  "assistantChatsRetry": "Try again"
+  "assistantChatsRetry": "Try again",
+  "assistantYou": "You",
+  "assistantListening": "Listening",
+  "assistantRideNote": "Typing is off while riding. Answers are also read out on the intercom.",
+  "assistantRideEmpty": "Press the intercom button and ask.",
+  "assistantDataPanelTitle": "Data in this answer",
+  "assistantDataPanelEmpty": "No data in this answer yet.",
+  "assistantSearchBar": "Search chats"
 }

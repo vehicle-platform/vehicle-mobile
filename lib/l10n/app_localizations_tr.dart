@@ -12,7 +12,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appTitle => 'Araç';
 
   @override
-  String get assistantName => 'Sürüş Asistanı';
+  String get assistantName => 'Kanthaka';
 
   @override
   String get navRide => 'Sürüş';
@@ -24,7 +24,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get navLogbook => 'Günlük';
 
   @override
-  String get navAssistant => 'Asistan';
+  String get navAssistant => 'Kanthaka';
 
   @override
   String get navSettings => 'Ayarlar';
@@ -134,7 +134,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'Merhaba, ben Sürüş Asistanı. Ne öğrenmek istersin?';
+      'Merhaba, ben Kanthaka. Ne öğrenmek istersin?';
 
   @override
   String get assistantExample1 => 'Son sürüşüm nasıldı?';
@@ -382,6 +382,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assistantChatsRetry => 'Tekrar dene';
 
   @override
+  String get assistantYou => 'Sen';
+
+  @override
+  String get assistantListening => 'Dinliyor';
+
+  @override
+  String get assistantRideNote =>
+      'Sürüş sırasında yazı girişi kapalı. Cevaplar interkomdan sesli de okunuyor.';
+
+  @override
+  String get assistantRideEmpty => 'İnterkom tuşuna basıp sor.';
+
+  @override
+  String get assistantDataPanelTitle => 'Bu cevaptaki veriler';
+
+  @override
+  String get assistantDataPanelEmpty => 'Bu cevapta henüz veri yok.';
+
+  @override
+  String get assistantSearchBar => 'Sohbetlerde ara';
+
+  @override
   String get buttonDiagTitle => 'Düğme tanılama';
 
   @override
@@ -497,7 +519,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String garageAskAssistant(String assistant) {
-    return '$assistant\'na sor';
+    return 'Sor: $assistant';
   }
 
   @override

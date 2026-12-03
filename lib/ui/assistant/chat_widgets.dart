@@ -4,7 +4,7 @@ import 'package:vehicle_mobile/l10n/l10n.dart';
 import 'package:vehicle_mobile/models/chat_message.dart';
 import 'package:vehicle_mobile/ui/rides/quantities.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
-import 'package:vehicle_mobile/ui/widgets/readout.dart';
+import 'package:vehicle_mobile/ui/widgets/cockpit.dart';
 
 /// Localized label of where an answer text came from: text the model
 /// phrased, or a fixed template over the tool result (every number checked
@@ -55,22 +55,18 @@ class _QuestionLine extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       width: double.infinity,
-      decoration:
-          BoxDecoration(border: Border(top: BorderSide(color: t.hairline))),
-      padding: const EdgeInsets.only(top: Spacing.md, bottom: Spacing.sm),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
+      margin: const EdgeInsets.only(top: Spacing.md, bottom: Spacing.sm),
+      padding: const EdgeInsets.only(left: Spacing.md),
+      decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: t.outline, width: 3))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(chatClock(message.time),
+          Text('${chatClock(message.time)} \u00b7 ${context.l10n.assistantYou}',
               key: const ValueKey('line-time'),
-              style: numberFace(14, FontWeight.w500, color: t.textSecondary)),
-          const SizedBox(width: Spacing.md),
-          Expanded(
-            child: SelectableText(message.text,
-                style: theme.textTheme.bodyLarge!
-                    .copyWith(color: t.textSecondary)),
-          ),
+              style: numberFace(13, FontWeight.w500, color: t.noData)),
+          SelectableText(message.text,
+              style: theme.textTheme.bodyLarge!.copyWith(color: t.textPrimary)),
         ],
       ),
     );
@@ -120,7 +116,7 @@ class _Answer extends StatelessWidget {
               padding: const EdgeInsets.only(left: Spacing.md),
               decoration: BoxDecoration(
                   border:
-                      Border(left: BorderSide(color: t.critical, width: 4))),
+                      Border(left: BorderSide(color: t.critical, width: 3))),
               child: text,
             )
           else
@@ -191,35 +187,14 @@ class DataCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(top: Spacing.md),
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: t.hairline),
-          bottom: BorderSide(color: t.hairline),
-        ),
-      ),
+      decoration:
+          BoxDecoration(border: Border(top: BorderSide(color: t.hairline))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (data.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: Spacing.md),
-              child: Wrap(
-                spacing: Spacing.xl,
-                runSpacing: Spacing.lg,
-                children: [
-                  for (final d in data)
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 220),
-                      child: Readout(
-                        label: d.label,
-                        value: d.value,
-                        unit: d.unit,
-                        size: ReadoutSize.small,
-                      ),
-                    ),
-                ],
-              ),
-            ),
+          for (final d in data)
+            InstrumentRow(
+                label: d.label, tool: tool.name, value: d.value, unit: d.unit),
           Theme(
             data: theme.copyWith(dividerColor: Colors.transparent),
             child: ExpansionTile(
@@ -306,6 +281,132 @@ class _ToolRow extends StatelessWidget {
   }
 }
 
+/// One instrument readout row of a data answer (cockpit transcript): a 3 px
+/// status edge, the label with the computing tool in small type, and the value
+/// in the number face with its unit. [edge] carries a state colour; the app
+/// invents no threshold, so callers pass one only when the data says so.
+class InstrumentRow extends StatelessWidget {
+  const InstrumentRow({
+    super.key,
+    required this.label,
+    required this.tool,
+    required this.value,
+    this.unit,
+    this.edge,
+    this.valueSize = 24,
+  });
+
+  final String label;
+  final String tool;
+  final String value;
+  final String? unit;
+  final Color? edge;
+  final double valueSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.vehicle;
+    final theme = Theme.of(context);
+    final valueColor = edge ?? t.textPrimary;
+    return Semantics(
+      container: true,
+      label: unit == null ? '$label $value' : '$label $value $unit',
+      child: ExcludeSemantics(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: t.hairline))),
+          child: EdgeRow(
+            edge: edge,
+            glow: edge != null,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label,
+                          style: theme.textTheme.bodyMedium!
+                              .copyWith(color: t.textSecondary)),
+                      Text(tool,
+                          style: theme.textTheme.bodySmall!
+                              .copyWith(color: t.noData, fontSize: 11)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Spacing.md),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(value,
+                        style: numberFace(valueSize, FontWeight.w600,
+                                color: valueColor, height: 1.05)
+                            .copyWith(
+                                shadows: edge == null
+                                    ? null
+                                    : neonTextGlow(t, edge!))),
+                    if (unit != null) ...[
+                      const SizedBox(width: 2),
+                      Text(unit!,
+                          style: numberFace(13, FontWeight.w500,
+                              color: t.textSecondary)),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A chamfered chip with a 2 px accent bottom edge (follow-up questions and
+/// example questions); never a pill. At least 48 dp tall.
+class CockpitChip extends StatelessWidget {
+  const CockpitChip({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.vehicle;
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: t.surfaceRaised,
+        shape: vehicleShape(t, cut: Chamfer.cutSmall),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Spacing.touchTarget),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                  border:
+                      Border(bottom: BorderSide(color: t.accent, width: 2))),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: Spacing.md, vertical: Spacing.sm),
+                child: Align(
+                  alignment: Alignment.center,
+                  widthFactor: 1,
+                  child: Text(label,
+                      style: Theme.of(context).textTheme.bodyMedium),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Follow-up chips under the latest answer (`chips` of the response; absent
 /// means none). Tapping one asks it as the next question.
 class FollowUpChips extends StatelessWidget {
@@ -324,17 +425,15 @@ class FollowUpChips extends StatelessWidget {
         runSpacing: Spacing.sm,
         children: [
           for (final chip in chips)
-            ActionChip(
-              label: Text(chip),
-              onPressed: () => onTap(chip),
-            ),
+            CockpitChip(label: chip, onTap: () => onTap(chip)),
         ],
       ),
     );
   }
 }
 
-/// Honest step line while the host works: plain text, no animation dots.
+/// Honest step line while the host works: a hollow diamond and plain accent
+/// text, no animation dots.
 class AssistantStepLine extends StatelessWidget {
   const AssistantStepLine({super.key, required this.text});
 
@@ -349,8 +448,15 @@ class AssistantStepLine extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
         child: Row(
           children: [
-            Text(chatClock(DateTime.now()),
-                style: numberFace(14, FontWeight.w500, color: t.textSecondary)),
+            Transform.rotate(
+              angle: 0.7853981633974483,
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                    border: Border.all(color: t.accent, width: 1.5)),
+              ),
+            ),
             const SizedBox(width: Spacing.md),
             Expanded(
               child: Text(text,

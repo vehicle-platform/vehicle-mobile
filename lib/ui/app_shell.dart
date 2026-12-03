@@ -401,7 +401,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             settingsStore: widget.settingsStore,
             voice: _voice,
             voiceBus: _voiceBus,
-            prefill: _prefill);
+            prefill: _prefill,
+            moving: widget.phoneTabs?.moving);
     }
   }
 

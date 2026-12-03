@@ -14,7 +14,7 @@
   "garageEmptyHint": "Sürüş özetleri ve uyarılar burada görünür.",
   "garageUnread": "Okunmadı",
   "garageOpenRide": "Sürüşü aç",
-  "garageAskAssistant": "{assistant}'na sor",
+  "garageAskAssistant": "Sor: {assistant}",
   "@garageAskAssistant": {
     "placeholders": {"assistant": {"type": "String"}}
   },

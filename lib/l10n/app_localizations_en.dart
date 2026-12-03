@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Vehicle';
 
   @override
-  String get assistantName => 'Ride Assistant';
+  String get assistantName => 'Kanthaka';
 
   @override
   String get navRide => 'Ride';
@@ -24,7 +24,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navLogbook => 'Logbook';
 
   @override
-  String get navAssistant => 'Assistant';
+  String get navAssistant => 'Kanthaka';
 
   @override
   String get navSettings => 'Settings';
@@ -135,7 +135,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantGreeting =>
-      'Hello, I am the Ride Assistant. What would you like to know?';
+      'Hello, I am Kanthaka. What would you like to know?';
 
   @override
   String get assistantExample1 => 'How was my last ride?';
@@ -380,6 +380,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantChatsRetry => 'Try again';
+
+  @override
+  String get assistantYou => 'You';
+
+  @override
+  String get assistantListening => 'Listening';
+
+  @override
+  String get assistantRideNote =>
+      'Typing is off while riding. Answers are also read out on the intercom.';
+
+  @override
+  String get assistantRideEmpty => 'Press the intercom button and ask.';
+
+  @override
+  String get assistantDataPanelTitle => 'Data in this answer';
+
+  @override
+  String get assistantDataPanelEmpty => 'No data in this answer yet.';
+
+  @override
+  String get assistantSearchBar => 'Search chats';
 
   @override
   String get buttonDiagTitle => 'Button diagnostic';

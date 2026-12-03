@@ -13,6 +13,10 @@ abstract final class Breakpoints {
   /// to the rail (D-130 item 2). 600-900 px is the rail with single panes.
   static const double wide = 900;
 
+  /// From this width the assistant also shows its conversation list; below
+  /// it the list opens as a sheet (D-151).
+  static const double listPane = 1000;
+
   /// Above this: navigation rail plus a centred, width-limited column.
   static const double expanded = 1024;
 

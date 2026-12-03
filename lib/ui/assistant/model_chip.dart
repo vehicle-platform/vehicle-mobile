@@ -92,14 +92,14 @@ class _ActiveModelChipState extends State<ActiveModelChip> {
       label: context.l10n.assistantModelChipLabel(text),
       child: InkWell(
         key: const ValueKey('active-model-chip'),
-        borderRadius: BorderRadius.circular(Radii.chip),
+        customBorder: vehicleShape(t, cut: Chamfer.cutSmall),
         onTap: _open,
         child: Container(
           padding:
               const EdgeInsets.symmetric(horizontal: Spacing.sm, vertical: 2),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.chip),
-            border: Border.all(color: t.hairline),
+          decoration: ShapeDecoration(
+            shape: vehicleShape(t,
+                cut: Chamfer.cutSmall, side: BorderSide(color: t.hairline)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

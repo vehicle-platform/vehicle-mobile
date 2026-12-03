@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistantName.
   ///
   /// In en, this message translates to:
-  /// **'Ride Assistant'**
+  /// **'Kanthaka'**
   String get assistantName;
 
   /// No description provided for @navRide.
@@ -131,7 +131,7 @@ abstract class AppLocalizations {
   /// No description provided for @navAssistant.
   ///
   /// In en, this message translates to:
-  /// **'Assistant'**
+  /// **'Kanthaka'**
   String get navAssistant;
 
   /// No description provided for @navSettings.
@@ -335,7 +335,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistantGreeting.
   ///
   /// In en, this message translates to:
-  /// **'Hello, I am the Ride Assistant. What would you like to know?'**
+  /// **'Hello, I am Kanthaka. What would you like to know?'**
   String get assistantGreeting;
 
   /// No description provided for @assistantExample1.
@@ -751,6 +751,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get assistantChatsRetry;
+
+  /// No description provided for @assistantYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get assistantYou;
+
+  /// No description provided for @assistantListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get assistantListening;
+
+  /// No description provided for @assistantRideNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing is off while riding. Answers are also read out on the intercom.'**
+  String get assistantRideNote;
+
+  /// No description provided for @assistantRideEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the intercom button and ask.'**
+  String get assistantRideEmpty;
+
+  /// No description provided for @assistantDataPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data in this answer'**
+  String get assistantDataPanelTitle;
+
+  /// No description provided for @assistantDataPanelEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No data in this answer yet.'**
+  String get assistantDataPanelEmpty;
+
+  /// No description provided for @assistantSearchBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Search chats'**
+  String get assistantSearchBar;
 
   /// No description provided for @buttonDiagTitle.
   ///

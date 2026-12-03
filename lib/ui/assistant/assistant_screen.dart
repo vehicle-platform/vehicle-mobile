@@ -20,6 +20,9 @@ import 'package:vehicle_mobile/ui/assistant/chat_widgets.dart';
 import 'package:vehicle_mobile/ui/assistant/conversation_list.dart';
 import 'package:vehicle_mobile/ui/assistant/conversations_controller.dart';
 import 'package:vehicle_mobile/ui/assistant/model_chip.dart';
+import 'package:vehicle_mobile/ui/assistant/ride_voice_view.dart';
+import 'package:vehicle_mobile/ui/rides/quantities.dart';
+import 'package:vehicle_mobile/ui/widgets/cockpit.dart';
 import 'package:vehicle_mobile/ui/assistant/voice_widgets.dart';
 import 'package:vehicle_mobile/ui/shell/shell_scope.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
@@ -57,6 +60,7 @@ class AssistantScreen extends StatefulWidget {
     this.voice,
     this.voiceBus,
     this.prefill,
+    this.moving,
   });
 
   final AppSettingsStore settingsStore;
@@ -75,6 +79,10 @@ class AssistantScreen extends StatefulWidget {
   /// Where handlebar push-to-talk and the voice-command button arrive;
   /// defaults to [VoiceTriggerBus.instance].
   final VoiceTriggerBus? voiceBus;
+
+  /// True while the bike is moving (speed with hysteresis, D-151): the riding
+  /// voice mode replaces the transcript and the composer. Null = parked.
+  final ValueListenable<bool>? moving;
 
   /// Prefilled question from a notification (D-123).
   final ValueListenable<AssistantPrefill?>? prefill;
@@ -139,9 +147,16 @@ class _AssistantScreenState extends State<AssistantScreen> {
     });
     _voice.refreshIntercom();
     widget.prefill?.addListener(_onPrefill);
+    widget.moving?.addListener(_onMovingChanged);
     _onPrefill();
     unawaited(_convs.load());
   }
+
+  void _onMovingChanged() {
+    if (mounted) setState(() {});
+  }
+
+  bool get _isMoving => widget.moving?.value ?? false;
 
   void _onConversationsChanged() {
     if (mounted) setState(() {});
@@ -164,6 +179,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   @override
   void dispose() {
     widget.prefill?.removeListener(_onPrefill);
+    widget.moving?.removeListener(_onMovingChanged);
     _convs
       ..removeListener(_onConversationsChanged)
       ..dispose();
@@ -484,10 +500,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final t = context.vehicle;
     final phone = Breakpoints.isCompact(MediaQuery.sizeOf(context).width);
     final voiceRoute = _voice.route;
+    final moving = _isMoving;
     return LayoutBuilder(
       builder: (context, constraints) {
         final showSidebar =
-            _convs.available && constraints.maxWidth >= Breakpoints.wide;
+            _convs.available && constraints.maxWidth >= Breakpoints.listPane;
+        final showPanel = !moving && constraints.maxWidth >= Breakpoints.wide;
         final chatBody = Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: ContentWidth.assistant),
@@ -527,43 +545,54 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       ),
                     ),
                   ),
-                Expanded(
-                    child: _messages.isEmpty
-                        ? _emptyState(context)
-                        : _messageList()),
-                if (_sending) const LinearProgressIndicator(minHeight: 2),
-                if (_voice.error != null) _voiceError(context),
-                if (voiceRoute != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                        Spacing.lg, Spacing.xs, Spacing.lg, 0),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: VoiceRouteChip(route: voiceRoute),
+                if (moving)
+                  Expanded(child: _rideVoice(context))
+                else ...[
+                  Expanded(
+                      child: _messages.isEmpty
+                          ? _emptyState(context)
+                          : _messageList()),
+                  if (_sending) const LinearProgressIndicator(minHeight: 2),
+                  if (_voice.error != null) _voiceError(context),
+                  if (voiceRoute != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                          Spacing.lg, Spacing.xs, Spacing.lg, 0),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: VoiceRouteChip(route: voiceRoute),
+                      ),
                     ),
+                  // The intercom push-to-talk also works while stopped: show
+                  // the same Listening indicator as while riding.
+                  if (_voice.isListening)
+                    const Padding(
+                      padding: EdgeInsets.only(top: Spacing.sm),
+                      child: ListeningIndicator(),
+                    ),
+                  AssistantComposer(
+                    controller: _controller,
+                    sending: _sending,
+                    onSend: _send,
+                    hintText: _voice.isListening
+                        ? l.assistantHintListening
+                        : l.assistantHint,
+                    micButton: phone
+                        ? null
+                        : MicButton(
+                            state: _voice.state,
+                            onPressed: _sending ? null : _voice.toggleMic,
+                          ),
+                    holdToTalk: !phone
+                        ? null
+                        : HoldToTalkButton(
+                            state: _voice.state,
+                            onStart: _sending ? () {} : _voice.startListening,
+                            onRelease: () => _voice.stopListening(),
+                            onTap: _sending ? () {} : _voice.toggleMic,
+                          ),
                   ),
-                AssistantComposer(
-                  controller: _controller,
-                  sending: _sending,
-                  onSend: _send,
-                  hintText: _voice.isListening
-                      ? l.assistantHintListening
-                      : l.assistantHint,
-                  micButton: phone
-                      ? null
-                      : MicButton(
-                          state: _voice.state,
-                          onPressed: _sending ? null : _voice.toggleMic,
-                        ),
-                  holdToTalk: !phone
-                      ? null
-                      : HoldToTalkButton(
-                          state: _voice.state,
-                          onStart: _sending ? () {} : _voice.startListening,
-                          onRelease: () => _voice.stopListening(),
-                          onTap: _sending ? () {} : _voice.toggleMic,
-                        ),
-                ),
+                ],
               ],
             ),
           ),
@@ -578,57 +607,154 @@ class _AssistantScreenState extends State<AssistantScreen> {
               children: [
                 Text(l.assistantName, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 2),
-                ActiveModelChip(
-                    settingsStore: widget.settingsStore,
-                    client: widget.providerClient),
+                if (!moving)
+                  ActiveModelChip(
+                      settingsStore: widget.settingsStore,
+                      client: widget.providerClient),
               ],
             ),
-            actions: [
-              if (_convs.available && !showSidebar)
-                IconButton(
-                  key: const ValueKey('open-conversations-button'),
-                  tooltip: l.assistantChatsTitle,
-                  icon: const Icon(Icons.history),
-                  onPressed: _openConversationsSheet,
-                ),
-              IconButton(
-                key: const ValueKey('temporary-chat-toggle'),
-                tooltip: _temporary
-                    ? l.assistantTemporaryOff
-                    : l.assistantTemporaryChat,
-                icon: Icon(
-                  _temporary ? Icons.visibility_off : Icons.visibility_off_outlined,
-                  color: _temporary ? t.accent : null,
-                ),
-                onPressed: _sending ? null : _toggleTemporary,
-              ),
-              const HeaderActions(),
-              if (_messages.isNotEmpty)
-                IconButton(
-                  tooltip: l.assistantClear,
-                  icon: const Icon(Icons.delete_sweep_outlined),
-                  onPressed: _sending ? null : () => _startNewChat(),
-                ),
-            ],
+            actions: moving
+                ? [
+                    const Padding(
+                        padding: EdgeInsets.only(right: Spacing.lg),
+                        child: LinkIndicator(up: true)),
+                  ]
+                : [
+                    if (_convs.available && !showSidebar)
+                      IconButton(
+                        key: const ValueKey('open-conversations-button'),
+                        tooltip: l.assistantChatsTitle,
+                        icon: const Icon(Icons.history),
+                        onPressed: _openConversationsSheet,
+                      ),
+                    IconButton(
+                      key: const ValueKey('temporary-chat-toggle'),
+                      tooltip: _temporary
+                          ? l.assistantTemporaryOff
+                          : l.assistantTemporaryChat,
+                      icon: Icon(
+                        _temporary
+                            ? Icons.visibility_off
+                            : Icons.visibility_off_outlined,
+                        color: _temporary ? t.accent : null,
+                      ),
+                      onPressed: _sending ? null : _toggleTemporary,
+                    ),
+                    const HeaderActions(),
+                    if (_messages.isNotEmpty)
+                      IconButton(
+                        tooltip: l.assistantClear,
+                        icon: const Icon(Icons.delete_sweep_outlined),
+                        onPressed: _sending ? null : () => _startNewChat(),
+                      ),
+                  ],
           ),
           body: SafeArea(
             // One centred column: full width on a phone, at most 720 px on a wide
             // window; with the conversation list a sidebar sits to its left.
-            child: showSidebar
-                ? Row(
-                    children: [
-                      SizedBox(
-                        width: 280,
-                        child: _conversationPane(),
-                      ),
-                      VerticalDivider(width: 1, thickness: 1, color: t.hairline),
-                      Expanded(child: chatBody),
-                    ],
-                  )
-                : chatBody,
+            child: Row(
+              children: [
+                if (showSidebar) ...[
+                  SizedBox(width: 280, child: _sidebar()),
+                  VerticalDivider(width: 1, thickness: 1, color: t.hairline),
+                ],
+                Expanded(child: chatBody),
+                if (showPanel) SizedBox(width: 280, child: _dataPanel(context)),
+              ],
+            ),
           ),
         );
       },
+    );
+  }
+
+  /// Last assistant message with data, for the riding voice mode and the panel.
+  ChatMessage? get _lastAnswer {
+    for (final m in _messages.reversed) {
+      if (m.role == ChatRole.assistant) return m;
+    }
+    return null;
+  }
+
+  Widget _rideVoice(BuildContext context) {
+    final answer = _lastAnswer;
+    String? question;
+    for (final m in _messages.reversed) {
+      if (m.role == ChatRole.user) {
+        question = m.text;
+        break;
+      }
+    }
+    final data = answer == null
+        ? const <ChatDatum>[]
+        : chatData(answer.result, context.l10n);
+    return RideVoiceView(
+      lastQuestion: question,
+      hero: data.isEmpty ? null : data.first,
+      sentence: answer == null || answer.isFailure
+          ? null
+          : firstSentence(answer.text),
+      listening: _voice.isListening,
+    );
+  }
+
+  Widget _dataPanel(BuildContext context) {
+    final answer = _lastAnswer;
+    final tool = answer?.tool;
+    final data = answer == null
+        ? const <ChatDatum>[]
+        : chatData(answer.result, context.l10n);
+    return DataPanel(rows: [
+      for (final d in data)
+        InstrumentRow(
+            label: d.label,
+            tool: tool?.name ?? '',
+            value: d.value,
+            unit: d.unit,
+            valueSize: 26),
+    ]);
+  }
+
+  /// The conversation list with the Cmd+K search bar on top (wide layout).
+  Widget _sidebar() {
+    final t = context.vehicle;
+    final shell = ShellScope.maybeOf(context);
+    return Column(
+      children: [
+        if (shell != null)
+          Semantics(
+            button: true,
+            label: context.l10n.assistantSearchBar,
+            child: InkWell(
+              key: const ValueKey('sidebar-command-bar'),
+              onTap: shell.openCommandBar,
+              child: Container(
+                constraints:
+                    const BoxConstraints(minHeight: Spacing.touchTarget),
+                margin: const EdgeInsets.fromLTRB(
+                    Spacing.md, Spacing.md, Spacing.md, 0),
+                padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
+                decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: t.hairline))),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(context.l10n.assistantSearchBar,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall!
+                              .copyWith(color: t.noData)),
+                    ),
+                    Text('Cmd+K',
+                        style:
+                            numberFace(12, FontWeight.w500, color: t.noData)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        Expanded(child: _conversationPane()),
+      ],
     );
   }
 
@@ -717,7 +843,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
             runSpacing: Spacing.sm,
             children: [
               for (final q in assistantExampleQuestions(l))
-                ActionChip(label: Text(q), onPressed: () => _send(q)),
+                CockpitChip(label: q, onTap: () => _send(q)),
             ],
           ),
         ],
@@ -762,15 +888,20 @@ class AssistantComposer extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Material(
-            color: t.surfaceRaised,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Radii.card),
-              side: BorderSide(color: t.hairline),
-            ),
+          DecoratedBox(
+            decoration: t.isCockpit
+                ? BoxDecoration(
+                    border: Border(
+                        bottom: BorderSide(color: t.textSecondary, width: 1)))
+                : ShapeDecoration(
+                    color: t.surfaceRaised,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Radii.card),
+                      side: BorderSide(color: t.hairline),
+                    )),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
-                  Spacing.lg, Spacing.xs, Spacing.xs, Spacing.xs),
+                  Spacing.xs, Spacing.xs, Spacing.xs, Spacing.xs),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -800,8 +931,7 @@ class AssistantComposer extends StatelessWidget {
                     iconSize: 26,
                     style: IconButton.styleFrom(
                       fixedSize: const Size(56, 56),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Radii.card)),
+                      shape: vehicleShape(t),
                       backgroundColor: t.accent,
                       foregroundColor: t.onAccent,
                     ),

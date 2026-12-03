@@ -45,7 +45,7 @@ void main() {
     expect(find.text('Ayarlar'), findsOneWidget);
     expect(find.text('HESAP'), findsOneWidget);
     expect(find.text('Giriş yapılmadı'), findsOneWidget);
-    expect(find.text('SÜRÜŞ ASİSTANI'), findsOneWidget);
+    expect(find.text('KANTHAKA'), findsOneWidget);
     expect(find.text('Cevapları sesli oku'), findsOneWidget);
 
     await tester.pumpWidget(
@@ -60,7 +60,7 @@ void main() {
     await tester.pumpWidget(_app(SettingsScreen(store: store)));
     await tester.pumpAndSettle();
     expect(find.text('Not signed in'), findsOneWidget);
-    expect(find.text('RIDE ASSISTANT'), findsOneWidget);
+    expect(find.text('KANTHAKA'), findsOneWidget);
     await tester.pumpWidget(_app(LoginScreen(store: store)));
     await tester.pumpAndSettle();
     expect(find.text('Username'), findsOneWidget);

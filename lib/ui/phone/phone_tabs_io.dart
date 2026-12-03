@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:vehicle_defs/vehicle_defs.dart';
 
 import 'package:vehicle_mobile/models/rider_input.dart';
 import 'package:vehicle_mobile/services/bike_live.dart';
 import 'package:vehicle_mobile/services/ble_service.dart';
 import 'package:vehicle_mobile/services/dispatch/bike_live_flag.dart';
+import 'package:vehicle_mobile/services/ride_motion.dart';
 import 'package:vehicle_mobile/services/ride_session_controller.dart';
 import 'package:vehicle_mobile/ui/diagnostics_screen.dart';
 import 'package:vehicle_mobile/ui/live_screen.dart';
@@ -45,6 +47,7 @@ class IoPhoneTabs implements PhoneTabs {
         frames: this.bleService.telemetryStream.where((d) => d.packetVersion != 0),
         initiallyConnected: _store.connected,
       );
+    _store.addListener(_feedMotion);
     _autoSession = AutoRideSession(bikeLive: bikeLive, session: session);
     _flagWriter = BikeLiveFlagWriter(
         bikeLive: bikeLive, sink: flagSink ?? ChannelBikeLiveFlagSink());
@@ -56,6 +59,18 @@ class IoPhoneTabs implements PhoneTabs {
 
   /// The ride session shared by the Record screen and the auto driver.
   late final RideSessionController session;
+
+  /// Moving from the catalog speed signal with hysteresis (D-151).
+  final RideMotion _motion = RideMotion();
+
+  void _feedMotion() {
+    final speed = _store.snapshot.byName(VehicleSignalNames.vehicleSpeed);
+    _motion.onSpeed(
+        speed != null && speed.isLive ? speed.value : null, DateTime.now());
+  }
+
+  @override
+  ValueListenable<bool> get moving => _motion;
 
   /// Link up and fresh frames (D-148 item 2).
   late final BikeLiveService bikeLive;
@@ -86,6 +101,8 @@ class IoPhoneTabs implements PhoneTabs {
 
   @override
   void dispose() {
+    _store.removeListener(_feedMotion);
+    _motion.dispose();
     _flagWriter.dispose();
     _autoSession.dispose();
     bikeLive.dispose();

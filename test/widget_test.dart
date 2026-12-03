@@ -20,7 +20,7 @@ void main() {
     // Navigation bar destinations.
     final bar = find.byType(NavigationBar);
     expect(bar, findsOneWidget);
-    for (final label in ['Ride', 'Garage', 'Logbook', 'Assistant']) {
+    for (final label in ['Ride', 'Garage', 'Logbook', 'Kanthaka']) {
       expect(find.descendant(of: bar, matching: find.text(label)), findsOneWidget);
     }
     // Ride sub-navigation.

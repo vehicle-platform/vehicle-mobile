@@ -111,7 +111,7 @@ void main() {
     await _pump(tester, 390, locale: const Locale('tr'));
     expect(
         find.descendant(
-            of: find.byType(NavigationBar), matching: find.text('Asistan')),
+            of: find.byType(NavigationBar), matching: find.text('Kanthaka')),
         findsOneWidget);
     expect(find.text('Garaj'), findsOneWidget);
   });

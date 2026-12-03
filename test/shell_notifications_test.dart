@@ -93,7 +93,7 @@ void main() {
       final pill = tester.getRect(find
           .descendant(
               of: find.byType(AssistantComposer),
-              matching: find.byType(Material))
+              matching: find.byType(DecoratedBox))
           .first);
       expect(pill.left, Spacing.lg);
       expect(pill.right, 390 - Spacing.lg);
@@ -117,9 +117,9 @@ void main() {
       expect(find.byType(NavigationRail), findsOneWidget);
       final composer = tester.getRect(find.byType(AssistantComposer));
       expect(composer.width, lessThanOrEqualTo(ContentWidth.assistant));
-      // Centred in the area right of the rail.
+      // Centred in the area between the rail and the 280 px data panel.
       final rail = tester.getRect(find.byType(NavigationRail));
-      final area = (rail.right + 1440) / 2;
+      final area = (rail.right + 1440 - 280) / 2;
       expect(composer.center.dx, closeTo(area, 1));
     });
 
@@ -158,11 +158,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(
           find.descendant(
-              of: find.byType(NavigationBar), matching: find.text('Assistant')),
+              of: find.byType(NavigationBar), matching: find.text('Kanthaka')),
           findsOneWidget);
-      expect(find.text('Ride Assistant'), findsOneWidget); // app bar title
       expect(
-          find.text('Hello, I am the Ride Assistant. What would you like to know?'),
+          find.descendant(
+              of: find.byType(AppBar), matching: find.text('Kanthaka')),
+          findsOneWidget); // app bar title
+      expect(
+          find.text('Hello, I am Kanthaka. What would you like to know?'),
           findsOneWidget);
     });
 
@@ -172,7 +175,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
-      expect(find.text('RIDE ASSISTANT'), findsOneWidget);
+      expect(find.text('KANTHAKA'), findsOneWidget);
     });
   });
 
@@ -243,7 +246,7 @@ void main() {
       expect(find.text('Open ride'), findsOneWidget);
       expect(center.unreadCount, 0); // opening marks it read
 
-      await tester.tap(find.text('Ask Ride Assistant'));
+      await tester.tap(find.text('Ask Kanthaka'));
       await tester.pumpAndSettle();
       // Back in the shell on the assistant tab, question prefilled, not sent.
       expect(find.byType(NotificationDetailScreen), findsNothing);
@@ -309,7 +312,7 @@ void main() {
       await tester.tap(find.text('Title 1').last);
       await tester.pumpAndSettle();
       expect(find.text('KRİTİK'), findsOneWidget);
-      expect(find.text("Sürüş Asistanı'na sor"), findsOneWidget);
+      expect(find.text('Sor: Kanthaka'), findsOneWidget);
     });
 
     testWidgets('empty inbox shows a compact empty state', (tester) async {

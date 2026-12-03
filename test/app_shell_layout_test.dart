@@ -22,7 +22,7 @@ void main() {
 
     final bar = find.byType(NavigationBar);
     expect(bar, findsOneWidget);
-    for (final label in ['Garage', 'Logbook', 'Assistant']) {
+    for (final label in ['Garage', 'Logbook', 'Kanthaka']) {
       expect(
           find.descendant(of: bar, matching: find.text(label)), findsOneWidget,
           reason: label);
@@ -32,7 +32,7 @@ void main() {
           reason: label);
     }
     // Opens on the assistant.
-    expect(find.text('Hello, I am the Ride Assistant. What would you like to know?'), findsOneWidget);
+    expect(find.text('Hello, I am Kanthaka. What would you like to know?'), findsOneWidget);
   });
 
   testWidgets('a wide computer window uses a navigation rail', (tester) async {
