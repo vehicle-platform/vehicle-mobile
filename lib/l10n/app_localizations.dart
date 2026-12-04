@@ -764,6 +764,18 @@ abstract class AppLocalizations {
   /// **'Listening'**
   String get assistantListening;
 
+  /// No description provided for @assistantSpeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking'**
+  String get assistantSpeaking;
+
+  /// No description provided for @readoutNoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'no value'**
+  String get readoutNoValue;
+
   /// No description provided for @assistantRideNote.
   ///
   /// In en, this message translates to:
@@ -797,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @launchQuoteText.
   ///
   /// In en, this message translates to:
-  /// **'Attention is the path to the deathless; inattention, the path to death.'**
+  /// **'Attention is the path to the deathless,\ninattention is the path to death.'**
   String get launchQuoteText;
 
   /// No description provided for @launchQuoteSource.

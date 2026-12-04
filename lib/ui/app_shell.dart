@@ -4,6 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:vehicle_mobile/services/alerts/alert_voice.dart';
+import 'package:vehicle_mobile/ui/assistant/ride_voice_view.dart' show ListeningIndicator;
+import 'package:vehicle_mobile/ui/telemetry/signal_readout.dart';
+import 'package:vehicle_mobile/ui/widgets/readout_overlay.dart';
 import 'package:vehicle_mobile/ui/brand/kanthaka_logo.dart';
 import 'package:vehicle_mobile/l10n/l10n.dart';
 import 'package:vehicle_mobile/l10n/rider_format.dart';
@@ -121,6 +125,16 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   late final CriticalAnnouncer _alertAnnouncer;
   bool _appPaused = false;
   String _localeCode = 'en';
+  late final AlertVoice _alertVoice;
+
+  /// Riding mode (T93 item 6, D-151): the bike is moving, so only the Ride
+  /// telemetry shows and nothing is reachable by touch.
+  bool _riding = false;
+  final ValueNotifier<SignalReadout?> _readout = ValueNotifier(null);
+  Timer? _readoutTimer;
+
+  /// How long a voice-requested readout stays on the Ride view.
+  static const Duration readoutDisplay = Duration(seconds: 8);
 
   @override
   void initState() {
@@ -139,15 +153,24 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _alertAnnouncer = CriticalAnnouncer(
         speak: _voice.speak,
         sentences: () => AnnouncerSentences.fromL10n(context.l10n));
+    _alertVoice = AlertVoice(
+      announcer: _alertAnnouncer,
+      stopSpeaking: _voice.stopSpeaking,
+      whenIdle: _whenVoiceIdle,
+      onSpeechStart: (a) {
+        if (kDebugMode) {
+          debugPrint('alert latency ${a.key}: speech start '
+              '${_alerts.sinceReceived(a.key)?.inMilliseconds} ms after receipt');
+        }
+      },
+    );
     _ownsAlerts = widget.alerts == null;
     _alerts = widget.alerts ??
         AlertController(
           settingsStore: widget.settingsStore,
           onReconnect: _center.refresh,
           locale: () => _localeCode,
-          onSpeak: (a) => _alertAnnouncer.announce(LiveAlertEvent(
-              key: '${a.id ?? a.ts?.toIso8601String() ?? ''}|${a.ruleId}',
-              text: a.text)),
+          onSpeak: (a) => _alertVoice(a),
         );
     RecordingActivity.active.addListener(_syncAlertStream);
     _alerts.start();
@@ -172,12 +195,80 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     // (phone, BLE) and the intercom's voice-command button (Android intent).
     _voiceBus.onNeedAssistant = () {
       if (!mounted) return;
+      if (_riding) {
+        // Riding: the assistant listens in the background, no screen change.
+        if (!_assistantMounted) setState(() => _assistantMounted = true);
+        return;
+      }
       Navigator.of(context).popUntil((route) => route.isFirst);
       _select(ShellTab.assistant);
     };
     _riderInputSubscription = widget.phoneTabs?.riderInputActions
         ?.listen((action) => _voiceBus.emit(triggerOfRiderInput(action)));
     unawaited(bindVoiceCommandIntent(_intercom, _voiceBus));
+    final moving = widget.phoneTabs?.moving;
+    if (moving != null) {
+      moving.addListener(_onMovingChanged);
+      _riding = moving.value;
+      if (_riding) _assistantMounted = true;
+    }
+  }
+
+  void _onMovingChanged() {
+    final moving = widget.phoneTabs?.moving?.value ?? false;
+    if (!mounted || moving == _riding) return;
+    if (moving) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      _readoutTimer?.cancel();
+      setState(() {
+        _riding = true;
+        _tab = ShellTab.ride;
+        _visited.add(ShellTab.ride);
+        _assistantMounted = true;
+        _panelOpen = false;
+      });
+    } else {
+      _readoutTimer?.cancel();
+      _readout.value = null;
+      setState(() => _riding = false);
+    }
+  }
+
+  /// Completes when the voice is neither listening nor speaking (30 s cap).
+  Future<void> _whenVoiceIdle() {
+    if (_voice.state == VoiceState.idle) return Future<void>.value();
+    final done = Completer<void>();
+    late final VoidCallback listener;
+    Timer? cap;
+    void finish() {
+      _voice.removeListener(listener);
+      cap?.cancel();
+      if (!done.isCompleted) done.complete();
+    }
+
+    listener = () {
+      if (_voice.state == VoiceState.idle) finish();
+    };
+    _voice.addListener(listener);
+    cap = Timer(const Duration(seconds: 30), finish);
+    return done.future;
+  }
+
+  /// A spoken request while riding, answered from the signal catalog: a large
+  /// readout for [readoutDisplay] and the same text spoken. False when no
+  /// catalog signal matches, so the text goes to the assistant as usual.
+  bool _ridingRequest(String text) {
+    final readout = widget.phoneTabs?.readoutFor(text);
+    if (readout == null) return false;
+    _readoutTimer?.cancel();
+    _readout.value = readout;
+    _readoutTimer = Timer(readoutDisplay, () => _readout.value = null);
+    final l = context.l10n;
+    final spoken = readout.live
+        ? '${readout.label}, ${readout.valueText} ${readout.unitText}'
+        : '${readout.label}, ${l.readoutNoValue}';
+    unawaited(_voice.speak(spoken));
+    return true;
   }
 
   /// Android: permission (13+), channels and the periodic background pull.
@@ -233,6 +324,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   /// A tap on the banner: the Garage inbox detail of the stored entry.
   Future<void> _openAlert(LiveAlert alert) async {
+    if (_riding) return;
     AppNotification? find() {
       for (final n in _center.items) {
         if (n.id == alert.id) return n;
@@ -277,6 +369,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (_ownsCenter) _center.dispose();
     if (_ownsVoice) _voice.dispose();
     _prefill.dispose();
+    widget.phoneTabs?.moving?.removeListener(_onMovingChanged);
+    _readoutTimer?.cancel();
+    _readout.dispose();
     _riderInputSubscription?.cancel();
     _voiceBus.onNeedAssistant = null;
     _intercom.stopListeningVoiceCommand();
@@ -286,6 +381,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   void _select(ShellTab tab) {
+    if (_riding) return;
     setState(() {
       _tab = tab;
       _visited.add(tab);
@@ -372,7 +468,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     switch (tab) {
       case ShellTab.ride:
         return RideDestination(
-            phone: widget.phoneTabs!, settingsChanged: _settingsChanged);
+            phone: widget.phoneTabs!,
+            settingsChanged: _settingsChanged,
+            riding: _riding);
       case ShellTab.garage:
         return GarageScreen(
           settingsStore: widget.settingsStore,
@@ -403,7 +501,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             voice: _voice,
             voiceBus: _voiceBus,
             prefill: _prefill,
-            moving: widget.phoneTabs?.moving);
+            moving: widget.phoneTabs?.moving,
+            onRidingRequest: _ridingRequest);
     }
   }
 
@@ -556,7 +655,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     });
 
     final Widget scaffold;
-    if (railLayout) {
+    if (_riding) {
+      // Riding mode: telemetry only, no navigation by touch.
+      scaffold = Scaffold(body: content);
+    } else if (railLayout) {
       scaffold = Scaffold(
         body: Row(
           children: [
@@ -613,10 +715,21 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                     children: [
                       _AlertBannerSlot(alert: banner, onTap: _openAlert),
                       Expanded(
-                        child: MediaQuery.removePadding(
-                          context: context,
-                          removeTop: banner != null,
-                          child: scaffold,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: MediaQuery.removePadding(
+                                context: context,
+                                removeTop: banner != null,
+                                child: scaffold,
+                              ),
+                            ),
+                            _VoiceOverlays(
+                                voice: _voice,
+                                readout: _readout,
+                                showVoice: _riding ||
+                                    _tab != ShellTab.assistant),
+                          ],
                         ),
                       ),
                     ],
@@ -714,6 +827,53 @@ class _AlertBannerSlot extends StatelessWidget {
                 }),
               ),
             ),
+    );
+  }
+}
+
+/// Overlays on top of every screen (T93 items 2 and 6): the glowing Listening
+/// indicator while voice capture is active (a distinct Speaking state while an
+/// answer is read out) and the voice-requested readout. The parked Assistant
+/// screen shows its own voice state, so the indicator hides there.
+class _VoiceOverlays extends StatelessWidget {
+  const _VoiceOverlays(
+      {required this.voice, required this.readout, required this.showVoice});
+
+  final VoiceController voice;
+  final ValueListenable<SignalReadout?> readout;
+  final bool showVoice;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: ListenableBuilder(
+          listenable: Listenable.merge([voice, readout]),
+          builder: (context, _) {
+            final r = readout.value;
+            final capturing = voice.isListening ||
+                voice.state == VoiceState.preparing ||
+                voice.state == VoiceState.finishing;
+            final speaking = voice.isSpeaking;
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                if (r != null) ReadoutOverlay(readout: r),
+                if (showVoice && (capturing || speaking))
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Spacing.xl),
+                      child: ListeningIndicator(
+                          key: ValueKey(capturing ? 'cap' : 'say'),
+                          speaking: !capturing),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }

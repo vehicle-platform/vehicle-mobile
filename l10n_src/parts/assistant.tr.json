@@ -155,6 +155,8 @@
   "assistantChatsRetry": "Tekrar dene",
   "assistantYou": "Sen",
   "assistantListening": "Dinliyor",
+  "assistantSpeaking": "Konuşuyor",
+  "readoutNoValue": "değer yok",
   "assistantRideNote": "Sürüş sırasında yazı girişi kapalı. Cevaplar interkomdan sesli de okunuyor.",
   "assistantRideEmpty": "İnterkom tuşuna basıp sor.",
   "assistantDataPanelTitle": "Bu cevaptaki veriler",

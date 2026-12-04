@@ -388,6 +388,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assistantListening => 'Dinliyor';
 
   @override
+  String get assistantSpeaking => 'Konuşuyor';
+
+  @override
+  String get readoutNoValue => 'değer yok';
+
+  @override
   String get assistantRideNote =>
       'Sürüş sırasında yazı girişi kapalı. Cevaplar interkomdan sesli de okunuyor.';
 
@@ -405,7 +411,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get launchQuoteText =>
-      'Dikkat ölümsüzlüğe, dikkatsizlik ölüme giden yoldur.';
+      'Dikkat ölümsüzlüğe giden yoldur,\ndikkatsizlik ölüme giden yoldur.';
 
   @override
   String get launchQuoteSource => 'Dhammapada 21';
