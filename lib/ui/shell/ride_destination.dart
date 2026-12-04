@@ -17,10 +17,14 @@ class RideDestination extends StatefulWidget {
     super.key,
     required this.phone,
     required this.settingsChanged,
+    this.riding = false,
   });
 
   final PhoneTabs phone;
   final ValueListenable<int> settingsChanged;
+
+  /// Riding mode (T93): telemetry only, no sub navigation, Live view.
+  final bool riding;
 
   @override
   State<RideDestination> createState() => _RideDestinationState();
@@ -28,6 +32,7 @@ class RideDestination extends StatefulWidget {
 
 class _RideDestinationState extends State<RideDestination> {
   RideSub _sub = RideSub.live;
+  RideSub get _shown => widget.riding ? RideSub.live : _sub;
   final Set<RideSub> _visited = {RideSub.live};
 
   void _select(RideSub sub) => setState(() {
@@ -57,17 +62,18 @@ class _RideDestinationState extends State<RideDestination> {
       bottom: false,
       child: Column(
         children: [
-          _SubNav(
-            selected: _sub,
-            labels: labels,
-            onSelected: _select,
-          ),
+          if (!widget.riding)
+            _SubNav(
+              selected: _sub,
+              labels: labels,
+              onSelected: _select,
+            ),
           Expanded(
             child: IndexedStack(
-              index: _sub.index,
+              index: _shown.index,
               children: [
                 for (final sub in RideSub.values)
-                  if (sub == _sub ||
+                  if (sub == _shown ||
                       (sub == RideSub.record && _visited.contains(sub)))
                     KeyedSubtree(key: ValueKey(sub), child: _build(sub))
                   else

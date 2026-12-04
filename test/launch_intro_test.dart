@@ -9,7 +9,7 @@ import 'package:vehicle_mobile/ui/brand/launch_intro.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
 
 const _quote =
-    'Attention is the path to the deathless; inattention, the path to death.';
+    'Attention is the path to the deathless,\ninattention is the path to death.';
 
 Widget _app(Widget home, {bool reduced = false}) => MaterialApp(
       theme: buildAppTheme(),

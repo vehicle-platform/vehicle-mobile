@@ -388,6 +388,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantListening => 'Listening';
 
   @override
+  String get assistantSpeaking => 'Speaking';
+
+  @override
+  String get readoutNoValue => 'no value';
+
+  @override
   String get assistantRideNote =>
       'Typing is off while riding. Answers are also read out on the intercom.';
 
@@ -405,7 +411,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get launchQuoteText =>
-      'Attention is the path to the deathless; inattention, the path to death.';
+      'Attention is the path to the deathless,\ninattention is the path to death.';
 
   @override
   String get launchQuoteSource => 'Dhammapada 21';

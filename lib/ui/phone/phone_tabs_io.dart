@@ -13,6 +13,7 @@ import 'package:vehicle_mobile/ui/live_screen.dart';
 import 'package:vehicle_mobile/ui/phone/phone_tabs.dart';
 import 'package:vehicle_mobile/ui/record_screen.dart';
 import 'package:vehicle_mobile/ui/signals_screen.dart';
+import 'package:vehicle_mobile/ui/telemetry/signal_readout.dart';
 import 'package:vehicle_mobile/ui/telemetry/telemetry_store.dart';
 
 /// Phone tabs only on Android and iOS; desktop builds (macOS) return null and
@@ -71,6 +72,10 @@ class IoPhoneTabs implements PhoneTabs {
 
   @override
   ValueListenable<bool> get moving => _motion;
+
+  @override
+  SignalReadout? readoutFor(String phrase) =>
+      resolveSignalReadout(_store.snapshot, phrase);
 
   /// Link up and fresh frames (D-148 item 2).
   late final BikeLiveService bikeLive;

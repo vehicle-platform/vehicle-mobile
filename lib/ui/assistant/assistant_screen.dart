@@ -62,10 +62,15 @@ class AssistantScreen extends StatefulWidget {
     this.voiceBus,
     this.prefill,
     this.moving,
+    this.onRidingRequest,
   });
 
   final AppSettingsStore settingsStore;
   final ChatClient? client;
+
+  /// Riding only: a spoken request the shell can answer from the signal
+  /// catalog ("show coolant"); returns true when it handled the text.
+  final bool Function(String text)? onRidingRequest;
 
   /// Client of the header model chip (D-127); tests inject a fake.
   final AssistantProviderClient? providerClient;
@@ -388,6 +393,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   }
 
   void _onTranscript(String text) {
+    if (_isMoving && (widget.onRidingRequest?.call(text) ?? false)) return;
     _controller.text = text;
     _send(text);
   }

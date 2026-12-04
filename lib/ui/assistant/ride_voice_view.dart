@@ -128,7 +128,10 @@ class RideVoiceView extends StatelessWidget {
 /// decorative: the voice plugin exposes no input level here (static when the
 /// system asks for reduced motion).
 class ListeningIndicator extends StatefulWidget {
-  const ListeningIndicator({super.key});
+  const ListeningIndicator({super.key, this.speaking = false});
+
+  /// The answer is being spoken (distinct from capturing speech).
+  final bool speaking;
 
   @override
   State<ListeningIndicator> createState() => _ListeningIndicatorState();
@@ -160,7 +163,9 @@ class _ListeningIndicatorState extends State<ListeningIndicator>
   @override
   Widget build(BuildContext context) {
     final t = context.vehicle;
-    final label = context.l10n.assistantListening;
+    final label = widget.speaking
+        ? context.l10n.assistantSpeaking
+        : context.l10n.assistantListening;
     return Semantics(
       container: true,
       liveRegion: true,
@@ -170,7 +175,8 @@ class _ListeningIndicatorState extends State<ListeningIndicator>
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              key: const ValueKey('listening-indicator'),
+              key: ValueKey(
+                  widget.speaking ? 'speaking-indicator' : 'listening-indicator'),
               width: 64,
               height: 64,
               decoration: ShapeDecoration(
@@ -178,7 +184,8 @@ class _ListeningIndicatorState extends State<ListeningIndicator>
                     cut: 14, side: BorderSide(color: t.accent, width: 2)),
                 shadows: neonGlow(t, t.accent, blur: 18),
               ),
-              child: Icon(Icons.mic, size: 30, color: t.accent),
+              child: Icon(widget.speaking ? Icons.volume_up : Icons.mic,
+                  size: 30, color: t.accent),
             ),
             const SizedBox(height: Spacing.sm),
             SizedBox(

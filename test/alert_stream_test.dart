@@ -182,7 +182,7 @@ void main() {
       expect(c.banner?.alertClass, LiveAlertClass.p1);
       await Future<void>.delayed(const Duration(milliseconds: 120));
       expect(c.banner, isNull);
-      expect(spoken, hasLength(1));
+      expect(spoken, hasLength(2), reason: 'P2 is spoken once, P1 once');
     });
 
     test('a muted P1 type is silent but still shows its banner; a muted P2 type shows nothing',

@@ -62,6 +62,13 @@ class AlertController extends ChangeNotifier {
 
   final Map<String, LiveAlert> _visible = {};
   final Map<String, Timer> _timers = {};
+  final Map<String, DateTime> _receivedAt = {};
+
+  /// Debug only: time since the event for [key] was received (latency probe).
+  Duration? sinceReceived(String key) {
+    final at = _receivedAt[key];
+    return at == null ? null : DateTime.now().difference(at);
+  }
   Completer<void>? _sleeper;
   StreamSubscription<SseEvent>? _sub;
   Timer? _retry;
@@ -199,6 +206,7 @@ class AlertController extends ChangeNotifier {
     }
     final alert = LiveAlert.tryParse(e.event, json);
     if (alert == null) return;
+    if (kDebugMode) _receivedAt[alert.key] = DateTime.now();
     unawaited(_handle(alert));
   }
 
@@ -218,7 +226,13 @@ class AlertController extends ChangeNotifier {
     _timers[alert.key] =
         Timer(p1 ? p1Display : p2Display, () => _hide(alert.key));
     _notify();
-    if (alert.speak && !(p1 && muted)) {
+    if (kDebugMode) {
+      debugPrint('alert latency ${alert.key}: banner '
+          '${sinceReceived(alert.key)?.inMilliseconds} ms after receipt');
+    }
+    // P1 follows the server's per-ride speak flag; P2 is spoken once per
+    // instance (PROVISIONAL D-129 amendment, T93). Mutes always win.
+    if ((p1 ? alert.speak : true) && !muted) {
       try {
         await onSpeak?.call(alert);
       } catch (_) {
