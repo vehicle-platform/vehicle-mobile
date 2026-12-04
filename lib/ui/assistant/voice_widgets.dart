@@ -177,11 +177,15 @@ class HoldToTalkButton extends StatelessWidget {
               Icon(listening ? Icons.mic : Icons.mic_none,
                   size: 28, color: color),
               const SizedBox(width: Spacing.md),
-              Text(upperFor(context, label),
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelLarge!
-                      .copyWith(color: color, letterSpacing: 1.2)),
+              Flexible(
+                child: Text(upperFor(context, label),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context)
+                        .textTheme
+                        .labelLarge!
+                        .copyWith(color: color, letterSpacing: 1.2)),
+              ),
             ],
           ),
         ),

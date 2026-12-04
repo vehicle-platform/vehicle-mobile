@@ -394,6 +394,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get readoutNoValue => 'değer yok';
 
   @override
+  String get readoutAliases =>
+      'COOLANT_TEMP=soğutma suyu|soğutma|motor sıcaklığı|su sıcaklığı;BATTERY_VOLTAGE=akü voltajı|akü|batarya|voltaj;ENGINE_SPEED=motor devri|devir|rpm;VEHICLE_SPEED=hız|sürat;THROTTLE_POS=gaz kelebeği|gaz;ENGINE_LOAD=motor yükü|yük;FUEL_LEVEL=yakıt seviyesi|yakıt|depo;ENGINE_OIL_TEMP=yağ sıcaklığı|yağ;INTAKE_AIR_TEMP=emme havası;AMBIENT_AIR_TEMP=dış sıcaklık|ortam sıcaklığı';
+
+  @override
   String get assistantRideNote =>
       'Sürüş sırasında yazı girişi kapalı. Cevaplar interkomdan sesli de okunuyor.';
 

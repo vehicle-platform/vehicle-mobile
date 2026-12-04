@@ -776,6 +776,12 @@ abstract class AppLocalizations {
   /// **'no value'**
   String get readoutNoValue;
 
+  /// No description provided for @readoutAliases.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get readoutAliases;
+
   /// No description provided for @assistantRideNote.
   ///
   /// In en, this message translates to:

@@ -258,7 +258,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   /// readout for [readoutDisplay] and the same text spoken. False when no
   /// catalog signal matches, so the text goes to the assistant as usual.
   bool _ridingRequest(String text) {
-    final readout = widget.phoneTabs?.readoutFor(text);
+    final readout = widget.phoneTabs?.readoutFor(text,
+        aliases: parseReadoutAliases(context.l10n.readoutAliases));
     if (readout == null) return false;
     _readoutTimer?.cancel();
     _readout.value = readout;

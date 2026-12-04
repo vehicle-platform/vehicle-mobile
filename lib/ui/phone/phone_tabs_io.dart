@@ -74,8 +74,9 @@ class IoPhoneTabs implements PhoneTabs {
   ValueListenable<bool> get moving => _motion;
 
   @override
-  SignalReadout? readoutFor(String phrase) =>
-      resolveSignalReadout(_store.snapshot, phrase);
+  SignalReadout? readoutFor(String phrase,
+          {Map<String, List<String>> aliases = const {}}) =>
+      resolveSignalReadout(_store.snapshot, phrase, aliases: aliases);
 
   /// Link up and fresh frames (D-148 item 2).
   late final BikeLiveService bikeLive;

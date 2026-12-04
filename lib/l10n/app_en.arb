@@ -221,6 +221,7 @@
   "assistantListening": "Listening",
   "assistantSpeaking": "Speaking",
   "readoutNoValue": "no value",
+  "readoutAliases": "",
   "assistantRideNote": "Typing is off while riding. Answers are also read out on the intercom.",
   "assistantRideEmpty": "Press the intercom button and ask.",
   "assistantDataPanelTitle": "Data in this answer",
