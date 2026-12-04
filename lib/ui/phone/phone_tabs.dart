@@ -24,6 +24,7 @@ abstract class PhoneTabs {
 
   /// Resolves a spoken request ("show coolant") against the signal catalog
   /// and the newest values; null when no catalog signal matches (D-145).
-  SignalReadout? readoutFor(String phrase);
+  SignalReadout? readoutFor(String phrase,
+      {Map<String, List<String>> aliases});
   void dispose();
 }

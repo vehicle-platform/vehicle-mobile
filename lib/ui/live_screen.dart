@@ -156,6 +156,11 @@ class _LiveScreenState extends State<LiveScreen> {
         builder: (context, _) {
           final snapshot = widget.store.snapshot;
           return LayoutBuilder(builder: (context, constraints) {
+            // Landscape (by aspect, T93): big speed on the left (about 40 %),
+            // rev bar and the aligned readouts on the right.
+            final landscape =
+                constraints.maxWidth > constraints.maxHeight * 1.3;
+            if (landscape) return _landscape(context, snapshot);
             final wide = constraints.maxWidth >= 720;
             final main = _mainColumn(context, snapshot);
             final side = _sideColumn(context, snapshot);
@@ -185,7 +190,42 @@ class _LiveScreenState extends State<LiveScreen> {
 
   // ---- main column: link, speed, rev bar, two readouts (glance view) ----
 
-  Widget _mainColumn(BuildContext context, SignalSnapshot snapshot) {
+  Widget _landscape(BuildContext context, SignalSnapshot snapshot) {
+    final speed = snapshot.byName(VehicleSignalNames.vehicleSpeed);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+          Spacing.lg, Spacing.sm, Spacing.lg, Spacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 4,
+            child: Padding(
+              padding: const EdgeInsets.only(top: Spacing.lg),
+              child: speed == null
+                  ? const SizedBox.shrink()
+                  : _SignalReadout(view: speed, size: ReadoutSize.hero),
+            ),
+          ),
+          const SizedBox(width: Spacing.lg),
+          Expanded(
+            flex: 6,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _mainColumn(context, snapshot, includeSpeed: false),
+                const SizedBox(height: Spacing.md),
+                _sideColumn(context, snapshot, compact: true),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _mainColumn(BuildContext context, SignalSnapshot snapshot,
+      {bool includeSpeed = true}) {
     final store = widget.store;
     final l = context.l10n;
     final t = context.vehicle;
@@ -212,7 +252,8 @@ class _LiveScreenState extends State<LiveScreen> {
           onPressed: _connectOrDisconnect,
         ),
         const SizedBox(height: Spacing.md),
-        if (speed != null) _SignalReadout(view: speed, size: ReadoutSize.hero),
+        if (includeSpeed && speed != null)
+          _SignalReadout(view: speed, size: ReadoutSize.hero),
         if (rpm != null) ...[
           const SizedBox(height: Spacing.md),
           RevBar(
@@ -251,7 +292,51 @@ class _LiveScreenState extends State<LiveScreen> {
 
   // ---- side column: status strip, mark and record ----
 
-  Widget _sideColumn(BuildContext context, SignalSnapshot snapshot) {
+  Widget _sideColumn(BuildContext context, SignalSnapshot snapshot,
+      {bool compact = false}) {
+    final buttons = [
+      FilledButton.icon(
+        key: const ValueKey('live-mark-button'),
+        style: FilledButton.styleFrom(
+          backgroundColor: context.vehicle.accent,
+          foregroundColor: context.vehicle.onAccent,
+          minimumSize: const Size.fromHeight(64),
+        ),
+        onPressed: _onMarkPressed,
+        icon: const Icon(Icons.flag, size: 26),
+        label: Text(
+          context.l10n.rideMarkButton,
+          style: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(color: context.vehicle.onAccent),
+        ),
+      ),
+      FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: context.vehicle.record,
+          foregroundColor: context.vehicle.onAccent,
+          minimumSize: const Size.fromHeight(64),
+        ),
+        onPressed: widget.onOpenRecord,
+        icon: const Icon(Icons.fiber_manual_record),
+        label: Text(context.l10n.rideRecordCta),
+      ),
+    ];
+    if (compact) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _StatusStrip(store: widget.store),
+          const SizedBox(height: Spacing.md),
+          Row(children: [
+            Expanded(child: buttons[0]),
+            const SizedBox(width: Spacing.md),
+            Expanded(child: buttons[1]),
+          ]),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

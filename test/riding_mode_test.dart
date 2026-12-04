@@ -42,7 +42,9 @@ class _FakePhone implements PhoneTabs {
   @override
   ValueListenable<bool>? get moving => motion;
   @override
-  SignalReadout? readoutFor(String phrase) => phrase.contains('coolant')
+  SignalReadout? readoutFor(String phrase,
+          {Map<String, List<String>> aliases = const {}}) =>
+      phrase.contains('coolant')
       ? const SignalReadout(
           label: 'Coolant temperature',
           valueText: '92',
@@ -82,6 +84,7 @@ VoiceController _voice(FakeOutput out) => VoiceController(
     );
 
 void main() {
+  readoutLanguageTests();
   testWidgets('riding hides navigation, stopping brings it back',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -195,5 +198,31 @@ void main() {
     expect(r.live, isTrue);
     expect(resolveSignalReadout(snap, 'show me the'), isNull);
     expect(resolveSignalReadout(snap, 'show flux capacitor'), isNull);
+  });
+}
+
+void readoutLanguageTests() {
+  final snap = SignalSnapshot.from(packet(), connected: true);
+  final tr = parseReadoutAliases(lookupAppLocalizations(const Locale('tr')).readoutAliases);
+
+  test('Turkish phrasings resolve through the tr aliases', () {
+    String? label(String p) => resolveSignalReadout(snap, p, aliases: tr)?.label;
+    expect(label('soğutma göster'), 'Soğutma suyu');
+    expect(label('akü voltajı'), 'Akü voltajı');
+    expect(label('motor sıcaklığı kaç'), 'Soğutma suyu');
+    expect(label('Devir kaç'), 'Motor devri');
+    expect(label('uçan daire göster'), isNull);
+  });
+
+  test('English works with and without aliases, incl. catalog name words', () {
+    expect(resolveSignalReadout(snap, 'coolant temperature')?.label, 'Coolant');
+    expect(resolveSignalReadout(snap, 'battery voltage')?.label, 'Battery');
+    expect(resolveSignalReadout(snap, 'show coolant', aliases: tr)?.label, 'Coolant');
+  });
+
+  test('every alias key is a catalog signal', () {
+    final names = snap.signals.map((s) => s.signal.name).toSet();
+    expect(tr.keys.every(names.contains), isTrue);
+    expect(lookupAppLocalizations(const Locale('en')).readoutAliases, isEmpty);
   });
 }

@@ -394,6 +394,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readoutNoValue => 'no value';
 
   @override
+  String get readoutAliases => '';
+
+  @override
   String get assistantRideNote =>
       'Typing is off while riding. Answers are also read out on the intercom.';
 
