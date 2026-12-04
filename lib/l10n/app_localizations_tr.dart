@@ -2025,4 +2025,77 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsMemoryLoadFailed => 'Asistan hafızası yüklenemedi.';
+
+  @override
+  String get sigCatEngine => 'Motor ve tork';
+
+  @override
+  String get sigCatAirIntake => 'Hava ve emme';
+
+  @override
+  String get sigCatEmissions => 'Karışım ve emisyon';
+
+  @override
+  String get sigCatFuel => 'Yakıt ve verimlilik';
+
+  @override
+  String get sigCatTemperature => 'Sıcaklıklar';
+
+  @override
+  String get sigCatElectrical => 'Akü ve şarj';
+
+  @override
+  String get sigCatMotion => 'Hız ve aktarma';
+
+  @override
+  String get sigCatDynamics => 'Sürüş dinamiği';
+
+  @override
+  String get sigCatGps => 'GPS';
+
+  @override
+  String get sigCatDiagnostics => 'Tanılama';
+
+  @override
+  String get sigCatLinkHealth => 'Bara ve bağlantı sağlığı';
+
+  @override
+  String get sigCatRideSummary => 'Sürüş özeti';
+
+  @override
+  String get sigCatHealthWindows => 'Sağlık pencereleri';
+
+  @override
+  String get sigCatTrends => 'Eğilimler';
+
+  @override
+  String get sigFilterSensors => 'Sensörler';
+
+  @override
+  String get sigFilterDerived => 'Türetilmiş';
+
+  @override
+  String get sigCategoryAll => 'Tüm kategoriler';
+
+  @override
+  String get sigKindMeasured => 'Ölçülen';
+
+  @override
+  String get sigKindSensor => 'Sensör';
+
+  @override
+  String sigKindDerivedClass(String cls) {
+    return 'Türetilmiş $cls';
+  }
+
+  @override
+  String get sigSourceRtCore => 'rt-core';
+
+  @override
+  String get sigSourceServer => 'sunucu';
+
+  @override
+  String sigShowing(int shown, int total) {
+    return '$total sinyalin $shown tanesi gösteriliyor';
+  }
 }

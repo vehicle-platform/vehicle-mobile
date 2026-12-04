@@ -2028,4 +2028,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMemoryLoadFailed => 'Could not load assistant memory.';
+
+  @override
+  String get sigCatEngine => 'Engine and torque';
+
+  @override
+  String get sigCatAirIntake => 'Air and intake';
+
+  @override
+  String get sigCatEmissions => 'Mixture and emissions';
+
+  @override
+  String get sigCatFuel => 'Fuel and efficiency';
+
+  @override
+  String get sigCatTemperature => 'Temperatures';
+
+  @override
+  String get sigCatElectrical => 'Battery and charging';
+
+  @override
+  String get sigCatMotion => 'Speed and drivetrain';
+
+  @override
+  String get sigCatDynamics => 'Riding dynamics';
+
+  @override
+  String get sigCatGps => 'GPS';
+
+  @override
+  String get sigCatDiagnostics => 'Diagnostics';
+
+  @override
+  String get sigCatLinkHealth => 'Bus and link health';
+
+  @override
+  String get sigCatRideSummary => 'Ride summary';
+
+  @override
+  String get sigCatHealthWindows => 'Health windows';
+
+  @override
+  String get sigCatTrends => 'Trends';
+
+  @override
+  String get sigFilterSensors => 'Sensors';
+
+  @override
+  String get sigFilterDerived => 'Derived';
+
+  @override
+  String get sigCategoryAll => 'All categories';
+
+  @override
+  String get sigKindMeasured => 'Measured';
+
+  @override
+  String get sigKindSensor => 'Sensor';
+
+  @override
+  String sigKindDerivedClass(String cls) {
+    return 'Derived $cls';
+  }
+
+  @override
+  String get sigSourceRtCore => 'rt-core';
+
+  @override
+  String get sigSourceServer => 'server';
+
+  @override
+  String sigShowing(int shown, int total) {
+    return 'Showing $shown of $total signals';
+  }
 }
