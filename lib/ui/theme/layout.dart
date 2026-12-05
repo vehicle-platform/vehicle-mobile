@@ -9,8 +9,9 @@ abstract final class Breakpoints {
   /// Below this: bottom navigation bar, full-width content, 16 px gutters.
   static const double compact = 600;
 
-  /// From this width: list + detail panes and the assistant side panel next
-  /// to the rail (D-130 item 2). 600-900 px is the rail with single panes.
+  /// From this width: the assistant side panel next to the rail (D-130 item
+  /// 2). List + detail panes open on any rail layout whose main area fits
+  /// both (`MasterDetail.fits`), so a phone in landscape gets them too (T93).
   static const double wide = 900;
 
   /// From this width the assistant also shows its conversation list; below

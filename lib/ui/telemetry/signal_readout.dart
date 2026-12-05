@@ -9,6 +9,8 @@ class SignalReadout {
     required this.valueText,
     required this.unitText,
     required this.live,
+    this.signalName = '',
+    this.unit = '',
   });
 
   final String label;
@@ -17,6 +19,11 @@ class SignalReadout {
 
   /// False when the signal has no fresh value ([valueText] is a placeholder).
   final bool live;
+
+  /// Catalog name and raw catalog unit, so an active server alert about this
+  /// signal can tint the readout.
+  final String signalName;
+  final String unit;
 }
 
 const _filler = {
@@ -106,5 +113,7 @@ SignalReadout? resolveSignalReadout(SignalSnapshot snapshot, String phrase,
     valueText: best.valueText,
     unitText: best.unitText,
     live: best.isLive,
+    signalName: best.signal.name,
+    unit: best.signal.unit,
   );
 }

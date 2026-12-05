@@ -19,6 +19,7 @@ class LiveAlert {
     required this.speak,
     required this.reason,
     this.id,
+    this.signal,
   });
 
   /// `clear` event (the alert ended; [reason] says why).
@@ -41,6 +42,36 @@ class LiveAlert {
 
   /// null for `alert`; `recovered`, `gate` or `ride_end` for `clear`.
   final String? reason;
+
+  /// The defs signal the rule watches (`did.COOLANT_TEMP`, `derived.x`);
+  /// null from an older server that does not send it.
+  final String? signal;
+
+  /// The catalog signal name when the rule watches a DID (`COOLANT_TEMP`),
+  /// else null (a derived signal is not a DID readout).
+  String? get didName {
+    final s = signal;
+    if (s == null || !s.startsWith('did.')) return null;
+    final name = s.substring(4);
+    return name.isEmpty ? null : name;
+  }
+
+  /// Whether this alert is about the catalog signal [name] with [unit]. With
+  /// the server's `signal` field the match is exact; an older server only
+  /// sends the unit, so the unit decides (the app never decides a threshold).
+  bool isAbout(String name, String unit) {
+    if (signal != null) return didName == name;
+    final u = this.unit;
+    if (u == null || u.isEmpty) return false;
+    String norm(String v) => v
+        .toLowerCase()
+        .replaceAll(' ', '')
+        .replaceAll('degc', 'c')
+        .replaceAll('°', '');
+    final a = norm(u);
+    final b = norm(unit);
+    return b.isNotEmpty && a == b;
+  }
 
   /// Same rule on the same device is one alert.
   String get key => '${deviceId ?? ''}|$ruleId';
@@ -77,6 +108,9 @@ class LiveAlert {
       ts: ts,
       speak: json['speak'] == true,
       reason: json['reason'] is String ? json['reason'] as String : null,
+      signal: json['signal'] is String && (json['signal'] as String).isNotEmpty
+          ? json['signal'] as String
+          : null,
     );
   }
 }

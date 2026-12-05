@@ -25,16 +25,24 @@ class MasterDetail extends StatelessWidget {
   /// The selected item's detail; null shows [emptyMessage].
   final Widget? detail;
   final String emptyMessage;
+  /// Widest the list pane gets; on a narrower area (a phone in landscape)
+  /// the list takes [masterShare] of it so the detail keeps the larger part.
   final double masterWidth;
+
+  /// Share of the width the list takes when that is below [masterWidth].
+  static const double masterShare = 0.42;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
       if (!fits(constraints.maxWidth)) return master;
       final t = context.vehicle;
+      final listWidth = (constraints.maxWidth * masterShare)
+          .clamp(0.0, masterWidth)
+          .toDouble();
       return Row(
         children: [
-          SizedBox(width: masterWidth, child: master),
+          SizedBox(width: listWidth, child: master),
           VerticalDivider(width: 1, thickness: 1, color: t.hairline),
           Expanded(
             child: detail ??

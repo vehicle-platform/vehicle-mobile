@@ -106,6 +106,16 @@ void main() {
     expect(find.text('Select a ride to see its details'), findsNothing);
   });
 
+  testWidgets('phone landscape (873 px): Logbook shows list and detail panes',
+      (tester) async {
+    await _pump(tester, 873);
+    await tester.tap(find.descendant(
+        of: find.byType(NavigationRail), matching: find.text('Logbook')));
+    await tester.pumpAndSettle();
+    expect(find.text('Select a ride to see its details'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Turkish locale names the assistant Sürüş Asistanı',
       (tester) async {
     await _pump(tester, 390, locale: const Locale('tr'));
