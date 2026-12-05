@@ -218,4 +218,116 @@ void main() {
     expect(result.message, contains('plain http://'));
     expect(requests, 0);
   });
+
+  group('streaming (T80)', () {
+    String sse(List<(String, Object)> events) => events
+        .map((e) => 'event: ${e.$1}\ndata: ${jsonEncode(e.$2)}\n\n')
+        .join();
+
+    http.Response stream(String body) =>
+        http.Response.bytes(utf8.encode(body), 200,
+            headers: {'content-type': 'text/event-stream; charset=utf-8'});
+
+    test('hands out sentences, then the answer and the rest to speak',
+        () async {
+      final paths = <String>[];
+      final client = _client((request) {
+        paths.add(request.url.path);
+        return stream(sse([
+          ('sentence', {'text': 'Your last ride'}),
+          ('sentence', {'text': ' was long.'}),
+          (
+            'done',
+            {
+              'response': {
+                ..._answer(),
+                'answer': 'Your last ride was long. It was 12.4 km.'
+              },
+              'replaced': false,
+              'rest': ' It was 12.4 km.',
+              'first_sentence_ms': 420,
+            }
+          ),
+        ]));
+      });
+      final got = <String>[];
+      final result = await client.send(
+          baseUrl: 'https://bike.example.com',
+          apiToken: 't',
+          message: 'last ride',
+          onSentence: got.add);
+      expect(paths, ['/chat/stream']);
+      expect(got, ['Your last ride', ' was long.']);
+      expect(result.isSuccess, isTrue);
+      expect(result.streamRest, ' It was 12.4 km.');
+      expect(result.streamReplaced, isFalse);
+      expect(result.answer!.answer, 'Your last ride was long. It was 12.4 km.');
+    });
+
+    test('replaced and error events are reported', () async {
+      final replaced = await _client((_) => stream(sse([
+                ('sentence', {'text': 'A.'}),
+                (
+                  'done',
+                  {
+                    'response': _answer(source: 'template'),
+                    'replaced': true,
+                    'rest': 'Your last ride was 12.4 km.',
+                    'first_sentence_ms': 10,
+                  }
+                ),
+              ])))
+          .send(
+              baseUrl: 'https://b.example',
+              apiToken: 't',
+              message: 'x',
+              onSentence: (_) {});
+      expect(replaced.streamReplaced, isTrue);
+      expect(replaced.streamRest, 'Your last ride was 12.4 km.');
+
+      final failed = await _client((_) => stream(sse([
+                ('error', {'detail': 'chat failed'}),
+              ])))
+          .send(
+              baseUrl: 'https://b.example',
+              apiToken: 't',
+              message: 'x',
+              onSentence: (_) {});
+      expect(failed.outcome, ChatOutcome.failed);
+      expect(failed.message, 'chat failed');
+    });
+
+    test('an older server without the route falls back to /chat', () async {
+      final paths = <String>[];
+      final client = _client((request) {
+        paths.add(request.url.path);
+        return request.url.path == '/chat/stream'
+            ? _json(404, {'detail': 'Not Found'})
+            : _json(200, _answer());
+      });
+      final result = await client.send(
+          baseUrl: 'https://b.example',
+          apiToken: 't',
+          message: 'x',
+          onSentence: (_) {});
+      expect(paths, ['/chat/stream', '/chat']);
+      expect(result.isSuccess, isTrue);
+      expect(result.streamRest, isNull);
+    });
+
+    test('the route\'s own 404 (unknown conversation) is not retried',
+        () async {
+      final paths = <String>[];
+      final result = await _client((request) {
+        paths.add(request.url.path);
+        return _json(404, {'detail': 'unknown conversation'});
+      }).send(
+          baseUrl: 'https://b.example',
+          apiToken: 't',
+          message: 'x',
+          onSentence: (_) {});
+      expect(paths, ['/chat/stream']);
+      expect(result.outcome, ChatOutcome.failed);
+    });
+  });
 }

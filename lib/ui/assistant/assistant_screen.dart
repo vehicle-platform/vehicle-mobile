@@ -349,18 +349,27 @@ class _AssistantScreenState extends State<AssistantScreen> {
     });
     _scrollToEnd();
 
+    // T80: sentences the server streams are read aloud as they arrive.
+    final speech = _voice.beginSpeech();
     ChatMessage reply;
     String? returnedConvId;
+    ChatResult? last;
     try {
-      final result = await _ask(text, conversationId, temporary);
+      final result =
+          await _ask(text, conversationId, temporary, onSentence: speech.add);
       reply = result.$1;
       returnedConvId = result.$2;
+      last = result.$3;
     } catch (_) {
       reply = ChatMessage.failure(_l.assistantFailSettings);
     }
-    if (!mounted) return;
+    if (!mounted) {
+      unawaited(speech.cancel());
+      return;
+    }
     // A temporary chat ignores any returned id: nothing of it is stored.
     final storedId = temporary ? null : returnedConvId;
+    if (epoch != _epoch || reply.isFailure) unawaited(speech.cancel());
     if (epoch != _epoch) {
       // The chat this answer belongs to is no longer open: drop it. The
       // server may still have stored the exchange, so refresh the list.
@@ -379,14 +388,20 @@ class _AssistantScreenState extends State<AssistantScreen> {
     if (!reply.isFailure || createdNew) {
       unawaited(_convs.refreshAfterAnswer(createdNew: createdNew));
     }
-    if (!reply.isFailure) unawaited(_speakReply(reply));
+    if (!reply.isFailure) unawaited(_speakReply(reply, speech, last));
   }
 
   /// Reads the answer text only (never the tool card), then the fixed stop
   /// sentence when the tool result advises it (D-085 item 4): offline, not
   /// phrased by the LLM, informational only.
-  Future<void> _speakReply(ChatMessage reply) async {
-    final spoken = await _voice.speak(reply.text);
+  Future<void> _speakReply(
+      ChatMessage reply, SpeechStream speech, ChatResult? result) async {
+    final rest = result?.streamRest;
+    // Not streamed (older server, a retry on another host): read it all,
+    // replacing anything a failed first attempt already read.
+    final spoken = rest == null
+        ? await speech.finish(reply.text, replaced: speech.addedAny)
+        : await speech.finish(rest, replaced: result!.streamReplaced);
     if (spoken && CriticalAnnouncer.resultAdvisesStop(reply.result)) {
       await _announcer.announce(const AdviseStopEvent());
     }
@@ -433,13 +448,15 @@ class _AssistantScreenState extends State<AssistantScreen> {
     }
   }
 
-  Future<(ChatMessage, String?)> _ask(
-      String text, String? conversationId, bool temporary) async {
+  Future<(ChatMessage, String?, ChatResult?)> _ask(
+      String text, String? conversationId, bool temporary,
+      {void Function(String)? onSentence}) async {
     var settings = await widget.settingsStore.load();
     if (!settings.isServerConfigured || (settings.apiToken ?? '').isEmpty) {
-      return (ChatMessage.failure(_l.assistantFailNoHost), null);
+      return (ChatMessage.failure(_l.assistantFailNoHost), null, null);
     }
-    var result = await _send1(settings, text, conversationId, temporary);
+    var result = await _send1(settings, text, conversationId, temporary,
+        onSentence: onSentence);
     if (result.outcome == ChatOutcome.unreachable) {
       // The cached host may have gone away (left home Wi-Fi): probe the list
       // again and retry once on another host.
@@ -447,14 +464,16 @@ class _AssistantScreenState extends State<AssistantScreen> {
       final fresh = await widget.settingsStore.load(reprobe: true);
       if (fresh.isServerConfigured && fresh.hostId != settings.hostId) {
         settings = fresh;
-        result = await _send1(settings, text, conversationId, temporary);
+        result = await _send1(settings, text, conversationId, temporary,
+            onSentence: onSentence);
       }
     }
-    return (_describe(result, settings), result.answer?.conversationId);
+    return (_describe(result, settings), result.answer?.conversationId, result);
   }
 
   Future<ChatResult> _send1(AppSettings settings, String text,
-          String? conversationId, bool temporary) =>
+          String? conversationId, bool temporary,
+          {void Function(String)? onSentence}) =>
       _client.send(
         baseUrl: settings.serverBaseUrl!,
         apiToken: settings.apiToken!,
@@ -463,6 +482,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
         locale: _localeCode,
         conversationId: temporary ? null : conversationId,
         temporary: temporary,
+        onSentence: onSentence,
       );
 
   ChatMessage _describe(ChatResult result, AppSettings settings) {
