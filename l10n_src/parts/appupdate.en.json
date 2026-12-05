@@ -8,6 +8,17 @@
       }
     }
   },
+  "appUpdateInstalledNamed": "Installed {name} (build {code})",
+  "@appUpdateInstalledNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      }
+    }
+  },
   "appUpdateCheck": "Check for updates",
   "appUpdateChecking": "Checking...",
   "appUpdateUpToDate": "The app is up to date.",

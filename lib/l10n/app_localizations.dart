@@ -344,6 +344,12 @@ abstract class AppLocalizations {
   /// **'Installed build {code}'**
   String appUpdateInstalled(int code);
 
+  /// No description provided for @appUpdateInstalledNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed {name} (build {code})'**
+  String appUpdateInstalledNamed(String name, int code);
+
   /// No description provided for @appUpdateCheck.
   ///
   /// In en, this message translates to:

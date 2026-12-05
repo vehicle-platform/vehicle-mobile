@@ -142,6 +142,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String appUpdateInstalledNamed(String name, int code) {
+    return 'Installed $name (build $code)';
+  }
+
+  @override
   String get appUpdateCheck => 'Check for updates';
 
   @override

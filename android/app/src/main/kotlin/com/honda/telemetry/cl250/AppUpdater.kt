@@ -41,6 +41,14 @@ object AppUpdater {
             -1L
         }
 
+    /** The installed versionName (e.g. 0.6.0), or null when it cannot be read. */
+    fun versionName(context: Context): String? =
+        try {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        } catch (e: Exception) {
+            null
+        }
+
     /** True when this app may install packages (Android 8+: per-app switch). */
     fun canInstall(context: Context): Boolean =
         try {

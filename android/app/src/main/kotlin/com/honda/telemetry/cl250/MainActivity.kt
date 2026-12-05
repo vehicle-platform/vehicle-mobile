@@ -104,6 +104,7 @@ class MainActivity : FlutterActivity() {
         uc.setMethodCallHandler { call, result ->
             when (call.method) {
                 "versionCode" -> result.success(AppUpdater.versionCode(applicationContext))
+                "versionName" -> result.success(AppUpdater.versionName(applicationContext))
                 "canInstall" -> result.success(AppUpdater.canInstall(applicationContext))
                 "openInstallSettings" -> result.success(AppUpdater.openInstallSettings(this))
                 "install" -> result.success(AppUpdater.install(applicationContext, call.argument<String>("path")))

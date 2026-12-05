@@ -25,6 +25,7 @@ class AppUpdateSection extends StatelessWidget {
         final small = Theme.of(context).textTheme.bodySmall;
         final state = controller.state;
         final installed = controller.installedVersionCode;
+        final installedName = controller.installedVersionName;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -34,7 +35,11 @@ class AppUpdateSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (installed >= 0)
-                    Text(l.appUpdateInstalled(installed),
+                    Text(
+                        installedName == null
+                            ? l.appUpdateInstalled(installed)
+                            : l.appUpdateInstalledNamed(
+                                installedName, installed),
                         style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: Spacing.sm),
                   ..._body(context, l, t, small, state),

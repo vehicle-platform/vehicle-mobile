@@ -72,6 +72,17 @@
       }
     }
   },
+  "appUpdateInstalledNamed": "Yüklü sürüm: {name} (derleme {code})",
+  "@appUpdateInstalledNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      }
+    }
+  },
   "appUpdateCheck": "Güncellemeleri denetle",
   "appUpdateChecking": "Denetleniyor...",
   "appUpdateUpToDate": "Uygulama güncel.",
