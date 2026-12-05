@@ -218,7 +218,7 @@ void main() {
   });
 
   testWidgets('kind and category filters narrow the rows', (tester) async {
-    tester.view.physicalSize = const Size(800, 60000);
+    tester.view.physicalSize = const Size(500, 60000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
@@ -229,7 +229,8 @@ void main() {
     final total = vehicleCatalogEntries.length;
     expect(find.text('Showing $total of $total signals'), findsOneWidget);
 
-    await tester.tap(find.text('Sensors'));
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Sensors'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Sensors'));
     await tester.pump();
     final sensors = vehicleCatalogEntries
         .where((e) => e.kind == VehicleSignalKind.sensor)
@@ -237,7 +238,10 @@ void main() {
     expect(find.text('Showing $sensors of $total signals'), findsOneWidget);
     expect(find.text('Imu accel x'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+    final allKinds = find.widgetWithText(ChoiceChip, 'All').first;
+    await tester.ensureVisible(allKinds);
+    await tester.tap(allKinds);
+    await tester.pump();
     final gpsChip = find.widgetWithText(ChoiceChip, 'GPS');
     await tester.ensureVisible(gpsChip);
     await tester.tap(gpsChip);
@@ -245,6 +249,35 @@ void main() {
     final gps = vehicleCatalogEntries.where((e) => e.category == 'gps').length;
     expect(find.text('Showing $gps of $total signals'), findsOneWidget);
     expect(find.text('Engine speed'), findsNothing);
+  });
+
+  testWidgets('landscape: side pane with kind chips and the category list',
+      (tester) async {
+    tester.view.physicalSize = const Size(873, 393);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final store = TelemetryStore();
+    addTearDown(store.dispose);
+
+    await tester.pumpWidget(host(SignalsScreen(store: store)));
+    expect(find.byKey(const ValueKey('signals-filter-pane')), findsOneWidget);
+    expect(find.byKey(const ValueKey('signals-rows-pane')), findsOneWidget);
+    final total = vehicleCatalogEntries.length;
+    expect(find.text('Showing $total of $total signals'), findsOneWidget);
+
+    final gpsItem = find.byKey(const ValueKey('signals-cat-gps'));
+    await tester.scrollUntilVisible(gpsItem, 100,
+        scrollable: find.descendant(
+            of: find.byKey(const ValueKey('signals-filter-pane')),
+            matching: find.byType(Scrollable)));
+    await tester.ensureVisible(gpsItem);
+    await tester.pumpAndSettle();
+    await tester.tap(gpsItem);
+    await tester.pump();
+    final gps = vehicleCatalogEntries.where((e) => e.category == 'gps').length;
+    expect(find.text('Showing $gps of $total signals'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a derived signal shows no value and its source hint',
