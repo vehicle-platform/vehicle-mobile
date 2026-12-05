@@ -100,6 +100,11 @@ class MainActivity : FlutterActivity() {
                     DispatchPrefs.setBikeLiveUntil(applicationContext, until)
                     result.success(null)
                 }
+                // D-148 amendment: automatic default-assistant switch.
+                "available" -> result.success(AssistantSwitcher.available(applicationContext))
+                "switchToUs" -> result.success(AssistantSwitcher.switchToUs(applicationContext).toMap())
+                "restore" -> result.success(AssistantSwitcher.restore(applicationContext).toMap())
+                "status" -> result.success(AssistantSwitcher.status(applicationContext))
                 else -> result.notImplemented()
             }
         }

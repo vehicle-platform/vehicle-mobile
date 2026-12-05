@@ -464,6 +464,52 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hata ayıklama: interkom düğmesinin veya kulaklık tuşunun hangi girişi tetiklediğini gösterir.';
 
   @override
+  String get settingsAssistantSwitch =>
+      'Sürüş sırasında varsayılan asistanı otomatik değiştir';
+
+  @override
+  String get settingsAssistantSwitchHint =>
+      'Motor canlıyken bu uygulama telefonun varsayılan asistanı olur; sürüş bitince önceki asistan geri gelir.';
+
+  @override
+  String get assistantSwitchReady => 'Hazır: izin verilmiş.';
+
+  @override
+  String get assistantSwitchActive =>
+      'Etkin: varsayılan asistan şu anda bu uygulama.';
+
+  @override
+  String get assistantSwitchNeedsSetup =>
+      'Bilgisayardan tek seferlik kurulum gerekir. Telefonu bağlayıp şunu çalıştırın:';
+
+  @override
+  String assistantSwitchLastError(String error) {
+    return 'Son hata: $error';
+  }
+
+  @override
+  String get assistantSwitchDiagTitle => 'Otomatik asistan değişimi';
+
+  @override
+  String assistantSwitchDiagStatus(
+      String available, String enabled, String ours) {
+    return 'kullanılabilir: $available, ayar: $enabled, şu an bizde: $ours';
+  }
+
+  @override
+  String assistantSwitchDiagCurrent(String current) {
+    return 'güncel: $current';
+  }
+
+  @override
+  String assistantSwitchDiagStored(String stored) {
+    return 'saklanan: $stored';
+  }
+
+  @override
+  String get assistantSwitchNone => 'yok';
+
+  @override
   String get settingsDisplay => 'Görünüm';
 
   @override

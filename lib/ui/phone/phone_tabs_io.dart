@@ -5,6 +5,7 @@ import 'package:vehicle_defs/vehicle_defs.dart';
 import 'package:vehicle_mobile/models/rider_input.dart';
 import 'package:vehicle_mobile/services/bike_live.dart';
 import 'package:vehicle_mobile/services/ble_service.dart';
+import 'package:vehicle_mobile/services/dispatch/assistant_switch.dart';
 import 'package:vehicle_mobile/services/dispatch/bike_live_flag.dart';
 import 'package:vehicle_mobile/services/ride_motion.dart';
 import 'package:vehicle_mobile/services/ride_session_controller.dart';
@@ -36,7 +37,8 @@ class IoPhoneTabs implements PhoneTabs {
   IoPhoneTabs(
       {BleService? bleService,
       TelemetryStore? store,
-      BikeLiveFlagSink? flagSink})
+      BikeLiveFlagSink? flagSink,
+      AssistantSwitchPort? switchPort})
       : bleService = bleService ?? BleService(),
         _ownsStore = store == null {
     _store = store ?? (TelemetryStore()..attach(this.bleService));
@@ -52,6 +54,11 @@ class IoPhoneTabs implements PhoneTabs {
     _autoSession = AutoRideSession(bikeLive: bikeLive, session: session);
     _flagWriter = BikeLiveFlagWriter(
         bikeLive: bikeLive, sink: flagSink ?? ChannelBikeLiveFlagSink());
+    // D-148 amendment: ours is the default assistant for the length of a ride.
+    _switchPolicy = AssistantSwitchPolicy(
+        rideActive: _autoSession.rideActive,
+        port: switchPort ?? ChannelAssistantSwitchPort())
+      ..start();
   }
 
   final BleService bleService;
@@ -82,6 +89,7 @@ class IoPhoneTabs implements PhoneTabs {
   late final BikeLiveService bikeLive;
   late final AutoRideSession _autoSession;
   late final BikeLiveFlagWriter _flagWriter;
+  late final AssistantSwitchPolicy _switchPolicy;
 
   @override
   Widget live({required VoidCallback onOpenRecord}) => LiveScreen(
@@ -109,6 +117,7 @@ class IoPhoneTabs implements PhoneTabs {
   void dispose() {
     _store.removeListener(_feedMotion);
     _motion.dispose();
+    _switchPolicy.dispose();
     _flagWriter.dispose();
     _autoSession.dispose();
     bikeLive.dispose();

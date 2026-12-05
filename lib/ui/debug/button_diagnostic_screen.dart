@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:vehicle_mobile/l10n/l10n.dart';
+import 'package:vehicle_mobile/services/dispatch/assistant_switch.dart';
 import 'package:vehicle_mobile/services/dispatch/button_diagnostics.dart';
+import 'package:vehicle_mobile/ui/settings/assistant_switch_section.dart';
 import 'package:vehicle_mobile/ui/telemetry/link_status.dart' show Tone;
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
 import 'package:vehicle_mobile/ui/widgets/common.dart';
@@ -13,10 +15,13 @@ import 'package:vehicle_mobile/ui/widgets/common.dart';
 /// media-button events, Bluetooth headset broadcasts) plus the audio route.
 /// Observers run only while the page is open.
 class ButtonDiagnosticScreen extends StatefulWidget {
-  const ButtonDiagnosticScreen({super.key, this.diagnostics});
+  const ButtonDiagnosticScreen({super.key, this.diagnostics, this.switchPort});
 
   /// Injected by tests; the real one talks to the Android channel.
   final ButtonDiagnostics? diagnostics;
+
+  /// Injected by tests for the assistant switch status block.
+  final AssistantSwitchPort? switchPort;
 
   @override
   State<ButtonDiagnosticScreen> createState() => _ButtonDiagnosticScreenState();
@@ -87,6 +92,8 @@ class _ButtonDiagnosticScreenState extends State<ButtonDiagnosticScreen> {
                   tone: Tone.neutral,
                   text: l.buttonDiagHint),
               const SizedBox(height: Spacing.lg),
+              if (_diag.supported)
+                AssistantSwitchDiagnostic(port: widget.switchPort),
               if (!_diag.supported)
                 Text(l.buttonDiagUnavailable)
               else if (entries.isEmpty)

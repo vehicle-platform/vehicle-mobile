@@ -902,6 +902,73 @@ abstract class AppLocalizations {
   /// **'Debug: shows which entry the intercom button or headset key fires.'**
   String get settingsButtonDiagHint;
 
+  /// No description provided for @settingsAssistantSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch the default assistant automatically while riding'**
+  String get settingsAssistantSwitch;
+
+  /// No description provided for @settingsAssistantSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'While the bike is live this app becomes the phone\'s default assistant; the previous one comes back when the ride ends.'**
+  String get settingsAssistantSwitchHint;
+
+  /// No description provided for @assistantSwitchReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready: the permission is granted.'**
+  String get assistantSwitchReady;
+
+  /// No description provided for @assistantSwitchActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active: this app is the default assistant now.'**
+  String get assistantSwitchActive;
+
+  /// No description provided for @assistantSwitchNeedsSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a one-time setup from a computer. Connect the phone and run:'**
+  String get assistantSwitchNeedsSetup;
+
+  /// No description provided for @assistantSwitchLastError.
+  ///
+  /// In en, this message translates to:
+  /// **'Last error: {error}'**
+  String assistantSwitchLastError(String error);
+
+  /// No description provided for @assistantSwitchDiagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic assistant switch'**
+  String get assistantSwitchDiagTitle;
+
+  /// No description provided for @assistantSwitchDiagStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'available: {available}, setting: {enabled}, ours now: {ours}'**
+  String assistantSwitchDiagStatus(
+      String available, String enabled, String ours);
+
+  /// No description provided for @assistantSwitchDiagCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'current: {current}'**
+  String assistantSwitchDiagCurrent(String current);
+
+  /// No description provided for @assistantSwitchDiagStored.
+  ///
+  /// In en, this message translates to:
+  /// **'stored: {stored}'**
+  String assistantSwitchDiagStored(String stored);
+
+  /// No description provided for @assistantSwitchNone.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get assistantSwitchNone;
+
   /// No description provided for @settingsDisplay.
   ///
   /// In en, this message translates to:

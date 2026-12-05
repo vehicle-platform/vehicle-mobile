@@ -69,6 +69,18 @@ Nothing is changed by adb or by the app: the user selects the assistant once in 
 - **Xiaomi HyperOS / MIUI (menu names UNVERIFIED, check on the Redmi):** Settings -> Apps -> Default apps (or "Manage default apps") -> Digital assistant / "Assist & voice input" -> select "Ride Assistant". On some builds the entry sits under Settings -> Additional settings -> Default apps. Also allow autostart and exclude the app from battery restrictions, otherwise the system may kill the process and the flag expires (the dispatcher then forwards to the standard assistant).
 - To go back, select the previous assistant (for example Google) in the same screen.
 
+### Automatic default-assistant switch (D-148 amendment, PROVISIONAL)
+
+Developer path, no manual choice: while the bike is live this app is the phone's default assistant, and the previous one comes back when the ride ends. `AssistantSwitcher` (Kotlin) writes the `assistant` and `voice_interaction_service` values of `Settings.Secure`; the `android.app.role.ASSISTANT` role holder is not changed (verified on a Redmi, HyperOS 1.0, Android 14: the power-key long press opens the selected assistant). The previous values are stored in `DispatchPrefs` before the switch. `AssistantSwitchPolicy` (`lib/services/dispatch/assistant_switch.dart`) switches on the live edge and restores when `AutoRideSession.rideActive` ends (the existing 60 s grace) and at app start while the bike is not live (recovers a crash mid-ride). The dispatcher stays the safety net. Settings -> "Switch the default assistant automatically while riding" (default on) shows the status; the Button diagnostic page shows the current and stored assistant.
+
+It needs `WRITE_SECURE_SETTINGS`, which a normal app cannot hold. Grant it once from a computer with the phone connected over USB:
+
+```
+tool/grant-assistant-switch.sh        # or: adb shell pm grant dev.kanthaka.app android.permission.WRITE_SECURE_SETTINGS
+```
+
+The script finds `adb` (PATH or `~/Library/Android/sdk/platform-tools/adb`), needs exactly one device and the app installed, runs the grant and verifies it with `dumpsys package` (`WRITE_SECURE_SETTINGS: granted=true`). It never changes a setting. On Xiaomi phones the grant is refused until Developer options -> "USB debugging (Security settings)" is on (needs a SIM card inserted). Without the grant the switch stays off and the manual choice above still works; this is not a path for ordinary users.
+
 ## Internationalization (D-125, D-130)
 
 User-facing text defaults to **English (`en`)** with **Turkish (`tr`)** as the second locale (`lib/l10n/`):

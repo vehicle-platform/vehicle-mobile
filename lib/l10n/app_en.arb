@@ -242,6 +242,51 @@
   "buttonDiagUnavailable": "The button diagnostic needs the Android app.",
   "settingsButtonDiag": "Button diagnostic",
   "settingsButtonDiagHint": "Debug: shows which entry the intercom button or headset key fires.",
+  "settingsAssistantSwitch": "Switch the default assistant automatically while riding",
+  "settingsAssistantSwitchHint": "While the bike is live this app becomes the phone's default assistant; the previous one comes back when the ride ends.",
+  "assistantSwitchReady": "Ready: the permission is granted.",
+  "assistantSwitchActive": "Active: this app is the default assistant now.",
+  "assistantSwitchNeedsSetup": "Needs a one-time setup from a computer. Connect the phone and run:",
+  "assistantSwitchLastError": "Last error: {error}",
+  "@assistantSwitchLastError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantSwitchDiagTitle": "Automatic assistant switch",
+  "assistantSwitchDiagStatus": "available: {available}, setting: {enabled}, ours now: {ours}",
+  "@assistantSwitchDiagStatus": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      },
+      "enabled": {
+        "type": "String"
+      },
+      "ours": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantSwitchDiagCurrent": "current: {current}",
+  "@assistantSwitchDiagCurrent": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantSwitchDiagStored": "stored: {stored}",
+  "@assistantSwitchDiagStored": {
+    "placeholders": {
+      "stored": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantSwitchNone": "none",
   "settingsDisplay": "Display",
   "themeSystem": "System",
   "themeDark": "Dark",
