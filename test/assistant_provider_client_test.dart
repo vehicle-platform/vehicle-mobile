@@ -101,6 +101,10 @@ void main() {
       'model': 'm1',
       'consent_cloud': true,
       'allow_position': false,
+      // Always sent: an omitted flag would be cleared by the server.
+      'consent_web_research': false,
+      'cloud_general': false,
+      'full_numbers': false,
     });
     await _save(m, apiKey: '');
     expect(jsonDecode(seen.body)['api_key'], '');

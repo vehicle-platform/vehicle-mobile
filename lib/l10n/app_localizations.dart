@@ -3321,6 +3321,48 @@ abstract class AppLocalizations {
   /// **'While off, no position data goes to the provider.'**
   String get settingsModelSendPositionHint;
 
+  /// No description provided for @settingsModelCloudGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer general questions with this model'**
+  String get settingsModelCloudGeneral;
+
+  /// No description provided for @settingsModelCloudGeneralHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only questions without bike or ride data go to the provider. Position, addresses, traces, VIN and ids are removed first.'**
+  String get settingsModelCloudGeneralHint;
+
+  /// No description provided for @settingsModelCloudGeneralServerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off on this server: general questions stay on the local model.'**
+  String get settingsModelCloudGeneralServerOff;
+
+  /// No description provided for @settingsModelFullNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep long decimal numbers'**
+  String get settingsModelFullNumbers;
+
+  /// No description provided for @settingsModelFullNumbersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: lone numbers with 4 or more decimals are removed. Coordinates are always removed.'**
+  String get settingsModelFullNumbersHint;
+
+  /// No description provided for @settingsModelWebResearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Web research in explanations'**
+  String get settingsModelWebResearch;
+
+  /// No description provided for @settingsModelWebResearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Why\" answers may use the provider\'s web search and show their sources.'**
+  String get settingsModelWebResearchHint;
+
   /// No description provided for @settingsModelInsecureTitle.
   ///
   /// In en, this message translates to:

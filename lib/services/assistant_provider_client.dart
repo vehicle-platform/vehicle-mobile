@@ -87,6 +87,9 @@ class AssistantProviderClient {
     String? apiKey,
     required bool consentCloud,
     required bool allowPosition,
+    bool consentWebResearch = false,
+    bool cloudGeneral = false,
+    bool fullNumbers = false,
   }) =>
       _call(baseUrl, token, 'PUT', '/assistant/provider',
           body: {
@@ -97,8 +100,25 @@ class AssistantProviderClient {
             if (apiKey != null) 'api_key': apiKey,
             'consent_cloud': consentCloud,
             'allow_position': allowPosition,
+            // The server treats an omitted flag as off, so every save sends
+            // all of them; otherwise a save would silently clear them.
+            'consent_web_research': consentWebResearch,
+            'cloud_general': cloudGeneral,
+            'full_numbers': fullNumbers,
           },
           parse: AssistantChoice.tryFromJson);
+
+  /// Whether the server's master switch for cloud general questions is on
+  /// (`cloud_general_available` of `/assistant/active`, D-149); null when the
+  /// server does not say (older server or an error).
+  Future<bool?> cloudGeneralAvailable(
+      {required String baseUrl, required String token}) async {
+    final r = await _call(baseUrl, token, 'GET', '/assistant/active',
+        parse: (json) => json is Map && json['cloud_general_available'] is bool
+            ? json['cloud_general_available'] as bool
+            : null);
+    return r.isSuccess ? r.value : null;
+  }
 
   Future<ProviderResult<List<AssistantModel>>> models(
           {required String baseUrl, required String token}) =>
