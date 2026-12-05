@@ -1855,6 +1855,32 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kapalıyken konum bilgisi sağlayıcıya gitmez.';
 
   @override
+  String get settingsModelCloudGeneral =>
+      'Genel sorular bu modelle yanıtlansın';
+
+  @override
+  String get settingsModelCloudGeneralHint =>
+      'Sağlayıcıya yalnızca motor ya da sürüş verisi içermeyen sorular gider. Konum, adres, iz, VIN ve kimlikler önce silinir.';
+
+  @override
+  String get settingsModelCloudGeneralServerOff =>
+      'Bu sunucuda kapalı: genel sorular yerel modelde kalır.';
+
+  @override
+  String get settingsModelFullNumbers => 'Uzun ondalık sayılar korunsun';
+
+  @override
+  String get settingsModelFullNumbersHint =>
+      'Kapalıyken 4 ve daha fazla ondalıklı tek başına sayılar silinir. Koordinatlar her zaman silinir.';
+
+  @override
+  String get settingsModelWebResearch => 'Açıklamalarda web araştırması';
+
+  @override
+  String get settingsModelWebResearchHint =>
+      '\"Neden\" yanıtları sağlayıcının web aramasını kullanıp kaynaklarını gösterebilir.';
+
+  @override
   String get settingsModelInsecureTitle => 'Güvenli bağlantı gerekli';
 
   @override

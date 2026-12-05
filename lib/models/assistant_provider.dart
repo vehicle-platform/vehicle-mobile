@@ -88,6 +88,9 @@ class AssistantChoice {
     this.consentCloud = false,
     this.allowPosition = false,
     this.updatedUtc,
+    this.consentWebResearch = false,
+    this.cloudGeneral = false,
+    this.fullNumbers = false,
   });
 
   final String provider;
@@ -98,6 +101,17 @@ class AssistantChoice {
   final bool consentCloud;
   final bool allowPosition;
   final String? updatedUtc;
+
+  /// Explain answers may use the provider's web search with citations
+  /// (D-131 item 4; Anthropic only).
+  final bool consentWebResearch;
+
+  /// General questions without bike data may go to this cloud provider
+  /// (D-149); the server's master switch must be on as well.
+  final bool cloudGeneral;
+
+  /// Cloud general questions keep long decimal numbers (D-149 amendment 1).
+  final bool fullNumbers;
 
   bool get isLocal => provider == localProviderId;
 
@@ -115,6 +129,9 @@ class AssistantChoice {
       allowPosition: json['allow_position'] == true,
       updatedUtc:
           json['updated_utc'] is String ? json['updated_utc'] as String : null,
+      consentWebResearch: json['consent_web_research'] == true,
+      cloudGeneral: json['cloud_general'] == true,
+      fullNumbers: json['full_numbers'] == true,
     );
   }
 }

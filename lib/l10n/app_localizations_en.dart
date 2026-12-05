@@ -1856,6 +1856,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'While off, no position data goes to the provider.';
 
   @override
+  String get settingsModelCloudGeneral =>
+      'Answer general questions with this model';
+
+  @override
+  String get settingsModelCloudGeneralHint =>
+      'Only questions without bike or ride data go to the provider. Position, addresses, traces, VIN and ids are removed first.';
+
+  @override
+  String get settingsModelCloudGeneralServerOff =>
+      'Turned off on this server: general questions stay on the local model.';
+
+  @override
+  String get settingsModelFullNumbers => 'Keep long decimal numbers';
+
+  @override
+  String get settingsModelFullNumbersHint =>
+      'Off: lone numbers with 4 or more decimals are removed. Coordinates are always removed.';
+
+  @override
+  String get settingsModelWebResearch => 'Web research in explanations';
+
+  @override
+  String get settingsModelWebResearchHint =>
+      '\"Why\" answers may use the provider\'s web search and show their sources.';
+
+  @override
   String get settingsModelInsecureTitle => 'Secure connection required';
 
   @override

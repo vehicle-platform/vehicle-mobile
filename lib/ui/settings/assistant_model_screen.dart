@@ -170,6 +170,12 @@ class _AssistantModelScreenState extends State<AssistantModelScreen> {
   String _selected = localProviderId;
   bool _consent = false;
   bool _allowPosition = false;
+  bool _webResearch = false;
+  bool _cloudGeneral = false;
+  bool _fullNumbers = false;
+
+  /// The server's D-149 master switch; null when unknown.
+  bool? _cloudGeneralAvailable;
   bool _saving = false;
   bool _testing = false;
   String? _message;
@@ -216,6 +222,9 @@ class _AssistantModelScreenState extends State<AssistantModelScreen> {
     }
     _providers = providers.value!;
     _applySaved(current.value!);
+    _cloudGeneralAvailable = await _client.cloudGeneralAvailable(
+        baseUrl: widget.baseUrl, token: widget.token);
+    if (!mounted) return;
     setState(() => _loading = false);
     await _loadModels();
   }
@@ -225,6 +234,9 @@ class _AssistantModelScreenState extends State<AssistantModelScreen> {
     _selected = choice.provider;
     _consent = choice.consentCloud;
     _allowPosition = choice.allowPosition;
+    _webResearch = choice.consentWebResearch;
+    _cloudGeneral = choice.cloudGeneral;
+    _fullNumbers = choice.fullNumbers;
     _model.text = choice.model ?? _provider?.defaultModel ?? '';
     _url.text = choice.baseUrl ?? _provider?.baseUrl ?? '';
   }
@@ -263,10 +275,15 @@ class _AssistantModelScreenState extends State<AssistantModelScreen> {
         allowPosition = result;
       }
     }
+    final same = _saved?.provider == p.id;
     setState(() {
       _selected = p.id;
       _consent = consent;
       _allowPosition = allowPosition;
+      // Opt-ins belong to the provider they were given for.
+      _webResearch = same && _saved!.consentWebResearch;
+      _cloudGeneral = same && _saved!.cloudGeneral;
+      _fullNumbers = same && _saved!.fullNumbers;
       _key.clear();
       _models = const [];
       _model.text = (_saved?.provider == p.id ? _saved!.model : null) ??
@@ -281,6 +298,11 @@ class _AssistantModelScreenState extends State<AssistantModelScreen> {
     });
     await _loadModels();
   }
+
+  /// Web research is offered only by the Anthropic provider kind (server
+  /// rule, D-131 item 4).
+  static bool _webResearchAllowed(AssistantProvider p) =>
+      p.cloud && p.kind == 'anthropic';
 
   bool get _canSave {
     final p = _provider;
@@ -311,6 +333,9 @@ class _AssistantModelScreenState extends State<AssistantModelScreen> {
       apiKey: p.isLocal ? null : apiKey,
       consentCloud: p.cloud && _consent,
       allowPosition: p.cloud && _consent && _allowPosition,
+      consentWebResearch: _webResearchAllowed(p) && _consent && _webResearch,
+      cloudGeneral: p.cloud && _consent && _cloudGeneral,
+      fullNumbers: p.cloud && _consent && _cloudGeneral && _fullNumbers,
     );
     if (!mounted) return;
     if (result.isSuccess) {
@@ -495,6 +520,41 @@ class _AssistantModelScreenState extends State<AssistantModelScreen> {
                     value: _allowPosition,
                     onChanged: (v) => setState(() => _allowPosition = v),
                   ),
+                  SwitchListTile(
+                    key: const ValueKey('cloud-general'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.settingsModelCloudGeneral,
+                        style: theme.textTheme.titleSmall),
+                    subtitle: Text(
+                        _cloudGeneralAvailable == false
+                            ? l.settingsModelCloudGeneralServerOff
+                            : l.settingsModelCloudGeneralHint,
+                        style: theme.textTheme.bodySmall),
+                    value: _cloudGeneral,
+                    onChanged: (v) => setState(() => _cloudGeneral = v),
+                  ),
+                  if (_cloudGeneral)
+                    SwitchListTile(
+                      key: const ValueKey('full-numbers'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l.settingsModelFullNumbers,
+                          style: theme.textTheme.titleSmall),
+                      subtitle: Text(l.settingsModelFullNumbersHint,
+                          style: theme.textTheme.bodySmall),
+                      value: _fullNumbers,
+                      onChanged: (v) => setState(() => _fullNumbers = v),
+                    ),
+                  if (_webResearchAllowed(p))
+                    SwitchListTile(
+                      key: const ValueKey('web-research'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l.settingsModelWebResearch,
+                          style: theme.textTheme.titleSmall),
+                      subtitle: Text(l.settingsModelWebResearchHint,
+                          style: theme.textTheme.bodySmall),
+                      value: _webResearch,
+                      onChanged: (v) => setState(() => _webResearch = v),
+                    ),
                 ],
               ],
             ),

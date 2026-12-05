@@ -46,7 +46,10 @@ Map<String, Object?> _choice(
         bool hasKey = false,
         String? hint,
         bool consent = false,
-        bool position = false}) =>
+        bool position = false,
+        bool web = false,
+        bool general = false,
+        bool numbers = false}) =>
     {
       'provider': provider,
       'model': model,
@@ -56,6 +59,9 @@ Map<String, Object?> _choice(
       'consent_cloud': consent,
       'allow_position': position,
       'updated_utc': null,
+      'consent_web_research': web,
+      'cloud_general': general,
+      'full_numbers': numbers,
     };
 
 /// A tiny in-memory vehicle-server for the `/assistant/*` routes.
@@ -71,6 +77,7 @@ class _Server {
     'latency_ms': 321,
     'detail': 'ok'
   };
+  bool? generalAvailable;
   final List<Map<String, Object?>> puts = [];
   final List<String> paths = [];
 
@@ -104,8 +111,22 @@ class _Server {
                   : (key != null ? 'wxyz' : choice['key_hint'] as String?),
               consent: body['consent_cloud']! as bool,
               position: body['allow_position']! as bool,
+              web: body['consent_web_research'] == true,
+              general: body['cloud_general'] == true,
+              numbers: body['full_numbers'] == true,
             );
             return _json(200, choice);
+          case 'GET /assistant/active':
+            if (generalAvailable == null) break;
+            return _json(200, {
+              'provider_id': 'local',
+              'label': 'x',
+              'model': null,
+              'cloud': false,
+              'selected_provider_id': 'local',
+              'cloud_general_available': generalAvailable,
+              'fallback_reason': null,
+            });
           case 'GET /assistant/models':
             if (modelsStatus != 200) {
               return _json(modelsStatus, {'detail': 'provider error'});
@@ -215,6 +236,62 @@ void main() {
     // Models were fetched after the key was set: a dropdown now.
     expect(find.byType(DropdownButtonFormField<String>), findsOneWidget);
     expect(server.paths, contains('GET /assistant/models'));
+  });
+
+  testWidgets('a save keeps the stored opt-ins instead of clearing them',
+      (tester) async {
+    final server = _Server(
+        choice: _choice(
+            provider: 'anthropic',
+            hasKey: true,
+            hint: 'wxyz',
+            consent: true,
+            web: true,
+            general: true,
+            numbers: true));
+    await _pumpScreen(tester, server);
+    await tester.tap(find.byKey(const ValueKey('save-provider')));
+    await tester.pumpAndSettle();
+    final put = server.puts.single;
+    expect(put['consent_web_research'], true);
+    expect(put['cloud_general'], true);
+    expect(put['full_numbers'], true);
+  });
+
+  testWidgets('cloud opt-ins are off by default and sent when turned on',
+      (tester) async {
+    final server = _Server()..generalAvailable = false;
+    await _pumpScreen(tester, server);
+    await _chooseClaude(tester);
+    expect(find.byKey(const ValueKey('full-numbers')), findsNothing);
+    expect(find.text('Turned off on this server: general questions stay on the local model.'),
+        findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('cloud-general')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('full-numbers')));
+    await tester.tap(find.byKey(const ValueKey('web-research')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('save-provider')));
+    await tester.pumpAndSettle();
+    final put = server.puts.single;
+    expect(put['cloud_general'], true);
+    expect(put['full_numbers'], true);
+    expect(put['consent_web_research'], true);
+  });
+
+  testWidgets('the local provider sends every opt-in off', (tester) async {
+    final server = _Server(
+        choice: _choice(
+            provider: 'anthropic', consent: true, web: true, general: true));
+    await _pumpScreen(tester, server);
+    await tester.tap(find.byKey(const ValueKey('provider-local')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('save-provider')));
+    await tester.pumpAndSettle();
+    final put = server.puts.single;
+    expect(put['consent_web_research'], false);
+    expect(put['cloud_general'], false);
+    expect(put['full_numbers'], false);
   });
 
   testWidgets('position switch in the consent sheet is sent when turned on',
