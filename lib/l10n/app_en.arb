@@ -1268,5 +1268,45 @@
       }
     }
   },
-  "settingsMemoryLoadFailed": "Could not load assistant memory."
+  "settingsMemoryLoadFailed": "Could not load assistant memory.",
+  "sigCatEngine": "Engine and torque",
+  "sigCatAirIntake": "Air and intake",
+  "sigCatEmissions": "Mixture and emissions",
+  "sigCatFuel": "Fuel and efficiency",
+  "sigCatTemperature": "Temperatures",
+  "sigCatElectrical": "Battery and charging",
+  "sigCatMotion": "Speed and drivetrain",
+  "sigCatDynamics": "Riding dynamics",
+  "sigCatGps": "GPS",
+  "sigCatDiagnostics": "Diagnostics",
+  "sigCatLinkHealth": "Bus and link health",
+  "sigCatRideSummary": "Ride summary",
+  "sigCatHealthWindows": "Health windows",
+  "sigCatTrends": "Trends",
+  "sigFilterSensors": "Sensors",
+  "sigFilterDerived": "Derived",
+  "sigCategoryAll": "All categories",
+  "sigKindMeasured": "Measured",
+  "sigKindSensor": "Sensor",
+  "sigKindDerivedClass": "Derived {cls}",
+  "@sigKindDerivedClass": {
+    "placeholders": {
+      "cls": {
+        "type": "String"
+      }
+    }
+  },
+  "sigSourceRtCore": "rt-core",
+  "sigSourceServer": "server",
+  "sigShowing": "Showing {shown} of {total} signals",
+  "@sigShowing": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

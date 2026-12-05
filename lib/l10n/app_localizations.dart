@@ -3698,6 +3698,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load assistant memory.'**
   String get settingsMemoryLoadFailed;
+
+  /// No description provided for @sigCatEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine and torque'**
+  String get sigCatEngine;
+
+  /// No description provided for @sigCatAirIntake.
+  ///
+  /// In en, this message translates to:
+  /// **'Air and intake'**
+  String get sigCatAirIntake;
+
+  /// No description provided for @sigCatEmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixture and emissions'**
+  String get sigCatEmissions;
+
+  /// No description provided for @sigCatFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel and efficiency'**
+  String get sigCatFuel;
+
+  /// No description provided for @sigCatTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperatures'**
+  String get sigCatTemperature;
+
+  /// No description provided for @sigCatElectrical.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery and charging'**
+  String get sigCatElectrical;
+
+  /// No description provided for @sigCatMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed and drivetrain'**
+  String get sigCatMotion;
+
+  /// No description provided for @sigCatDynamics.
+  ///
+  /// In en, this message translates to:
+  /// **'Riding dynamics'**
+  String get sigCatDynamics;
+
+  /// No description provided for @sigCatGps.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS'**
+  String get sigCatGps;
+
+  /// No description provided for @sigCatDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get sigCatDiagnostics;
+
+  /// No description provided for @sigCatLinkHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus and link health'**
+  String get sigCatLinkHealth;
+
+  /// No description provided for @sigCatRideSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride summary'**
+  String get sigCatRideSummary;
+
+  /// No description provided for @sigCatHealthWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Health windows'**
+  String get sigCatHealthWindows;
+
+  /// No description provided for @sigCatTrends.
+  ///
+  /// In en, this message translates to:
+  /// **'Trends'**
+  String get sigCatTrends;
+
+  /// No description provided for @sigFilterSensors.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensors'**
+  String get sigFilterSensors;
+
+  /// No description provided for @sigFilterDerived.
+  ///
+  /// In en, this message translates to:
+  /// **'Derived'**
+  String get sigFilterDerived;
+
+  /// No description provided for @sigCategoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get sigCategoryAll;
+
+  /// No description provided for @sigKindMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured'**
+  String get sigKindMeasured;
+
+  /// No description provided for @sigKindSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensor'**
+  String get sigKindSensor;
+
+  /// No description provided for @sigKindDerivedClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Derived {cls}'**
+  String sigKindDerivedClass(String cls);
+
+  /// No description provided for @sigSourceRtCore.
+  ///
+  /// In en, this message translates to:
+  /// **'rt-core'**
+  String get sigSourceRtCore;
+
+  /// No description provided for @sigSourceServer.
+  ///
+  /// In en, this message translates to:
+  /// **'server'**
+  String get sigSourceServer;
+
+  /// No description provided for @sigShowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {shown} of {total} signals'**
+  String sigShowing(int shown, int total);
 }
 
 class _AppLocalizationsDelegate

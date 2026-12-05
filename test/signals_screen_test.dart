@@ -36,7 +36,8 @@ TelemetryData livePacket() => TelemetryData(
     );
 
 /// A block with one record, as the BLE service would hand it to the store.
-VehicleSignalBlock blockOf(List<VehicleSignalRecord> records) => VehicleSignalBlock(
+VehicleSignalBlock blockOf(List<VehicleSignalRecord> records) =>
+    VehicleSignalBlock(
       version: BleVehicleSignalBlock.version,
       seq: 0,
       deviceTimeMs: 0,
@@ -45,7 +46,8 @@ VehicleSignalBlock blockOf(List<VehicleSignalRecord> records) => VehicleSignalBl
       records: records,
     );
 
-VehicleSignalRecord record(VehicleSignal s, int state, {int raw = 0, int ageMs = 0}) =>
+VehicleSignalRecord record(VehicleSignal s, int state,
+        {int raw = 0, int ageMs = 0}) =>
     VehicleSignalRecord(did: s.did, state: state, ageMs: ageMs, raw: raw);
 
 void main() {
@@ -53,22 +55,26 @@ void main() {
   // candidates of uds/obd_catalog.yaml, shown as NOT POLLED. [recordOnly] are the
   // polled signals the v4 packet does not carry, so they get a value only from a
   // vehicle-signal record.
-  final recordOnly =
-      vehicleSignalCatalog.where((s) => s.isPolled && !boundSignalNames.contains(s.name)).toList();
+  final recordOnly = vehicleSignalCatalog
+      .where((s) => s.isPolled && !boundSignalNames.contains(s.name))
+      .toList();
   final polledCount = vehicleSignalCatalog.where((s) => s.isPolled).length;
   final candidateCount = vehicleSignalCatalog.length - polledCount;
 
-  Finder chipsOf(SignalState state) => find.byWidgetPredicate((w) => w is StateChip && w.state == state);
+  Finder chipsOf(SignalState state) =>
+      find.byWidgetPredicate((w) => w is StateChip && w.state == state);
 
   /// Pumps the Signals screen on a tall viewport against [store].
   Future<void> pumpScreen(WidgetTester tester, TelemetryStore store) async {
-    tester.view.physicalSize = const Size(800, 12000);
+    tester.view.physicalSize = const Size(800, 60000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(host(SignalsScreen(store: store)));
   }
 
-  testWidgets('without vehicle-signal records every polled signal shows NO DATA', (tester) async {
+  testWidgets(
+      'without vehicle-signal records every polled signal shows NO DATA',
+      (tester) async {
     final store = TelemetryStore();
     addTearDown(store.dispose);
     store.updateConnection(true);
@@ -79,27 +85,37 @@ void main() {
     expect(chipsOf(SignalState.live), findsNothing);
   });
 
-  testWidgets('a record-only signal that arrives with state valid shows LIVE with its value and catalog unit',
+  testWidgets(
+      'a record-only signal that arrives with state valid shows LIVE with its value and catalog unit',
       (tester) async {
     final candidate = recordOnly.first;
     final raw = candidate.length == 1 ? 100 : 1000;
-    final expected = candidate.physical(raw).toStringAsFixed(vehicleSignalDecimals(candidate));
+    final expected = candidate
+        .physical(raw)
+        .toStringAsFixed(vehicleSignalDecimals(candidate));
 
     final store = TelemetryStore();
     addTearDown(store.dispose);
     store.updateConnection(true);
-    store.updateVehicleSignalBlock(blockOf([record(candidate, BleVehicleSignalState.valid, raw: raw, ageMs: 80)]));
+    store.updateVehicleSignalBlock(blockOf(
+        [record(candidate, BleVehicleSignalState.valid, raw: raw, ageMs: 80)]));
     await pumpScreen(tester, store);
 
     expect(chipsOf(SignalState.live), findsOneWidget);
-    expect(find.descendant(of: find.byType(StateChip), matching: find.text('LIVE')), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(StateChip), matching: find.text('LIVE')),
+        findsOneWidget);
     expect(find.text(expected), findsOneWidget);
     expect(find.text(displayUnit(candidate.unit)), findsWidgets);
     expect(chipsOf(SignalState.noData), findsNWidgets(polledCount - 1));
-    expect(find.textContaining('Poll every ${candidate.pollPeriodMs} ms'), findsWidgets);
+    expect(find.textContaining('Poll every ${candidate.pollPeriodMs} ms'),
+        findsWidgets);
   });
 
-  testWidgets('a valid record older than 2000 ms, and a stale record, show STALE', (tester) async {
+  testWidgets(
+      'a valid record older than 2000 ms, and a stale record, show STALE',
+      (tester) async {
     var now = DateTime.utc(2026, 10, 11, 12);
     final store = TelemetryStore(clock: () => now);
     addTearDown(store.dispose);
@@ -109,17 +125,23 @@ void main() {
       record(recordOnly[1], BleVehicleSignalState.stale, raw: 1, ageMs: 7000),
     ]));
     now = now.add(vehicleSignalLiveWithin + const Duration(milliseconds: 1));
-    store.updateVehicleSignalBlock(blockOf([record(recordOnly[2], BleVehicleSignalState.valid, raw: 1)]));
+    store.updateVehicleSignalBlock(
+        blockOf([record(recordOnly[2], BleVehicleSignalState.valid, raw: 1)]));
     await pumpScreen(tester, store);
 
     // recordOnly[0]: valid but received 2001 ms ago; recordOnly[1]: state stale;
     // recordOnly[2]: valid and just received.
     expect(chipsOf(SignalState.stale), findsNWidgets(2));
-    expect(find.descendant(of: find.byType(StateChip), matching: find.text('STALE')), findsNWidgets(2));
+    expect(
+        find.descendant(
+            of: find.byType(StateChip), matching: find.text('STALE')),
+        findsNWidgets(2));
     expect(chipsOf(SignalState.live), findsOneWidget);
   });
 
-  testWidgets('a negative response shows NRC 0x31 and a skipped DID shows SKIPPED', (tester) async {
+  testWidgets(
+      'a negative response shows NRC 0x31 and a skipped DID shows SKIPPED',
+      (tester) async {
     final store = TelemetryStore();
     addTearDown(store.dispose);
     store.updateConnection(true);
@@ -137,16 +159,19 @@ void main() {
     expect(chipsOf(SignalState.noData), findsNWidgets(polledCount - 2));
   });
 
-  testWidgets('a v4 telemetry packet keeps the packet-bound signals LIVE alongside vehicle-signal records',
+  testWidgets(
+      'a v4 telemetry packet keeps the packet-bound signals LIVE alongside vehicle-signal records',
       (tester) async {
     final store = TelemetryStore();
     addTearDown(store.dispose);
     store.updateConnection(true);
     store.updateTelemetry(livePacket());
-    store.updateVehicleSignalBlock(blockOf([record(recordOnly.first, BleVehicleSignalState.valid, raw: 1)]));
+    store.updateVehicleSignalBlock(blockOf(
+        [record(recordOnly.first, BleVehicleSignalState.valid, raw: 1)]));
     await pumpScreen(tester, store);
 
-    expect(chipsOf(SignalState.live), findsNWidgets(5)); // four live v4 signals + the record-only signal
+    expect(chipsOf(SignalState.live),
+        findsNWidgets(5)); // four live v4 signals + the record-only signal
     expect(find.text('62'), findsOneWidget);
   });
 
@@ -154,7 +179,8 @@ void main() {
     final store = TelemetryStore();
     addTearDown(store.dispose);
     store.updateConnection(true);
-    store.updateVehicleSignalBlock(blockOf([record(recordOnly.first, BleVehicleSignalState.valid, raw: 1)]));
+    store.updateVehicleSignalBlock(blockOf(
+        [record(recordOnly.first, BleVehicleSignalState.valid, raw: 1)]));
     expect(store.vehicleSignals, isNotEmpty);
     store.updateConnection(false);
     expect(store.vehicleSignals, isEmpty);
@@ -162,9 +188,11 @@ void main() {
     expect(chipsOf(SignalState.live), findsNothing);
   });
 
-  testWidgets('Signals screen renders every catalog signal label', (tester) async {
+  testWidgets(
+      'Signals screen renders every DID, sensor and derived signal under category headers',
+      (tester) async {
     // Tall viewport so the lazy list builds every row.
-    tester.view.physicalSize = const Size(800, 12000);
+    tester.view.physicalSize = const Size(800, 60000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
@@ -173,19 +201,73 @@ void main() {
 
     await tester.pumpWidget(host(SignalsScreen(store: store)));
 
-    for (final signal in vehicleSignalCatalog) {
-      expect(find.text(signal.label), findsOneWidget, reason: signal.name);
+    for (final e in vehicleCatalogEntries) {
+      expect(find.text(e.label), findsWidgets, reason: e.name);
     }
-    // Group headers in catalog group order.
-    for (final group in vehicleSignalGroups) {
-      if (vehicleSignalCatalog.any((s) => s.group == group)) {
-        expect(find.text(groupTitle(group).toUpperCase()), findsOneWidget, reason: group);
-      }
+    // One header per category, in taxonomy order (top to bottom).
+    var lastY = -1.0;
+    for (final c in vehicleSignalCategories) {
+      final header = find.descendant(
+          of: find.byType(SectionLabel),
+          matching: find.text(c.label.toUpperCase()));
+      expect(header, findsOneWidget, reason: c.id);
+      final y = tester.getTopLeft(header).dy;
+      expect(y, greaterThan(lastY), reason: c.id);
+      lastY = y;
     }
   });
 
+  testWidgets('kind and category filters narrow the rows', (tester) async {
+    tester.view.physicalSize = const Size(800, 60000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final store = TelemetryStore();
+    addTearDown(store.dispose);
+
+    await tester.pumpWidget(host(SignalsScreen(store: store)));
+    final total = vehicleCatalogEntries.length;
+    expect(find.text('Showing $total of $total signals'), findsOneWidget);
+
+    await tester.tap(find.text('Sensors'));
+    await tester.pump();
+    final sensors = vehicleCatalogEntries
+        .where((e) => e.kind == VehicleSignalKind.sensor)
+        .length;
+    expect(find.text('Showing $sensors of $total signals'), findsOneWidget);
+    expect(find.text('Imu accel x'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+    final gpsChip = find.widgetWithText(ChoiceChip, 'GPS');
+    await tester.ensureVisible(gpsChip);
+    await tester.tap(gpsChip);
+    await tester.pump();
+    final gps = vehicleCatalogEntries.where((e) => e.category == 'gps').length;
+    expect(find.text('Showing $gps of $total signals'), findsOneWidget);
+    expect(find.text('Engine speed'), findsNothing);
+  });
+
+  testWidgets('a derived signal shows no value and its source hint',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 60000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final store = TelemetryStore();
+    addTearDown(store.dispose);
+
+    await tester.pumpWidget(host(SignalsScreen(store: store)));
+    await tester.tap(find.text('Derived'));
+    await tester.pump();
+    expect(find.text('rt-core'), findsWidgets);
+    expect(find.text('server'), findsWidgets);
+    expect(find.text('DERIVED A'), findsWidgets);
+    expect(find.text('DERIVED C'), findsWidgets);
+    expect(chipsOf(SignalState.live), findsNothing);
+  });
+
   testWidgets('summary header and chips follow the live state', (tester) async {
-    tester.view.physicalSize = const Size(800, 12000);
+    tester.view.physicalSize = const Size(800, 60000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
@@ -197,7 +279,8 @@ void main() {
     await tester.pumpWidget(host(SignalsScreen(store: store)));
 
     final polled = vehicleSignalCatalog.where((s) => s.isPolled).length;
-    final candidates = vehicleSignalCatalog.length - polled; // obd_catalog.yaml candidates (D-078)
+    final candidates = vehicleSignalCatalog.length -
+        polled; // obd_catalog.yaml candidates (D-078)
     expect(find.text('4'), findsWidgets); // four live (battery is stale)
     expect(find.text('$polled'), findsWidgets);
     expect(find.text('$candidates'), findsWidgets);
@@ -211,7 +294,7 @@ void main() {
   });
 
   testWidgets('filter shows only candidates', (tester) async {
-    tester.view.physicalSize = const Size(800, 12000);
+    tester.view.physicalSize = const Size(800, 60000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
@@ -223,11 +306,14 @@ void main() {
     await tester.pump();
 
     for (final signal in vehicleSignalCatalog) {
-      expect(find.text(signal.label), signal.isPolled ? findsNothing : findsOneWidget, reason: signal.name);
+      expect(find.text(signal.label),
+          signal.isPolled ? findsNothing : findsOneWidget,
+          reason: signal.name);
     }
   });
 
-  testWidgets('renders without overflow at large text scale on a narrow phone', (tester) async {
+  testWidgets('renders without overflow at large text scale on a narrow phone',
+      (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -240,7 +326,8 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       theme: buildAppTheme(),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2.0)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: const TextScaler.linear(2.0)),
         child: child!,
       ),
       home: SignalsScreen(store: store),

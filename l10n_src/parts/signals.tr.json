@@ -1,0 +1,42 @@
+{
+  "sigCatEngine": "Motor ve tork",
+  "sigCatAirIntake": "Hava ve emme",
+  "sigCatEmissions": "Karışım ve emisyon",
+  "sigCatFuel": "Yakıt ve verimlilik",
+  "sigCatTemperature": "Sıcaklıklar",
+  "sigCatElectrical": "Akü ve şarj",
+  "sigCatMotion": "Hız ve aktarma",
+  "sigCatDynamics": "Sürüş dinamiği",
+  "sigCatGps": "GPS",
+  "sigCatDiagnostics": "Tanılama",
+  "sigCatLinkHealth": "Bara ve bağlantı sağlığı",
+  "sigCatRideSummary": "Sürüş özeti",
+  "sigCatHealthWindows": "Sağlık pencereleri",
+  "sigCatTrends": "Eğilimler",
+  "sigFilterSensors": "Sensörler",
+  "sigFilterDerived": "Türetilmiş",
+  "sigCategoryAll": "Tüm kategoriler",
+  "sigKindMeasured": "Ölçülen",
+  "sigKindSensor": "Sensör",
+  "sigKindDerivedClass": "Türetilmiş {cls}",
+  "@sigKindDerivedClass": {
+    "placeholders": {
+      "cls": {
+        "type": "String"
+      }
+    }
+  },
+  "sigSourceRtCore": "rt-core",
+  "sigSourceServer": "sunucu",
+  "sigShowing": "{total} sinyalin {shown} tanesi gösteriliyor",
+  "@sigShowing": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
+}
