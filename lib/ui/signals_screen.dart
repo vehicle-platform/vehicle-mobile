@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:vehicle_defs/vehicle_defs.dart';
 
 import 'package:vehicle_mobile/l10n/l10n.dart';
+import 'package:vehicle_mobile/ui/shell/master_detail.dart';
 import 'package:vehicle_mobile/ui/shell/shell_scope.dart';
 import 'package:vehicle_mobile/ui/telemetry/all_signals.dart';
 import 'package:vehicle_mobile/ui/telemetry/link_status.dart';
@@ -70,39 +71,87 @@ class _SignalsScreenState extends State<SignalsScreen> {
               connected: store.connected);
           final groups = all.groups(category: _category, kind: _kind);
           final shown = groups.fold<int>(0, (n, g) => n + g.rows.length);
-          final items = <Widget>[
-            _SummaryCard(snapshot: snapshot),
-            const SizedBox(height: Spacing.md),
-            _FilterBar(
-              kind: _kind,
-              category: _category,
-              onKind: (k) => setState(() => _kind = k),
-              onCategory: (c) => setState(() => _category = c),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: Spacing.sm),
-              child: Text(context.l10n.sigShowing(shown, all.rows.length),
-                  style: Theme.of(context).textTheme.bodySmall),
-            ),
-          ];
+          final showing = Padding(
+            padding: const EdgeInsets.only(top: Spacing.sm),
+            child: Text(context.l10n.sigShowing(shown, all.rows.length),
+                style: Theme.of(context).textTheme.bodySmall),
+          );
+          final rows = <Widget>[];
           for (final group in groups) {
-            items.add(_GroupHeader(
+            rows.add(_GroupHeader(
                 title: categoryLabel(context.l10n, group.category),
                 live: group.liveCount,
                 total: group.rows.length));
             for (final row in group.rows) {
-              items.add(Padding(
+              rows.add(Padding(
                 padding: const EdgeInsets.only(bottom: Spacing.sm),
                 child: _SignalRow(row: row),
               ));
             }
           }
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(
-                Spacing.lg, Spacing.sm, Spacing.lg, Spacing.xl),
-            itemCount: items.length,
-            itemBuilder: (context, i) => items[i],
-          );
+          return LayoutBuilder(builder: (context, constraints) {
+            // Landscape phone and wide windows (T93): filters and the
+            // category list on the left, the signal rows on the right.
+            if (MasterDetail.fits(constraints.maxWidth)) {
+              final paneWidth =
+                  (constraints.maxWidth * 0.34).clamp(260.0, 340.0).toDouble();
+              final t = context.vehicle;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: paneWidth,
+                    child: ListView(
+                      key: const ValueKey('signals-filter-pane'),
+                      padding: const EdgeInsets.fromLTRB(
+                          Spacing.lg, Spacing.sm, Spacing.md, Spacing.xl),
+                      children: [
+                        _SummaryCard(snapshot: snapshot),
+                        const SizedBox(height: Spacing.md),
+                        _KindChips(
+                            kind: _kind,
+                            onKind: (k) => setState(() => _kind = k),
+                            wrap: true),
+                        const SizedBox(height: Spacing.md),
+                        _CategoryList(
+                          groups: all.groups(kind: _kind),
+                          selected: _category,
+                          onSelect: (c) => setState(() => _category = c),
+                        ),
+                      ],
+                    ),
+                  ),
+                  VerticalDivider(width: 1, thickness: 1, color: t.hairline),
+                  Expanded(
+                    child: ListView(
+                      key: const ValueKey('signals-rows-pane'),
+                      padding: const EdgeInsets.fromLTRB(
+                          Spacing.md, Spacing.sm, Spacing.lg, Spacing.xl),
+                      children: [showing, ...rows],
+                    ),
+                  ),
+                ],
+              );
+            }
+            final items = <Widget>[
+              _SummaryCard(snapshot: snapshot),
+              const SizedBox(height: Spacing.md),
+              _FilterBar(
+                kind: _kind,
+                category: _category,
+                onKind: (k) => setState(() => _kind = k),
+                onCategory: (c) => setState(() => _category = c),
+              ),
+              showing,
+              ...rows,
+            ];
+            return ListView.builder(
+              padding: const EdgeInsets.fromLTRB(
+                  Spacing.lg, Spacing.sm, Spacing.lg, Spacing.xl),
+              itemCount: items.length,
+              itemBuilder: (context, i) => items[i],
+            );
+          });
         },
       ),
     );
@@ -160,24 +209,10 @@ class _FilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final kinds = <SignalKindFilter, String>{
-      SignalKindFilter.all: l.rideFilterAll,
-      SignalKindFilter.polled: l.rideFilterPolled,
-      SignalKindFilter.candidates: l.rideFilterCandidates,
-      SignalKindFilter.sensors: l.sigFilterSensors,
-      SignalKindFilter.derived: l.sigFilterDerived,
-    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _ChipRow(children: [
-          for (final e in kinds.entries)
-            ChoiceChip(
-              label: Text(e.value),
-              selected: kind == e.key,
-              onSelected: (_) => onKind(e.key),
-            ),
-        ]),
+        _KindChips(kind: kind, onKind: onKind),
         const SizedBox(height: Spacing.xs),
         _ChipRow(children: [
           ChoiceChip(
@@ -192,6 +227,94 @@ class _FilterBar extends StatelessWidget {
               onSelected: (_) => onCategory(c.id),
             ),
         ]),
+      ],
+    );
+  }
+}
+
+/// The kind filter chips; [wrap] lays them out in lines (side pane) instead
+/// of one horizontally scrolling row.
+class _KindChips extends StatelessWidget {
+  const _KindChips(
+      {required this.kind, required this.onKind, this.wrap = false});
+
+  final SignalKindFilter kind;
+  final ValueChanged<SignalKindFilter> onKind;
+  final bool wrap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final kinds = <SignalKindFilter, String>{
+      SignalKindFilter.all: l.rideFilterAll,
+      SignalKindFilter.polled: l.rideFilterPolled,
+      SignalKindFilter.candidates: l.rideFilterCandidates,
+      SignalKindFilter.sensors: l.sigFilterSensors,
+      SignalKindFilter.derived: l.sigFilterDerived,
+    };
+    final chips = [
+      for (final e in kinds.entries)
+        ChoiceChip(
+          label: Text(e.value),
+          selected: kind == e.key,
+          onSelected: (_) => onKind(e.key),
+        ),
+    ];
+    if (wrap) {
+      return Wrap(spacing: Spacing.sm, runSpacing: Spacing.sm, children: chips);
+    }
+    return _ChipRow(children: chips);
+  }
+}
+
+/// Category list of the side pane: "All" and every category that has rows
+/// under the kind filter, with its live/total count; the selected one carries
+/// the accent edge (D-151 list rows).
+class _CategoryList extends StatelessWidget {
+  const _CategoryList(
+      {required this.groups, required this.selected, required this.onSelect});
+
+  final List<CategoryGroup> groups;
+  final String? selected;
+  final ValueChanged<String?> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = context.vehicle;
+    final total = groups.fold<int>(0, (n, g) => n + g.rows.length);
+    Widget item(String? id, String label, int count) {
+      final on = selected == id;
+      return InkWell(
+        key: ValueKey('signals-cat-${id ?? 'all'}'),
+        onTap: () => onSelect(id),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Spacing.touchTarget),
+          child: EdgeRow(
+            edge: on ? t.accent : null,
+            glow: on,
+            child: Row(children: [
+              Expanded(
+                child: Text(label,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleSmall!
+                        .copyWith(color: on ? t.accent : t.textPrimary)),
+              ),
+              Text('$count', style: Theme.of(context).textTheme.labelSmall),
+              const SizedBox(width: Spacing.sm),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        item(null, l.sigCategoryAll, total),
+        for (final g in groups)
+          item(g.category.id, categoryLabel(l, g.category), g.rows.length),
       ],
     );
   }
