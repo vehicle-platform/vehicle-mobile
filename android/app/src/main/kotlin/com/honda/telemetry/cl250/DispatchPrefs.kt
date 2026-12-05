@@ -14,9 +14,14 @@ object DispatchPrefs {
     private const val FILE = "vehicle_mobile_dispatch"
     private const val KEY_LIVE_UNTIL_MS = "bike_live_until_ms"
     private const val KEY_PREVIOUS_ASSISTANT = "previous_assistant"
+    private const val KEY_STORED_VALID = "switch_stored_valid"
+    private const val KEY_STORED_ASSISTANT = "switch_stored_assistant"
+    private const val KEY_STORED_VOICE = "switch_stored_voice_interaction_service"
 
     /** Secure settings that name the selected digital assistant. */
-    private val ASSISTANT_SETTINGS = listOf("assistant", "voice_interaction_service")
+    const val SETTING_ASSISTANT = "assistant"
+    const val SETTING_VOICE = "voice_interaction_service"
+    private val ASSISTANT_SETTINGS = listOf(SETTING_ASSISTANT, SETTING_VOICE)
 
     /** Wall-clock time until which "bike live" holds; 0 = not live. */
     fun setBikeLiveUntil(context: Context, untilMs: Long) {
@@ -64,4 +69,33 @@ object DispatchPrefs {
             .getString(KEY_PREVIOUS_ASSISTANT, null)
             ?.let { ComponentName.unflattenFromString(it) }
             ?.takeIf { it.packageName != context.packageName }
+
+    /**
+     * The assistant settings as they were before the automatic switch to this
+     * app (D-148 amendment). A blank value means "no assistant was set".
+     */
+    data class StoredAssistant(val assistant: String?, val voice: String?)
+
+    fun storeAssistant(context: Context, assistant: String?, voice: String?) {
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_STORED_VALID, true)
+            .putString(KEY_STORED_ASSISTANT, assistant)
+            .putString(KEY_STORED_VOICE, voice)
+            .apply()
+    }
+
+    fun storedAssistant(context: Context): StoredAssistant? {
+        val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(KEY_STORED_VALID, false)) return null
+        return StoredAssistant(
+            prefs.getString(KEY_STORED_ASSISTANT, null),
+            prefs.getString(KEY_STORED_VOICE, null),
+        )
+    }
+
+    fun clearStoredAssistant(context: Context) {
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
+            .remove(KEY_STORED_VALID).remove(KEY_STORED_ASSISTANT).remove(KEY_STORED_VOICE)
+            .apply()
+    }
 }

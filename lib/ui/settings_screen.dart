@@ -21,6 +21,7 @@ import 'package:vehicle_mobile/ui/debug/button_diagnostic_screen.dart';
 import 'package:vehicle_mobile/ui/settings/alert_types_section.dart';
 import 'package:vehicle_mobile/ui/settings/assistant_memory_screen.dart';
 import 'package:vehicle_mobile/ui/settings/assistant_model_screen.dart';
+import 'package:vehicle_mobile/ui/settings/assistant_switch_section.dart';
 import 'package:vehicle_mobile/ui/telemetry/link_status.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
 import 'package:vehicle_mobile/ui/theme/layout.dart';
@@ -373,6 +374,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     if (!kIsWeb &&
                         defaultTargetPlatform == TargetPlatform.android) ...[
+                      const SizedBox(height: Spacing.sm),
+                      const AssistantSwitchSection(),
                       const SizedBox(height: Spacing.sm),
                       SectionCard(
                         child: ListTile(

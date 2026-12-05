@@ -463,6 +463,52 @@ class AppLocalizationsEn extends AppLocalizations {
       'Debug: shows which entry the intercom button or headset key fires.';
 
   @override
+  String get settingsAssistantSwitch =>
+      'Switch the default assistant automatically while riding';
+
+  @override
+  String get settingsAssistantSwitchHint =>
+      'While the bike is live this app becomes the phone\'s default assistant; the previous one comes back when the ride ends.';
+
+  @override
+  String get assistantSwitchReady => 'Ready: the permission is granted.';
+
+  @override
+  String get assistantSwitchActive =>
+      'Active: this app is the default assistant now.';
+
+  @override
+  String get assistantSwitchNeedsSetup =>
+      'Needs a one-time setup from a computer. Connect the phone and run:';
+
+  @override
+  String assistantSwitchLastError(String error) {
+    return 'Last error: $error';
+  }
+
+  @override
+  String get assistantSwitchDiagTitle => 'Automatic assistant switch';
+
+  @override
+  String assistantSwitchDiagStatus(
+      String available, String enabled, String ours) {
+    return 'available: $available, setting: $enabled, ours now: $ours';
+  }
+
+  @override
+  String assistantSwitchDiagCurrent(String current) {
+    return 'current: $current';
+  }
+
+  @override
+  String assistantSwitchDiagStored(String stored) {
+    return 'stored: $stored';
+  }
+
+  @override
+  String get assistantSwitchNone => 'none';
+
+  @override
   String get settingsDisplay => 'Display';
 
   @override
