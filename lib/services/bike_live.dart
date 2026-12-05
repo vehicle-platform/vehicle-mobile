@@ -124,9 +124,15 @@ class AutoRideSession {
   final Duration grace;
 
   Timer? _graceTimer;
+  final ValueNotifier<bool> _rideActive = ValueNotifier<bool>(false);
   bool _startedByUs = false;
   bool _busy = false;
   bool _disposed = false;
+
+  /// True from the live edge until [grace] after the data stopped: the span
+  /// of one ride. The automatic assistant switch follows it (D-148 amendment),
+  /// so it reuses this grace instead of a timer of its own.
+  ValueListenable<bool> get rideActive => _rideActive;
 
   /// True while a session started by this driver may still be running.
   bool get ownsSession => _startedByUs;
@@ -135,10 +141,12 @@ class AutoRideSession {
     if (bikeLive.value) {
       _graceTimer?.cancel();
       _graceTimer = null;
+      _rideActive.value = true;
       unawaited(_startIfNeeded());
-    } else if (_startedByUs && _graceTimer == null) {
+    } else if (_rideActive.value && _graceTimer == null) {
       _graceTimer = Timer(grace, () {
         _graceTimer = null;
+        _rideActive.value = false;
         unawaited(_stopIfOurs());
       });
     }
@@ -175,5 +183,6 @@ class AutoRideSession {
     _disposed = true;
     _graceTimer?.cancel();
     bikeLive.removeListener(_onChange);
+    _rideActive.dispose();
   }
 }

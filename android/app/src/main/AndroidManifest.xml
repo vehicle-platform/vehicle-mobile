@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     package="com.honda.telemetry.cl250">
 
     <!-- Bluetooth Low Energy (BLE) Permissions -->
@@ -26,6 +27,12 @@
     <!-- Rider notifications (D-123): local notifications built from the pulled
          inbox; Android 13+ asks at runtime. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Automatic default-assistant switch (D-148 amendment): a normal app cannot
+         hold this; it is granted once over adb (tool/grant-assistant-switch.sh)
+         and the app only writes the two assistant settings with it. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
 
     <!-- Feature Declarations -->
     <uses-feature android:name="android.hardware.microphone" android:required="false" />

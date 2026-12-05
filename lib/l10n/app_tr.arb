@@ -242,6 +242,51 @@
   "buttonDiagUnavailable": "Düğme tanılama Android uygulamasını gerektirir.",
   "settingsButtonDiag": "Düğme tanılama",
   "settingsButtonDiagHint": "Hata ayıklama: interkom düğmesinin veya kulaklık tuşunun hangi girişi tetiklediğini gösterir.",
+  "settingsAssistantSwitch": "Sürüş sırasında varsayılan asistanı otomatik değiştir",
+  "settingsAssistantSwitchHint": "Motor canlıyken bu uygulama telefonun varsayılan asistanı olur; sürüş bitince önceki asistan geri gelir.",
+  "assistantSwitchReady": "Hazır: izin verilmiş.",
+  "assistantSwitchActive": "Etkin: varsayılan asistan şu anda bu uygulama.",
+  "assistantSwitchNeedsSetup": "Bilgisayardan tek seferlik kurulum gerekir. Telefonu bağlayıp şunu çalıştırın:",
+  "assistantSwitchLastError": "Son hata: {error}",
+  "@assistantSwitchLastError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantSwitchDiagTitle": "Otomatik asistan değişimi",
+  "assistantSwitchDiagStatus": "kullanılabilir: {available}, ayar: {enabled}, şu an bizde: {ours}",
+  "@assistantSwitchDiagStatus": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      },
+      "enabled": {
+        "type": "String"
+      },
+      "ours": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantSwitchDiagCurrent": "güncel: {current}",
+  "@assistantSwitchDiagCurrent": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantSwitchDiagStored": "saklanan: {stored}",
+  "@assistantSwitchDiagStored": {
+    "placeholders": {
+      "stored": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantSwitchNone": "yok",
   "settingsDisplay": "Görünüm",
   "themeSystem": "Sistem",
   "themeDark": "Koyu",
