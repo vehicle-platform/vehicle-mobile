@@ -1,19 +1,43 @@
 import 'package:flutter/material.dart';
 
+import 'package:vehicle_defs/vehicle_defs.dart';
+
 import 'package:vehicle_mobile/l10n/l10n.dart';
 import 'package:vehicle_mobile/ui/shell/shell_scope.dart';
+import 'package:vehicle_mobile/ui/telemetry/all_signals.dart';
 import 'package:vehicle_mobile/ui/telemetry/link_status.dart';
 import 'package:vehicle_mobile/ui/telemetry/signal_view.dart';
 import 'package:vehicle_mobile/ui/telemetry/telemetry_store.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
+import 'package:vehicle_mobile/ui/widgets/cockpit.dart';
 import 'package:vehicle_mobile/ui/widgets/common.dart';
 import 'package:vehicle_mobile/ui/widgets/readout.dart';
 
-enum _Filter { all, polled, candidates }
+/// Localized label of a category id; a category added to defs later falls back
+/// to its English generated label.
+String categoryLabel(AppLocalizations l, VehicleSignalCategory c) =>
+    switch (c.id) {
+      'engine' => l.sigCatEngine,
+      'air_intake' => l.sigCatAirIntake,
+      'emissions' => l.sigCatEmissions,
+      'fuel' => l.sigCatFuel,
+      'temperature' => l.sigCatTemperature,
+      'electrical' => l.sigCatElectrical,
+      'motion' => l.sigCatMotion,
+      'dynamics' => l.sigCatDynamics,
+      'gps' => l.sigCatGps,
+      'diagnostics' => l.sigCatDiagnostics,
+      'link_health' => l.sigCatLinkHealth,
+      'ride_summary' => l.sigCatRideSummary,
+      'health_windows' => l.sigCatHealthWindows,
+      'trends' => l.sigCatTrends,
+      _ => c.label,
+    };
 
-/// Every signal of the generated catalog, grouped in catalog group order,
-/// with its state, age and poll period. This is where the user sees which
-/// data actually flows.
+/// Every DID, sensor and derived signal of the generated catalogs, grouped
+/// under the category headers in taxonomy order, with a category and a kind
+/// filter. A value is shown only if the phone has it (BLE); otherwise the row
+/// names where the signal is computed (rt-core or the server).
 class SignalsScreen extends StatefulWidget {
   const SignalsScreen({super.key, required this.store});
 
@@ -24,13 +48,8 @@ class SignalsScreen extends StatefulWidget {
 }
 
 class _SignalsScreenState extends State<SignalsScreen> {
-  _Filter _filter = _Filter.all;
-
-  bool _matches(SignalView v) => switch (_filter) {
-        _Filter.all => true,
-        _Filter.polled => v.signal.isPolled,
-        _Filter.candidates => !v.signal.isPolled,
-      };
+  SignalKindFilter _kind = SignalKindFilter.all;
+  String? _category;
 
   @override
   Widget build(BuildContext context) {
@@ -43,27 +62,38 @@ class _SignalsScreenState extends State<SignalsScreen> {
       body: ListenableBuilder(
         listenable: widget.store,
         builder: (context, _) {
-          final snapshot = widget.store.snapshot;
+          final store = widget.store;
+          final snapshot = store.snapshot;
+          final all = AllSignals.from(snapshot,
+              gps: store.lastGpsBlock,
+              data: store.data,
+              connected: store.connected);
+          final groups = all.groups(category: _category, kind: _kind);
+          final shown = groups.fold<int>(0, (n, g) => n + g.rows.length);
           final items = <Widget>[
             _SummaryCard(snapshot: snapshot),
             const SizedBox(height: Spacing.md),
             _FilterBar(
-              value: _filter,
-              onChanged: (f) => setState(() => _filter = f),
+              kind: _kind,
+              category: _category,
+              onKind: (k) => setState(() => _kind = k),
+              onCategory: (c) => setState(() => _category = c),
             ),
-            const SizedBox(height: Spacing.sm),
+            Padding(
+              padding: const EdgeInsets.only(top: Spacing.sm),
+              child: Text(context.l10n.sigShowing(shown, all.rows.length),
+                  style: Theme.of(context).textTheme.bodySmall),
+            ),
           ];
-          for (final group in snapshot.groups) {
-            final rows = group.signals.where(_matches).toList(growable: false);
-            if (rows.isEmpty) continue;
+          for (final group in groups) {
             items.add(_GroupHeader(
-                title: group.title,
+                title: categoryLabel(context.l10n, group.category),
                 live: group.liveCount,
-                total: group.signals.length));
-            for (final v in rows) {
+                total: group.rows.length));
+            for (final row in group.rows) {
               items.add(Padding(
                 padding: const EdgeInsets.only(bottom: Spacing.sm),
-                child: _SignalRow(view: v),
+                child: _SignalRow(row: row),
               ));
             }
           }
@@ -115,29 +145,73 @@ class _SummaryCard extends StatelessWidget {
 }
 
 class _FilterBar extends StatelessWidget {
-  const _FilterBar({required this.value, required this.onChanged});
+  const _FilterBar({
+    required this.kind,
+    required this.category,
+    required this.onKind,
+    required this.onCategory,
+  });
 
-  final _Filter value;
-  final ValueChanged<_Filter> onChanged;
+  final SignalKindFilter kind;
+  final String? category;
+  final ValueChanged<SignalKindFilter> onKind;
+  final ValueChanged<String?> onCategory;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: SegmentedButton<_Filter>(
-        showSelectedIcon: false,
-        segments: [
-          ButtonSegment(
-              value: _Filter.all, label: Text(context.l10n.rideFilterAll)),
-          ButtonSegment(
-              value: _Filter.polled,
-              label: Text(context.l10n.rideFilterPolled)),
-          ButtonSegment(
-              value: _Filter.candidates,
-              label: Text(context.l10n.rideFilterCandidates)),
+    final l = context.l10n;
+    final kinds = <SignalKindFilter, String>{
+      SignalKindFilter.all: l.rideFilterAll,
+      SignalKindFilter.polled: l.rideFilterPolled,
+      SignalKindFilter.candidates: l.rideFilterCandidates,
+      SignalKindFilter.sensors: l.sigFilterSensors,
+      SignalKindFilter.derived: l.sigFilterDerived,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _ChipRow(children: [
+          for (final e in kinds.entries)
+            ChoiceChip(
+              label: Text(e.value),
+              selected: kind == e.key,
+              onSelected: (_) => onKind(e.key),
+            ),
+        ]),
+        const SizedBox(height: Spacing.xs),
+        _ChipRow(children: [
+          ChoiceChip(
+            label: Text(l.sigCategoryAll),
+            selected: category == null,
+            onSelected: (_) => onCategory(null),
+          ),
+          for (final c in vehicleSignalCategories)
+            ChoiceChip(
+              label: Text(categoryLabel(l, c)),
+              selected: category == c.id,
+              onSelected: (_) => onCategory(c.id),
+            ),
+        ]),
+      ],
+    );
+  }
+}
+
+class _ChipRow extends StatelessWidget {
+  const _ChipRow({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final c in children)
+            Padding(
+                padding: const EdgeInsets.only(right: Spacing.sm), child: c),
         ],
-        selected: {value},
-        onSelectionChanged: (s) => onChanged(s.first),
       ),
     );
   }
@@ -163,43 +237,53 @@ class _GroupHeader extends StatelessWidget {
 }
 
 class _SignalRow extends StatelessWidget {
-  const _SignalRow({required this.view});
+  const _SignalRow({required this.row});
 
-  final SignalView view;
+  final CatalogRow row;
+
+  String _kindText(AppLocalizations l) => switch (row.entry.kind) {
+        VehicleSignalKind.did => l.sigKindMeasured,
+        VehicleSignalKind.sensor => l.sigKindSensor,
+        VehicleSignalKind.derived =>
+          l.sigKindDerivedClass(row.entry.signalClass ?? ''),
+      };
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final t = context.vehicle;
-    final live = view.isLive;
-    final valueColor = live ? t.textPrimary : stateColor(context, view.state);
-    final signal = view.signal;
     final l = context.l10n;
-    final String detail;
-    if (signal.isPolled) {
-      final poll = l.ridePollEvery(signal.pollPeriodMs ?? 0);
-      detail = view.ageMs == null
-          ? poll
-          : l.rideAgeDetail(formatAge(view.ageMs), poll);
-    } else if (view.state == SignalState.notPolled) {
-      detail = l.rideNotPolled;
-    } else {
-      // A catalog candidate the node reports anyway (promoted in newer
-      // firmware): there is no poll period in this app's catalog.
-      final reported = l.rideReportedByNode;
-      detail = view.ageMs == null
-          ? reported
-          : l.rideAgeDetail(formatAge(view.ageMs), reported);
+    final view = row.view;
+    final entry = row.entry;
+    final live = row.isLive;
+    final valueColor =
+        live || view == null ? t.textPrimary : stateColor(context, view.state);
+    String? detail;
+    if (view != null) {
+      final signal = view.signal;
+      if (signal.isPolled) {
+        final poll = l.ridePollEvery(signal.pollPeriodMs ?? 0);
+        detail = view.ageMs == null
+            ? poll
+            : l.rideAgeDetail(formatAge(view.ageMs), poll);
+      } else if (view.state == SignalState.notPolled) {
+        detail = l.rideNotPolled;
+      } else {
+        // A catalog candidate the node reports anyway (promoted in newer
+        // firmware): there is no poll period in this app's catalog.
+        final reported = l.rideReportedByNode;
+        detail = view.ageMs == null
+            ? reported
+            : l.rideAgeDetail(formatAge(view.ageMs), reported);
+      }
+    } else if (!live) {
+      detail = row.source == SignalSource.server
+          ? l.sigSourceServer
+          : l.sigSourceRtCore;
     }
-    return Container(
-      padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.md, vertical: Spacing.md),
-      decoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(color: live ? t.live : Colors.transparent, width: 2),
-          bottom: BorderSide(color: t.hairline),
-        ),
-      ),
+    final subtitle = entry.did != null ? didHex(entry.did!) : entry.name;
+    return EdgeRow(
+      edge: live ? t.live : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -210,8 +294,8 @@ class _SignalRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(view.label, style: theme.textTheme.titleMedium),
-                    Text(view.didText, style: theme.textTheme.bodySmall),
+                    Text(entry.label, style: theme.textTheme.titleMedium),
+                    Text(subtitle, style: theme.textTheme.bodySmall),
                   ],
                 ),
               ),
@@ -225,11 +309,11 @@ class _SignalRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Text(view.valueText,
+                      Text(row.valueText,
                           style: numberFace(28, FontWeight.w600,
                               color: valueColor)),
                       const SizedBox(width: Spacing.xs),
-                      Text(view.unitText,
+                      Text(row.unitText,
                           style: numberFace(16, FontWeight.w500,
                               color: t.textSecondary)),
                     ],
@@ -244,8 +328,12 @@ class _SignalRow extends StatelessWidget {
             runSpacing: Spacing.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              StateChip(view.state, nrc: view.nrc),
-              Text(detail, style: theme.textTheme.bodySmall),
+              Text(_kindText(l).toUpperCase(),
+                  style: theme.textTheme.labelSmall
+                      ?.copyWith(color: t.textSecondary, letterSpacing: 0.6)),
+              if (view != null) StateChip(view.state, nrc: view.nrc),
+              if (detail != null)
+                Text(detail, style: theme.textTheme.bodySmall),
             ],
           ),
         ],
