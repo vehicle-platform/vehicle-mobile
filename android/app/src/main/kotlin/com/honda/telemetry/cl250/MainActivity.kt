@@ -13,13 +13,15 @@ import io.flutter.plugin.common.MethodChannel
  * button (`android.intent.action.VOICE_COMMAND`, or ASSIST), the
  * `vehicle_mobile/dispatch` channel (the bike-live flag read by the assistant
  * dispatcher, D-148) and the `vehicle_mobile/button_diag` channel (T1/T2
- * diagnostic page).
+ * diagnostic page) and the `vehicle_mobile/app_update` channel (in-app updater,
+ * D-153).
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var intercom: IntercomAudio? = null
     private var diagChannel: MethodChannel? = null
     private var diag: ButtonDiagnostics? = null
+    private var updateChannel: MethodChannel? = null
 
     /** The app was started by the voice-command intent and Dart has not read it yet. */
     private var pendingVoiceCommand = false
@@ -56,6 +58,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         configureDispatchChannels(flutterEngine)
+        configureUpdateChannel(flutterEngine)
         val audio = IntercomAudio(applicationContext)
         intercom = audio
         val methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
@@ -86,6 +89,24 @@ class MainActivity : FlutterActivity() {
                     pendingVoiceCommand = false
                     result.success(pending)
                 }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    /** In-app updater (D-153): versionCode, install permission and PackageInstaller. */
+    private fun configureUpdateChannel(flutterEngine: FlutterEngine) {
+        val uc = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, UPDATE_CHANNEL)
+        updateChannel = uc
+        AppUpdater.statusListener = { status ->
+            runOnUiThread { updateChannel?.invokeMethod("installStatus", status) }
+        }
+        uc.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "versionCode" -> result.success(AppUpdater.versionCode(applicationContext))
+                "canInstall" -> result.success(AppUpdater.canInstall(applicationContext))
+                "openInstallSettings" -> result.success(AppUpdater.openInstallSettings(this))
+                "install" -> result.success(AppUpdater.install(applicationContext, call.argument<String>("path")))
                 else -> result.notImplemented()
             }
         }
@@ -133,6 +154,9 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        AppUpdater.statusListener = null
+        updateChannel?.setMethodCallHandler(null)
+        updateChannel = null
         diag?.stop()
         diag = null
         ButtonDiagnostics.forward = null
@@ -158,5 +182,6 @@ class MainActivity : FlutterActivity() {
         private const val CHANNEL = "vehicle_mobile/intercom_audio"
         private const val DISPATCH_CHANNEL = "vehicle_mobile/dispatch"
         private const val DIAG_CHANNEL = "vehicle_mobile/button_diag"
+        private const val UPDATE_CHANNEL = "vehicle_mobile/app_update"
     }
 }

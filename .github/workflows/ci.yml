@@ -80,7 +80,10 @@ jobs:
             echo "name=vehicle-mobile-apk-debug-signed" >> "$GITHUB_OUTPUT"
           fi
 
-      - run: flutter build apk --release
+      # D-153: every build gets a rising versionCode (the run number), so the
+      # in-app updater can tell a newer APK from the installed one. The pubspec
+      # +N is only the local default.
+      - run: flutter build apk --release --build-number=${{ github.run_number }}
         env:
           ANDROID_KEYSTORE_PATH: ${{ steps.key.outputs.path }}
           ANDROID_KEYSTORE_PASSWORD: ${{ github.event_name == 'push' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}

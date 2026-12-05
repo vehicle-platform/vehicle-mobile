@@ -1,7 +1,7 @@
 name: vehicle_mobile
 description: "vehicle-platform phone companion app (BLE telemetry client, ride history, settings)."
 publish_to: 'none'
-version: 0.6.0+7 # semver (D-036); +N = Android versionCode, bump on every release
+version: 0.6.0+7 # semver (D-036); +N is the local default only, CI sets the Android versionCode with --build-number=<run number> (D-153)
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -22,6 +22,7 @@ dependencies:
   share_plus: ^7.2.2
   wakelock_plus: ^1.2.8
   archive: ^3.6.1
+  crypto: ^3.0.3 # SHA-256 of the downloaded update APK (BSD-3, D-153)
   connectivity_plus: ^6.0.5
   flutter_secure_storage: ^10.3.4
   vehicle_defs:

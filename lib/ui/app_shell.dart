@@ -14,7 +14,9 @@ import 'package:vehicle_mobile/l10n/rider_format.dart';
 import 'package:vehicle_mobile/models/app_notification.dart';
 import 'package:vehicle_mobile/models/live_alert.dart';
 import 'package:vehicle_mobile/services/alerts/alert_controller.dart';
+import 'package:vehicle_mobile/services/app_update/app_update_controller.dart';
 import 'package:vehicle_mobile/services/recording_activity.dart';
+import 'package:vehicle_mobile/ui/settings/app_update_section.dart';
 import 'package:vehicle_mobile/ui/notifications/notifications_screen.dart';
 import 'package:vehicle_mobile/ui/widgets/alert_banner.dart';
 import 'package:vehicle_mobile/models/rider_input.dart';
@@ -63,7 +65,13 @@ class AppShell extends StatefulWidget {
     this.backgroundPull = true,
     this.settingsStore = const AppSettingsStore(),
     this.alerts,
+    this.appUpdate,
   });
+
+  /// The in-app updater (D-153); null where there is none (web, desktop,
+  /// tests). The shell starts it, feeds it the foreground state and the
+  /// riding state, and shows its indicator.
+  final AppUpdateController? appUpdate;
 
   /// Phone-only destinations; null on web and desktop, which hides them.
   final PhoneTabs? phoneTabs;
@@ -207,6 +215,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         ?.listen((action) => _voiceBus.emit(triggerOfRiderInput(action)));
     unawaited(bindVoiceCommandIntent(_intercom, _voiceBus));
     final moving = widget.phoneTabs?.moving;
+    widget.appUpdate?.movingSource = moving;
+    unawaited(widget.appUpdate?.start());
     if (moving != null) {
       moving.addListener(_onMovingChanged);
       _riding = moving.value;
@@ -305,6 +315,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _center.resumed();
+    widget.appUpdate?.setForeground(state == AppLifecycleState.resumed);
     _appPaused = state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached;
@@ -371,6 +382,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (_ownsVoice) _voice.dispose();
     _prefill.dispose();
     widget.phoneTabs?.moving?.removeListener(_onMovingChanged);
+    widget.appUpdate?.movingSource = null;
+    widget.appUpdate?.stop();
     _readoutTimer?.cancel();
     _readout.dispose();
     _riderInputSubscription?.cancel();
@@ -402,6 +415,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         onAsk: _askAssistant,
         child: SettingsScreen(
             store: widget.settingsStore,
+            appUpdate: widget.appUpdate,
             onSaved: () => _settingsChanged.value++),
       ),
     ));
@@ -717,6 +731,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   return Column(
                     children: [
                       _AlertBannerSlot(alert: banner, onTap: _openAlert),
+                      if (widget.appUpdate != null && !_riding)
+                        AppUpdateIndicator(
+                            controller: widget.appUpdate!,
+                            onTap: _openSettings),
                       Expanded(
                         child: Stack(
                           children: [

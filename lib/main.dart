@@ -5,6 +5,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:vehicle_mobile/l10n/app_localizations.dart';
 import 'package:vehicle_mobile/l10n/locale_controller.dart';
 import 'package:vehicle_mobile/services/app_settings.dart';
+import 'package:vehicle_mobile/services/app_update/app_update_controller.dart';
+import 'package:vehicle_mobile/services/app_update/app_update_factory.dart';
 import 'package:vehicle_mobile/ui/app_shell.dart';
 import 'package:vehicle_mobile/ui/auth/auth_gate.dart';
 import 'package:vehicle_mobile/ui/brand/launch_intro.dart';
@@ -16,7 +18,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final locale = await LocaleController.load();
   final theme = await ThemeController.load();
-  runApp(Cl250TelemetryApp(localeController: locale, themeController: theme));
+  runApp(Cl250TelemetryApp(
+      localeController: locale,
+      themeController: theme,
+      appUpdate: createAppUpdateController()));
 }
 
 class Cl250TelemetryApp extends StatelessWidget {
@@ -26,7 +31,8 @@ class Cl250TelemetryApp extends StatelessWidget {
       this.settingsStore = const AppSettingsStore(),
       LocaleController? localeController,
       ThemeController? themeController,
-      this.showIntro = true})
+      this.showIntro = true,
+      this.appUpdate})
       : phoneTabs = phoneTabs ?? createPhoneTabs(),
         localeController = localeController ?? LocaleController(),
         themeController = themeController ?? ThemeController();
@@ -39,6 +45,10 @@ class Cl250TelemetryApp extends StatelessWidget {
 
   /// Whether the launch intro may show (tests of other screens turn it off).
   final bool showIntro;
+
+  /// The in-app updater (D-153, Android only); started by the shell after the
+  /// login gate. Null in tests, on web and on desktop.
+  final AppUpdateController? appUpdate;
 
   /// Where the login gate reads the host and its session (tests inject one).
   final AppSettingsStore settingsStore;
@@ -90,7 +100,7 @@ class Cl250TelemetryApp extends StatelessWidget {
         child: AuthGate(
           store: settingsStore,
           allowSkip: phoneTabs != null,
-          builder: (_) => AppShell(phoneTabs: phoneTabs),
+          builder: (_) => AppShell(phoneTabs: phoneTabs, appUpdate: appUpdate),
         ),
       ),
     );
