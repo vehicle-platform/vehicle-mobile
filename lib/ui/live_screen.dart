@@ -386,16 +386,11 @@ List<String> revScaleLabels(double max) {
   ];
 }
 
-/// True when an alert's unit is the unit of [signal] (the app only follows the
+/// True when an active server alert is about [view]'s signal: by the alert's
+/// `signal` field, or by unit from an older server (the app only follows the
 /// server's alert; it never decides a threshold).
-bool alertMatchesSignal(LiveAlert? alert, SignalView view) {
-  final unit = alert?.unit;
-  if (unit == null || unit.isEmpty) return false;
-  String norm(String u) => displayUnit(u).toLowerCase().replaceAll(' ', '');
-  final sig = norm(view.signal.unit);
-  final al = norm(unit);
-  return sig.isNotEmpty && (sig == al || (sig == '°c' && al == 'c'));
-}
+bool alertMatchesSignal(LiveAlert? alert, SignalView view) =>
+    alert != null && alert.isAbout(view.signal.name, view.signal.unit);
 
 /// A readout of the glance view: label, tabular value, progress tick. The
 /// value turns yellow (P2) or red (P1) while a server alert of that unit is

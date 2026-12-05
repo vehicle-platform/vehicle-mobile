@@ -102,6 +102,34 @@ void main() {
     });
   });
 
+  group('LiveAlert.isAbout', () {
+    LiveAlert parse(Map<String, Object?> extra) =>
+        LiveAlert.tryParse('alert', {..._alert(), ...extra})!;
+
+    test('matches by the server signal field exactly', () {
+      final a = parse({'signal': 'did.COOLANT_TEMP', 'unit': 'degC'});
+      expect(a.didName, 'COOLANT_TEMP');
+      expect(a.isAbout('COOLANT_TEMP', 'degC'), isTrue);
+      // Same unit, other signal: no match when the signal is known.
+      expect(a.isAbout('INTAKE_AIR_TEMP', 'degC'), isFalse);
+    });
+
+    test('a derived signal never tints a DID readout', () {
+      final a = parse({'signal': 'derived.charging_balance', 'unit': 'V'});
+      expect(a.didName, isNull);
+      expect(a.isAbout('BATTERY_VOLTAGE', 'V'), isFalse);
+    });
+
+    test('an older server without the signal field falls back to the unit', () {
+      final a = parse({'unit': 'C'});
+      expect(a.signal, isNull);
+      expect(a.isAbout('COOLANT_TEMP', 'degC'), isTrue);
+      expect(a.isAbout('COOLANT_TEMP', '°C'), isTrue);
+      expect(a.isAbout('BATTERY_VOLTAGE', 'V'), isFalse);
+      expect(parse({'unit': ''}).isAbout('BATTERY_VOLTAGE', 'V'), isFalse);
+    });
+  });
+
   group('AlertController', () {
     late FakeServer server;
     late List<String> spoken;

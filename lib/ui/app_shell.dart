@@ -596,8 +596,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     // the window minus the rail (80 + 1 px divider) and the side panel.
     final railWidth = railLayout ? 81.0 : 0.0;
     final panelShown = wide && _tab != ShellTab.assistant && _panelOpen;
-    _twoPane =
-        wide && MasterDetail.fits(width - railWidth - (panelShown ? 400 : 0));
+    // Any rail layout that fits two panes gets them, so a phone in landscape
+    // (about 850-900 px) also shows list + detail (T93).
+    _twoPane = railLayout &&
+        MasterDetail.fits(width - railWidth - (panelShown ? 400 : 0));
     final others = [
       for (final tab in _tabs)
         if (tab != ShellTab.assistant) tab

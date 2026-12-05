@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
 import 'package:vehicle_mobile/l10n/l10n.dart';
+import 'package:vehicle_mobile/models/live_alert.dart';
+import 'package:vehicle_mobile/ui/shell/alert_scope.dart';
 import 'package:vehicle_mobile/ui/telemetry/signal_readout.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
 
 /// Large readout of a signal the rider asked for by voice while riding
 /// (T93 item 6): name, value and unit over the Ride view, shown for a few
-/// seconds by the shell.
+/// seconds by the shell. While a server alert about the same signal is on
+/// screen the frame and value take the alert's class colour (P1 red, P2
+/// yellow, T93 amendment); the app computes no threshold.
 class ReadoutOverlay extends StatelessWidget {
   const ReadoutOverlay({super.key, required this.readout});
 
@@ -16,6 +20,14 @@ class ReadoutOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.vehicle;
     final value = readout.live ? readout.valueText : context.l10n.readoutNoValue;
+    final alert = AlertScope.bannerOf(context);
+    final hit = readout.live &&
+        alert != null &&
+        !alert.isClear &&
+        alert.isAbout(readout.signalName, readout.unit);
+    final edge = !hit
+        ? t.accent
+        : (alert.alertClass == LiveAlertClass.p1 ? t.critical : t.advisory);
     return Semantics(
       container: true,
       liveRegion: true,
@@ -28,8 +40,8 @@ class ReadoutOverlay extends StatelessWidget {
           decoration: ShapeDecoration(
             color: t.surfaceRaised,
             shape:
-                vehicleShape(t, cut: 14, side: BorderSide(color: t.accent, width: 2)),
-            shadows: neonGlow(t, t.accent, blur: 18),
+                vehicleShape(t, cut: 14, side: BorderSide(color: edge, width: 2)),
+            shadows: neonGlow(t, edge, blur: 18),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -41,7 +53,8 @@ class ReadoutOverlay extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(value,
-                    style: numberFace(96, FontWeight.w600, color: t.textPrimary)),
+                    style: numberFace(96, FontWeight.w600,
+                        color: hit ? edge : t.textPrimary)),
               ),
               if (readout.live)
                 Text(readout.unitText,
