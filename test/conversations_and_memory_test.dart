@@ -98,7 +98,7 @@ void main() {
           200,
         );
       }
-      if (req.method == 'POST' && req.url.path == '/chat') {
+      if (req.method == 'POST' && (req.url.path == '/chat' || req.url.path == '/chat/stream')) {
         final body = jsonDecode(req.body) as Map<String, Object?>;
         chatBodies.add(body);
         return http.Response.bytes(

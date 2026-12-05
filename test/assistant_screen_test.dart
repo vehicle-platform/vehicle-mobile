@@ -95,7 +95,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(captured.url.toString(), 'https://bike.example.com/chat');
+    expect(captured.url.toString(), 'https://bike.example.com/chat/stream');
     expect(captured.headers['Authorization'], 'Bearer tok');
     expect(
         jsonDecode(captured.body)['message'], _example1);

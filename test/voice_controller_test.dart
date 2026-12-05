@@ -246,4 +246,69 @@ void main() {
       expect(c.route, isNull);
     });
   });
+
+  group('SpeechStream (T80)', () {
+    test('reads streamed sentences in order over one route, then the rest',
+        () async {
+      final intercom = FakeIntercom();
+      final tts = FakeOutput()..instant = true;
+      final c = _controller(FakeRecognizer(), tts, intercom: intercom.audio);
+      final speech = c.beginSpeech();
+      speech.add('First.');
+      speech.add(' Second.');
+      expect(await speech.finish(' Rest.'), isTrue);
+      expect(tts.spoken, ['First.', 'Second.', 'Rest.']);
+      expect(intercom.calls.where((m) => m == 'acquire').length, 1);
+      expect(intercom.calls.where((m) => m == 'release').length, 1);
+      expect(c.state, VoiceState.idle);
+    });
+
+    test('replaced: what was queued is dropped and the whole answer is read',
+        () async {
+      final tts = FakeOutput();
+      final c = _controller(FakeRecognizer(), tts);
+      final speech = c.beginSpeech();
+      speech.add('Unchecked first.');
+      speech.add(' Never read.');
+      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue();
+      expect(tts.spoken, ['Unchecked first.']);
+      final done = speech.finish('Template answer.', replaced: true);
+      await pumpEventQueue();
+      expect(tts.stopCalls, greaterThan(0));
+      tts.finish();
+      expect(await done, isTrue);
+      expect(tts.spoken, ['Unchecked first.', 'Template answer.']);
+    });
+
+    test('not streamed: finish reads the whole answer', () async {
+      final tts = FakeOutput()..instant = true;
+      final c = _controller(FakeRecognizer(), tts);
+      expect(await c.beginSpeech().finish('Whole answer.'), isTrue);
+      expect(tts.spoken, ['Whole answer.']);
+    });
+
+    test('cancel stops reading and drops later sentences', () async {
+      final tts = FakeOutput();
+      final c = _controller(FakeRecognizer(), tts);
+      final speech = c.beginSpeech();
+      speech.add('One.');
+      await pumpEventQueue();
+      await speech.cancel();
+      speech.add(' Two.');
+      expect(await speech.finish(' Three.'), isFalse);
+      expect(tts.spoken, ['One.']);
+      expect(c.state, VoiceState.idle);
+    });
+
+    test('read-aloud off: nothing is spoken', () async {
+      SharedPreferences.setMockInitialValues(
+          {VoiceSettings.keyReadAnswers: false});
+      final tts = FakeOutput()..instant = true;
+      final c = _controller(FakeRecognizer(), tts);
+      final speech = c.beginSpeech()..add('One.');
+      expect(await speech.finish(' Two.'), isFalse);
+      expect(tts.spoken, isEmpty);
+    });
+  });
 }

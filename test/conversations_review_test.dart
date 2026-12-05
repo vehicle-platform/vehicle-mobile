@@ -104,7 +104,7 @@ class _Server {
           deleteCalls++;
           return onDelete != null ? onDelete!(req) : http.Response('', 204);
         }
-        if (req.method == 'POST' && path == '/chat') {
+        if (req.method == 'POST' && (path == '/chat' || path == '/chat/stream')) {
           chatBodies.add(jsonDecode(req.body) as Map<String, Object?>);
           if (onChat != null) return onChat!(req);
           return _json({

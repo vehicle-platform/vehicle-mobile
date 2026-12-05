@@ -396,6 +396,11 @@ class VoiceController extends ChangeNotifier {
     return completed;
   }
 
+  /// Speech of an answer that arrives in pieces (T80): sentences are read in
+  /// order as they come, over one audio route; [SpeechStream.finish] reads
+  /// the rest. [stopSpeaking] interrupts it like a plain [speak].
+  SpeechStream beginSpeech() => SpeechStream._(this);
+
   /// Stops speaking (tapped mic, new question, leaving the screen).
   Future<void> stopSpeaking() async {
     if (_state != VoiceState.speaking && !_routeHeld) {
@@ -427,5 +432,96 @@ class VoiceController extends ChangeNotifier {
       unawaited(_intercom.release());
     }
     super.dispose();
+  }
+}
+
+/// One streamed answer being read aloud (see [VoiceController.beginSpeech]).
+class SpeechStream {
+  SpeechStream._(this._voice);
+
+  final VoiceController _voice;
+  int? _gen;
+  bool _routed = false;
+  bool _cancelled = false;
+  bool? _enabled;
+  bool _added = false;
+  Future<bool> _chain = Future.value(true);
+
+  /// Whether any sentence was handed in.
+  bool get addedAny => _added;
+
+  bool get _alive =>
+      !_cancelled &&
+      !_voice._disposed &&
+      _gen != null &&
+      _gen == _voice._speakGen;
+
+  /// Queues one sentence; reading starts with the first one.
+  void add(String sentence) {
+    if (sentence.trim().isEmpty || _cancelled) return;
+    _added = true;
+    _chain = _chain.then((ok) => ok ? _say(sentence) : Future.value(false));
+  }
+
+  /// Reads [rest] after the queued sentences, or, when [replaced], drops
+  /// what was queued or is being read and reads [rest] from the start.
+  /// Completes with true when everything was read to the end.
+  Future<bool> finish(String rest, {bool replaced = false}) async {
+    if (_cancelled) return false;
+    if (replaced) {
+      if (_gen != null) await _voice.stopSpeaking();
+      return _voice.speak(rest);
+    }
+    if (rest.trim().isNotEmpty) {
+      _added = true;
+      _chain = _chain.then((ok) => ok ? _say(rest) : Future.value(false));
+    }
+    if (!_added) return false;
+    final ok = await _chain;
+    if (_alive) {
+      await _voice._releaseRoute();
+      if (_voice._state == VoiceState.speaking) _voice._set(VoiceState.idle);
+    }
+    return ok;
+  }
+
+  /// Drops the answer (failed request, another chat opened).
+  Future<void> cancel() async {
+    final started = _alive;
+    _cancelled = true;
+    if (started) await _voice.stopSpeaking();
+  }
+
+  Future<bool> _start() async {
+    if (_gen != null) return _alive;
+    if (_cancelled || _voice._disposed) return false;
+    _enabled ??= await _voice._settings.readAnswers();
+    if (!_enabled! || _cancelled) return false;
+    final v = _voice;
+    if (v._state == VoiceState.listening ||
+        v._state == VoiceState.preparing ||
+        v._state == VoiceState.finishing) {
+      _cancelled = true;
+      return false;
+    }
+    final gen = _gen = ++v._speakGen;
+    v._set(VoiceState.speaking);
+    _routed = await v._acquireRoute();
+    if (gen != v._speakGen) {
+      if (v._state == VoiceState.idle) await v._releaseRoute();
+      return false;
+    }
+    return true;
+  }
+
+  Future<bool> _say(String text) async {
+    if (!await _start()) return false;
+    try {
+      await _voice._output.speak(text.trim(),
+          viaIntercom: _routed, localeTag: _voice.localeTag);
+    } catch (_) {
+      // Speech failing is never fatal: the answer stays on screen.
+    }
+    return _alive;
   }
 }
