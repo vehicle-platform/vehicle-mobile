@@ -1970,6 +1970,12 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get loginSectionAccount => 'Hesap';
+
+  @override
+  String get loginSectionServer => 'Sunucu';
+
+  @override
   String get settingsLoginSignIn => 'Giriş yap';
 
   @override

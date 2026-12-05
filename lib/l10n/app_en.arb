@@ -1230,6 +1230,8 @@
       }
     }
   },
+  "loginSectionAccount": "Account",
+  "loginSectionServer": "Server",
   "settingsLoginSignIn": "Sign in",
   "settingsLoginRegister": "Create account",
   "settingsLoginSubRegister": "Create your account with the vehicle ID and the ownership code.",

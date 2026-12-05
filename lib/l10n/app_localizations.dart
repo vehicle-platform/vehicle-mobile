@@ -3507,6 +3507,18 @@ abstract class AppLocalizations {
   /// **'The request failed: {detail}'**
   String settingsAuthRequestFailed(String detail);
 
+  /// No description provided for @loginSectionAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get loginSectionAccount;
+
+  /// No description provided for @loginSectionServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get loginSectionServer;
+
   /// No description provided for @settingsLoginSignIn.
   ///
   /// In en, this message translates to:

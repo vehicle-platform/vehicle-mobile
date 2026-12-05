@@ -51,7 +51,7 @@
     </queries>
 
     <application
-        android:label="Honda CL250 Telemetry"
+        android:label="Kanthaka"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

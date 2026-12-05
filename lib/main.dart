@@ -61,7 +61,7 @@ class Cl250TelemetryApp extends StatelessWidget {
 
   Widget _app() {
     return MaterialApp(
-      title: 'CL250 Telemetry',
+      title: 'Kanthaka',
       locale: localeController.override ?? const Locale('en'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

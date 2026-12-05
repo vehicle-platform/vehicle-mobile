@@ -1230,6 +1230,8 @@
       }
     }
   },
+  "loginSectionAccount": "Hesap",
+  "loginSectionServer": "Sunucu",
   "settingsLoginSignIn": "Giriş yap",
   "settingsLoginRegister": "Hesap oluştur",
   "settingsLoginSubRegister": "Araç kimliği ve sahiplik kodu ile hesabını oluştur.",
