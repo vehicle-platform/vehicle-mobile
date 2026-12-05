@@ -134,6 +134,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertsClassWarning => 'Warning';
 
   @override
+  String get appUpdateTitle => 'App updates';
+
+  @override
+  String appUpdateInstalled(int code) {
+    return 'Installed build $code';
+  }
+
+  @override
+  String get appUpdateCheck => 'Check for updates';
+
+  @override
+  String get appUpdateChecking => 'Checking...';
+
+  @override
+  String get appUpdateUpToDate => 'The app is up to date.';
+
+  @override
+  String appUpdateAvailable(String name, int code) {
+    return 'Version $name (build $code) is available';
+  }
+
+  @override
+  String get appUpdateAction => 'Update';
+
+  @override
+  String appUpdateDownloading(int percent) {
+    return 'Downloading $percent %';
+  }
+
+  @override
+  String get appUpdateVerifying => 'Verifying the download...';
+
+  @override
+  String get appUpdateConfirm => 'Confirm the install in the system dialog.';
+
+  @override
+  String get appUpdatePermissionHint =>
+      'Android needs your permission once to install updates from this app. Switch on \"Allow from this source\", then come back.';
+
+  @override
+  String get appUpdatePermissionButton => 'Allow installs';
+
+  @override
+  String get appUpdateRetry => 'Try again';
+
+  @override
+  String get appUpdateIndicator => 'Update available';
+
+  @override
+  String get appUpdateErrUnreachable => 'The server could not be reached.';
+
+  @override
+  String get appUpdateErrUnauthorized => 'The session ended. Sign in again.';
+
+  @override
+  String get appUpdateErrServer => 'The server could not provide the update.';
+
+  @override
+  String get appUpdateErrStorage =>
+      'The download could not be saved on the phone.';
+
+  @override
+  String get appUpdateErrSize =>
+      'The download has the wrong size and was discarded.';
+
+  @override
+  String get appUpdateErrHash =>
+      'The download did not match its checksum and was discarded.';
+
+  @override
+  String get appUpdateErrInstall => 'The install did not start.';
+
+  @override
   String get assistantGreeting =>
       'Hello, I am Kanthaka. What would you like to know?';
 

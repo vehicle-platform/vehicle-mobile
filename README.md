@@ -81,6 +81,15 @@ tool/grant-assistant-switch.sh        # or: adb shell pm grant dev.kanthaka.app 
 
 The script finds `adb` (PATH or `~/Library/Android/sdk/platform-tools/adb`), needs exactly one device and the app installed, runs the grant and verifies it with `dumpsys package` (`WRITE_SECURE_SETTINGS: granted=true`). It never changes a setting. On Xiaomi phones the grant is refused until Developer options -> "USB debugging (Security settings)" is on (needs a SIM card inserted). Without the grant the switch stays off and the manual choice above still works; this is not a path for ordinary users.
 
+## In-app updater (D-153, PROVISIONAL)
+
+App updates come from our own vehicle-server; there is no third-party distributor. Android always asks the user to confirm a non-Play install.
+
+- **Build:** CI builds every APK with `--build-number=${{ github.run_number }}`, so the versionCode always rises (the pubspec `+N` is only the local default).
+- **Publish:** `tool/publish-apk.sh [notes]` downloads the newest successful main run's artifact `vehicle-mobile-apk` (`gh`), reads versionCode/versionName with `aapt2 dump badging` (PATH or `~/Library/Android/sdk/build-tools/*/`), refuses any package other than `dev.kanthaka.app` and uploads it with `curl` to `$VEHICLE_SERVER_URL/app-releases/android` (`Authorization: Bearer $VEHICLE_API_TOKEN`, the operator token from the environment, never printed). It prints the server's record.
+- **App:** `lib/services/app_update/` asks `GET /app-releases/android/latest` of the active host (404 or an older server's "Not Found" = no update), downloads the APK into the cache dir, checks size and SHA-256 (a mismatch deletes the file) and installs it through the Kotlin `AppUpdater` (`PackageInstaller`, method channel `vehicle_mobile/app_update`: `versionCode`, `canInstall`, `openInstallSettings`, `install`). It checks at start after login, every 6 h in the foreground and on demand (Settings -> App updates). While the bike is moving nothing is checked, shown or started. Android only; web and macOS have no updater.
+- **Once on the phone:** the first update asks you to allow installs from this app (Settings -> App updates -> "Allow installs", then switch on "Allow from this source"); every install is confirmed in the system dialog.
+
 ## Internationalization (D-125, D-130)
 
 User-facing text defaults to **English (`en`)** with **Turkish (`tr`)** as the second locale (`lib/l10n/`):

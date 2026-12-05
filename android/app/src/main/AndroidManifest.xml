@@ -34,6 +34,11 @@
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- In-app updater (D-153): installs the APK downloaded from our own
+         vehicle-server through PackageInstaller. Android asks the user to
+         allow installs from this app once and confirms every install. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Feature Declarations -->
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
@@ -127,6 +132,11 @@
             </intent-filter>
         </service>
         
+        <!-- Result of the in-app update install session (D-153). -->
+        <receiver
+            android:name=".AppUpdateReceiver"
+            android:exported="false" />
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

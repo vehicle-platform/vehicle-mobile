@@ -1,0 +1,47 @@
+{
+  "appUpdateTitle": "App updates",
+  "appUpdateInstalled": "Installed build {code}",
+  "@appUpdateInstalled": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateCheck": "Check for updates",
+  "appUpdateChecking": "Checking...",
+  "appUpdateUpToDate": "The app is up to date.",
+  "appUpdateAvailable": "Version {name} (build {code}) is available",
+  "@appUpdateAvailable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateAction": "Update",
+  "appUpdateDownloading": "Downloading {percent} %",
+  "@appUpdateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateVerifying": "Verifying the download...",
+  "appUpdateConfirm": "Confirm the install in the system dialog.",
+  "appUpdatePermissionHint": "Android needs your permission once to install updates from this app. Switch on \"Allow from this source\", then come back.",
+  "appUpdatePermissionButton": "Allow installs",
+  "appUpdateRetry": "Try again",
+  "appUpdateIndicator": "Update available",
+  "appUpdateErrUnreachable": "The server could not be reached.",
+  "appUpdateErrUnauthorized": "The session ended. Sign in again.",
+  "appUpdateErrServer": "The server could not provide the update.",
+  "appUpdateErrStorage": "The download could not be saved on the phone.",
+  "appUpdateErrSize": "The download has the wrong size and was discarded.",
+  "appUpdateErrHash": "The download did not match its checksum and was discarded.",
+  "appUpdateErrInstall": "The install did not start."
+}

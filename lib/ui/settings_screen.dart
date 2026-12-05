@@ -21,7 +21,9 @@ import 'package:vehicle_mobile/ui/debug/button_diagnostic_screen.dart';
 import 'package:vehicle_mobile/ui/settings/alert_types_section.dart';
 import 'package:vehicle_mobile/ui/settings/assistant_memory_screen.dart';
 import 'package:vehicle_mobile/ui/settings/assistant_model_screen.dart';
+import 'package:vehicle_mobile/ui/settings/app_update_section.dart';
 import 'package:vehicle_mobile/ui/settings/assistant_switch_section.dart';
+import 'package:vehicle_mobile/services/app_update/app_update_controller.dart';
 import 'package:vehicle_mobile/ui/telemetry/link_status.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
 import 'package:vehicle_mobile/ui/theme/layout.dart';
@@ -40,7 +42,11 @@ class SettingsScreen extends StatefulWidget {
       this.authClient,
       this.assistantClient,
       this.conversationsClient,
-      this.chatExporter});
+      this.chatExporter,
+      this.appUpdate});
+
+  /// The in-app updater (D-153); the "App updates" section shows only when set.
+  final AppUpdateController? appUpdate;
 
   final AppSettingsStore store;
 
@@ -389,6 +395,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       const ButtonDiagnosticScreen())),
                         ),
                       ),
+                    ],
+                    if (widget.appUpdate != null) ...[
+                      const SizedBox(height: Spacing.lg),
+                      AppUpdateSection(controller: widget.appUpdate!),
                     ],
                     if (_account != null) ...[
                       AssistantModelSection(

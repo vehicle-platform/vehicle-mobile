@@ -332,6 +332,132 @@ abstract class AppLocalizations {
   /// **'Warning'**
   String get alertsClassWarning;
 
+  /// No description provided for @appUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App updates'**
+  String get appUpdateTitle;
+
+  /// No description provided for @appUpdateInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed build {code}'**
+  String appUpdateInstalled(int code);
+
+  /// No description provided for @appUpdateCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get appUpdateCheck;
+
+  /// No description provided for @appUpdateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking...'**
+  String get appUpdateChecking;
+
+  /// No description provided for @appUpdateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is up to date.'**
+  String get appUpdateUpToDate;
+
+  /// No description provided for @appUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {name} (build {code}) is available'**
+  String appUpdateAvailable(String name, int code);
+
+  /// No description provided for @appUpdateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get appUpdateAction;
+
+  /// No description provided for @appUpdateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {percent} %'**
+  String appUpdateDownloading(int percent);
+
+  /// No description provided for @appUpdateVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying the download...'**
+  String get appUpdateVerifying;
+
+  /// No description provided for @appUpdateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the install in the system dialog.'**
+  String get appUpdateConfirm;
+
+  /// No description provided for @appUpdatePermissionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android needs your permission once to install updates from this app. Switch on \"Allow from this source\", then come back.'**
+  String get appUpdatePermissionHint;
+
+  /// No description provided for @appUpdatePermissionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow installs'**
+  String get appUpdatePermissionButton;
+
+  /// No description provided for @appUpdateRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get appUpdateRetry;
+
+  /// No description provided for @appUpdateIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get appUpdateIndicator;
+
+  /// No description provided for @appUpdateErrUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not be reached.'**
+  String get appUpdateErrUnreachable;
+
+  /// No description provided for @appUpdateErrUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'The session ended. Sign in again.'**
+  String get appUpdateErrUnauthorized;
+
+  /// No description provided for @appUpdateErrServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not provide the update.'**
+  String get appUpdateErrServer;
+
+  /// No description provided for @appUpdateErrStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'The download could not be saved on the phone.'**
+  String get appUpdateErrStorage;
+
+  /// No description provided for @appUpdateErrSize.
+  ///
+  /// In en, this message translates to:
+  /// **'The download has the wrong size and was discarded.'**
+  String get appUpdateErrSize;
+
+  /// No description provided for @appUpdateErrHash.
+  ///
+  /// In en, this message translates to:
+  /// **'The download did not match its checksum and was discarded.'**
+  String get appUpdateErrHash;
+
+  /// No description provided for @appUpdateErrInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'The install did not start.'**
+  String get appUpdateErrInstall;
+
   /// No description provided for @assistantGreeting.
   ///
   /// In en, this message translates to:

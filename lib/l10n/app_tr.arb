@@ -63,6 +63,51 @@
   "alertsMuteShow": "Göster",
   "alertsClassCritical": "Kritik",
   "alertsClassWarning": "Uyarı",
+  "appUpdateTitle": "Uygulama güncellemeleri",
+  "appUpdateInstalled": "Yüklü sürüm: {code}",
+  "@appUpdateInstalled": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateCheck": "Güncellemeleri denetle",
+  "appUpdateChecking": "Denetleniyor...",
+  "appUpdateUpToDate": "Uygulama güncel.",
+  "appUpdateAvailable": "{name} sürümü (yapı {code}) hazır",
+  "@appUpdateAvailable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateAction": "Güncelle",
+  "appUpdateDownloading": "İndiriliyor %{percent}",
+  "@appUpdateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateVerifying": "İndirme doğrulanıyor...",
+  "appUpdateConfirm": "Kurulumu sistem penceresinde onaylayın.",
+  "appUpdatePermissionHint": "Android, bu uygulamadan güncelleme kurmak için bir kez izin ister. \"Bu kaynaktan izin ver\" seçeneğini açın, sonra geri dönün.",
+  "appUpdatePermissionButton": "Kuruluma izin ver",
+  "appUpdateRetry": "Tekrar dene",
+  "appUpdateIndicator": "Güncelleme var",
+  "appUpdateErrUnreachable": "Sunucuya ulaşılamadı.",
+  "appUpdateErrUnauthorized": "Oturum sona erdi. Yeniden giriş yapın.",
+  "appUpdateErrServer": "Sunucu güncellemeyi veremedi.",
+  "appUpdateErrStorage": "İndirme telefona kaydedilemedi.",
+  "appUpdateErrSize": "İndirmenin boyutu yanlış, silindi.",
+  "appUpdateErrHash": "İndirme sağlama toplamıyla eşleşmedi, silindi.",
+  "appUpdateErrInstall": "Kurulum başlamadı.",
   "assistantGreeting": "Merhaba, ben Kanthaka. Ne öğrenmek istersin?",
   "assistantExample1": "Son sürüşüm nasıldı?",
   "assistantExample2": "Son sürüşün özeti",

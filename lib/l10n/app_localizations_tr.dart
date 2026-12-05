@@ -133,6 +133,78 @@ class AppLocalizationsTr extends AppLocalizations {
   String get alertsClassWarning => 'Uyarı';
 
   @override
+  String get appUpdateTitle => 'Uygulama güncellemeleri';
+
+  @override
+  String appUpdateInstalled(int code) {
+    return 'Yüklü sürüm: $code';
+  }
+
+  @override
+  String get appUpdateCheck => 'Güncellemeleri denetle';
+
+  @override
+  String get appUpdateChecking => 'Denetleniyor...';
+
+  @override
+  String get appUpdateUpToDate => 'Uygulama güncel.';
+
+  @override
+  String appUpdateAvailable(String name, int code) {
+    return '$name sürümü (yapı $code) hazır';
+  }
+
+  @override
+  String get appUpdateAction => 'Güncelle';
+
+  @override
+  String appUpdateDownloading(int percent) {
+    return 'İndiriliyor %$percent';
+  }
+
+  @override
+  String get appUpdateVerifying => 'İndirme doğrulanıyor...';
+
+  @override
+  String get appUpdateConfirm => 'Kurulumu sistem penceresinde onaylayın.';
+
+  @override
+  String get appUpdatePermissionHint =>
+      'Android, bu uygulamadan güncelleme kurmak için bir kez izin ister. \"Bu kaynaktan izin ver\" seçeneğini açın, sonra geri dönün.';
+
+  @override
+  String get appUpdatePermissionButton => 'Kuruluma izin ver';
+
+  @override
+  String get appUpdateRetry => 'Tekrar dene';
+
+  @override
+  String get appUpdateIndicator => 'Güncelleme var';
+
+  @override
+  String get appUpdateErrUnreachable => 'Sunucuya ulaşılamadı.';
+
+  @override
+  String get appUpdateErrUnauthorized =>
+      'Oturum sona erdi. Yeniden giriş yapın.';
+
+  @override
+  String get appUpdateErrServer => 'Sunucu güncellemeyi veremedi.';
+
+  @override
+  String get appUpdateErrStorage => 'İndirme telefona kaydedilemedi.';
+
+  @override
+  String get appUpdateErrSize => 'İndirmenin boyutu yanlış, silindi.';
+
+  @override
+  String get appUpdateErrHash =>
+      'İndirme sağlama toplamıyla eşleşmedi, silindi.';
+
+  @override
+  String get appUpdateErrInstall => 'Kurulum başlamadı.';
+
+  @override
   String get assistantGreeting =>
       'Merhaba, ben Kanthaka. Ne öğrenmek istersin?';
 
