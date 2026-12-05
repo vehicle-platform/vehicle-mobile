@@ -6,6 +6,7 @@ import 'package:vehicle_mobile/services/app_settings.dart';
 import 'package:vehicle_mobile/services/auth_client.dart';
 import 'package:vehicle_mobile/services/auth_store.dart';
 import 'package:vehicle_mobile/services/token_guard.dart';
+import 'package:vehicle_mobile/ui/brand/kanthaka_logo.dart';
 import 'package:vehicle_mobile/ui/telemetry/link_status.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
 import 'package:vehicle_mobile/ui/theme/layout.dart';
@@ -195,13 +196,28 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      height: 2,
-                      width: Spacing.xxl,
-                      color: t.accent,
-                      margin: const EdgeInsets.only(bottom: Spacing.lg),
+                    // Brand header (D-152): the mark, the wordmark and the
+                    // screen title in the accent with the cockpit glow.
+                    Row(
+                      children: [
+                        const KanthakaLogo(size: 56),
+                        const SizedBox(width: Spacing.md),
+                        Expanded(
+                          child: Text(
+                            'KANTHAKA',
+                            key: const ValueKey('login-wordmark'),
+                            style: titleFace(26, FontWeight.w700,
+                                    color: t.accent, letterSpacing: 4)
+                                .copyWith(shadows: _glow(t)),
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(title, style: theme.textTheme.headlineSmall),
+                    const SizedBox(height: Spacing.xl),
+                    Text(title,
+                        style: titleFace(28, FontWeight.w700,
+                                color: t.accent, height: 1.1)
+                            .copyWith(shadows: _glow(t))),
                     const SizedBox(height: Spacing.xs),
                     Text(
                         _registering
@@ -217,35 +233,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: Spacing.md),
                     ],
-                    if (_hosts.length > 1) ...[
-                      DropdownButtonFormField<String>(
-                        key: const ValueKey('host-picker'),
-                        initialValue: _hosts.any((h) => h.baseUrl == _url.text)
-                            ? _url.text
-                            : null,
-                        decoration: InputDecoration(
-                            labelText: l.settingsLoginSavedHost),
-                        items: [
-                          for (final h in _hosts)
-                            DropdownMenuItem(
-                                value: h.baseUrl, child: Text(h.name)),
-                        ],
-                        onChanged: (v) =>
-                            setState(() => _url.text = v ?? _url.text),
-                      ),
-                      const SizedBox(height: Spacing.md),
-                    ],
-                    TextField(
-                      key: const ValueKey('server-url'),
-                      controller: _url,
-                      keyboardType: TextInputType.url,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      decoration: InputDecoration(
-                          labelText: l.settingsLoginServer,
-                          hintText: 'https://vehicle-server.example.com'),
-                    ),
-                    const SizedBox(height: Spacing.md),
+                    SectionLabel(l.loginSectionAccount),
                     TextField(
                       key: const ValueKey('username'),
                       controller: _username,
@@ -298,7 +286,38 @@ class _LoginScreenState extends State<LoginScreen> {
                             InputDecoration(labelText: l.settingsClaimCode),
                       ),
                     ],
-                    const SizedBox(height: Spacing.lg),
+                    const SizedBox(height: Spacing.xl),
+                    SectionLabel(l.loginSectionServer),
+                    if (_hosts.length > 1) ...[
+                      DropdownButtonFormField<String>(
+                        key: const ValueKey('host-picker'),
+                        initialValue: _hosts.any((h) => h.baseUrl == _url.text)
+                            ? _url.text
+                            : null,
+                        decoration: InputDecoration(
+                            labelText: l.settingsLoginSavedHost),
+                        items: [
+                          for (final h in _hosts)
+                            DropdownMenuItem(
+                                value: h.baseUrl, child: Text(h.name)),
+                        ],
+                        onChanged: (v) =>
+                            setState(() => _url.text = v ?? _url.text),
+                      ),
+                      const SizedBox(height: Spacing.md),
+                    ],
+                    TextField(
+                      key: const ValueKey('server-url'),
+                      controller: _url,
+                      keyboardType: TextInputType.url,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      decoration: InputDecoration(
+                          labelText: l.settingsLoginServer,
+                          hintText: 'https://vehicle-server.example.com'),
+                    ),
+                    const SizedBox(height: Spacing.md),
+                    const SizedBox(height: Spacing.sm),
                     FilledButton(
                       key: const ValueKey('submit'),
                       onPressed: _busy ? null : _submit,
@@ -365,4 +384,10 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+
+  /// Soft accent glow of the cockpit headers (D-151, D-152); none in the
+  /// light and sunlight themes.
+  static List<Shadow>? _glow(VehicleTokens t) => t.isCockpit
+      ? [Shadow(color: t.accent.withValues(alpha: 0.55), blurRadius: 14)]
+      : null;
 }

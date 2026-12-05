@@ -10,10 +10,14 @@ import 'package:vehicle_mobile/ui/widgets/sunlight_toggle.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('defaults to system when nothing or an unknown value is saved',
-      () async {
-    expect((await ThemeController.load()).choice, ThemeChoice.system);
+  test('defaults to the cockpit dark theme when nothing or an unknown value '
+      'is saved', () async {
+    expect((await ThemeController.load()).choice, ThemeChoice.dark);
     SharedPreferences.setMockInitialValues({ThemeController.prefsKey: 'neon'});
+    expect((await ThemeController.load()).choice, ThemeChoice.dark);
+    // An explicit system choice is kept.
+    SharedPreferences.setMockInitialValues(
+        {ThemeController.prefsKey: ThemeChoice.system.storageName});
     expect((await ThemeController.load()).choice, ThemeChoice.system);
   });
 
@@ -27,8 +31,10 @@ void main() {
 
   test('maps choices to MaterialApp fields', () async {
     final c = ThemeController();
-    expect(c.themeMode, ThemeMode.system);
+    expect(c.themeMode, ThemeMode.dark);
     expect(c.lightTheme.extension<VehicleTokens>(), VehicleTokens.light);
+    await c.set(ThemeChoice.system);
+    expect(c.themeMode, ThemeMode.system);
     await c.set(ThemeChoice.dark);
     expect(c.themeMode, ThemeMode.dark);
     await c.set(ThemeChoice.sunlight);
@@ -84,7 +90,7 @@ void main() {
 
     await tester.tap(find.byType(IconButton));
     await tester.pumpAndSettle();
-    expect(c.choice, ThemeChoice.system);
+    expect(c.choice, ThemeChoice.dark);
   });
 
   testWidgets('toggle hides without a ThemeScope', (tester) async {

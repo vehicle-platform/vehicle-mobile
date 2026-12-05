@@ -25,9 +25,10 @@ enum ThemeChoice {
 
 /// Holds the [ThemeChoice], persists it in the preferences and maps it to the
 /// `MaterialApp` theme fields. A missing or unknown saved value means
-/// [ThemeChoice.system].
+/// [ThemeChoice.dark]: the cockpit theme is the default (D-151, user
+/// 2026-12-05); system, light and sunlight stay selectable.
 class ThemeController extends ChangeNotifier {
-  ThemeController({ThemeChoice initial = ThemeChoice.system})
+  ThemeController({ThemeChoice initial = ThemeChoice.dark})
       : _choice = initial;
 
   static const prefsKey = 'ui_theme';
@@ -36,7 +37,7 @@ class ThemeController extends ChangeNotifier {
 
   /// The choice made before the last switch into sunlight, so the one-tap
   /// toggle on the ride screen returns to it.
-  ThemeChoice _beforeSunlight = ThemeChoice.system;
+  ThemeChoice _beforeSunlight = ThemeChoice.dark;
 
   ThemeChoice get choice => _choice;
 
@@ -47,7 +48,7 @@ class ThemeController extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       return ThemeController(
           initial: ThemeChoice.fromStorage(prefs.getString(prefsKey)) ??
-              ThemeChoice.system);
+              ThemeChoice.dark);
     } catch (_) {
       return ThemeController();
     }

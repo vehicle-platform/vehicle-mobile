@@ -42,6 +42,13 @@ Widget _app(AppSettingsStore store, AuthClient client, {bool skip = false}) =>
 AuthClient _client(Future<http.Response> Function(http.Request) handler) =>
     AuthClient(httpClient: MockClient(handler));
 
+/// A phone-width, tall surface: the whole login form fits without scrolling.
+void _tallPhone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(400, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 Future<void> _fillLogin(WidgetTester tester) async {
   await tester.enterText(find.byKey(const ValueKey('server-url')), _url);
   await tester.enterText(find.byKey(const ValueKey('username')), 'rider');
@@ -58,7 +65,25 @@ void main() {
     empty = AppSettingsStore(secrets: secrets);
   });
 
+  testWidgets('login carries the Kanthaka brand and the two sections',
+      (tester) async {
+    _tallPhone(tester);
+    await tester
+        .pumpWidget(_app(empty, _client((_) async => http.Response('', 500))));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('login-wordmark')), findsOneWidget);
+    expect(find.bySemanticsLabel('Kanthaka'), findsWidgets);
+    expect(find.text('ACCOUNT'), findsOneWidget);
+    expect(find.text('SERVER'), findsOneWidget);
+    // Account first, then the server, then the submit button.
+    final account = tester.getTopLeft(find.text('ACCOUNT')).dy;
+    final server = tester.getTopLeft(find.text('SERVER')).dy;
+    final submit = tester.getTopLeft(find.byKey(const ValueKey('submit'))).dy;
+    expect(account < server && server < submit, isTrue);
+  });
+
   testWidgets('no token shows the login screen, not the app', (tester) async {
+    _tallPhone(tester);
     await tester
         .pumpWidget(_app(empty, _client((_) async => http.Response('', 500))));
     await tester.pumpAndSettle();
@@ -69,6 +94,7 @@ void main() {
 
   testWidgets('password field is obscured and autocorrect is off',
       (tester) async {
+    _tallPhone(tester);
     await tester
         .pumpWidget(_app(empty, _client((_) async => http.Response('', 500))));
     await tester.pumpAndSettle();
@@ -85,6 +111,7 @@ void main() {
   testWidgets('login success stores the token per host and opens the app',
       (tester) async {
     late http.Request seen;
+    _tallPhone(tester);
     await tester.pumpWidget(_app(empty, _client((r) async {
       seen = r;
       return http.Response(jsonEncode(_session), 200);
@@ -112,6 +139,7 @@ void main() {
 
   testWidgets('wrong password shows the generic English message',
       (tester) async {
+    _tallPhone(tester);
     await tester.pumpWidget(_app(
         empty,
         _client((_) async =>
@@ -125,6 +153,7 @@ void main() {
   });
 
   testWidgets('429 shows the wait time', (tester) async {
+    _tallPhone(tester);
     await tester.pumpWidget(_app(
         empty,
         _client((_) async =>
@@ -141,6 +170,7 @@ void main() {
       (tester) async {
     var status = 409;
     late http.Request seen;
+    _tallPhone(tester);
     await tester.pumpWidget(_app(empty, _client((r) async {
       seen = r;
       return http.Response('{"detail":"x"}', status);
@@ -167,6 +197,7 @@ void main() {
   testWidgets('a 401 anywhere clears the host session and returns to login',
       (tester) async {
     final store = signedInStore(secrets: secrets);
+    _tallPhone(tester);
     await tester
         .pumpWidget(_app(store, _client((_) async => http.Response('', 500))));
     await tester.pumpAndSettle();
@@ -180,6 +211,7 @@ void main() {
   });
 
   testWidgets('the manual device token path stays available', (tester) async {
+    _tallPhone(tester);
     await tester
         .pumpWidget(_app(empty, _client((_) async => http.Response('', 500))));
     await tester.pumpAndSettle();
@@ -197,6 +229,7 @@ void main() {
 
   testWidgets('http to a public host is refused in the form', (tester) async {
     var called = false;
+    _tallPhone(tester);
     await tester.pumpWidget(_app(empty, _client((_) async {
       called = true;
       return http.Response('', 200);
@@ -214,6 +247,7 @@ void main() {
 
   testWidgets('on the phone the login can be skipped and the app stays mounted',
       (tester) async {
+    _tallPhone(tester);
     await tester.pumpWidget(
         _app(empty, _client((_) async => http.Response('', 500)), skip: true));
     await tester.pumpAndSettle();
@@ -232,6 +266,7 @@ void main() {
         {'id': 'b', 'name': 'Remote', 'base_url': _url},
       ])
     });
+    _tallPhone(tester);
     await tester
         .pumpWidget(_app(empty, _client((_) async => http.Response('', 500))));
     await tester.pumpAndSettle();

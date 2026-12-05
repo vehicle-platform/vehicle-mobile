@@ -2018,6 +2018,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get loginSectionAccount => 'Account';
+
+  @override
+  String get loginSectionServer => 'Server';
+
+  @override
   String get settingsLoginSignIn => 'Sign in';
 
   @override
