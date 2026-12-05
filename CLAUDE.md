@@ -29,6 +29,8 @@ The phone companion app, in **Flutter** (D-022). Starting point: the legacy `Hon
 
 ## Build
 
+Application id `dev.kanthaka.app` (D-150; the Kotlin namespace keeps `com.honda.telemetry.cl250`). Release APKs from CI pushes to main are signed with the fixed upload key from the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (artifact `vehicle-mobile-apk`), so an update installs over the old app; pull requests build with the debug key (`vehicle-mobile-apk-debug-signed`). Locally, `android/key.properties` (git-ignored) points at the keystore; the original lives in the workspace's git-ignored `local/secrets/`. Never commit either.
+
 ```
 git submodule update --init
 flutter pub get
