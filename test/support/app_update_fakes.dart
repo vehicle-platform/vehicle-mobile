@@ -14,6 +14,12 @@ class FakePort implements AppUpdatePort {
   @override
   Future<int> versionCode() async => installed;
 
+  /// Installed versionName the fake reports (null = unknown).
+  String? name = '0.6.0';
+
+  @override
+  Future<String?> versionName() async => name;
+
   @override
   Future<bool> canInstall() async {
     calls.add('canInstall');

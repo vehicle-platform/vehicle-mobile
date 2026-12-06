@@ -40,6 +40,17 @@ Widget app(Widget child) => MaterialApp(
     );
 
 void main() {
+  testWidgets('without a version name only the build is shown',
+      (tester) async {
+    final port = FakePort()..name = null;
+    final c = make(port, ValueNotifier(false));
+    addTearDown(c.dispose);
+    await tester.pumpWidget(app(AppUpdateSection(controller: c)));
+    await tester.runAsync(() => c.start());
+    await tester.pump();
+    expect(find.text('Installed build 7'), findsOneWidget);
+  });
+
   testWidgets('check, then the offer with notes and the Update button',
       (tester) async {
     final port = FakePort();
@@ -49,7 +60,7 @@ void main() {
     expect(find.text('Check for updates'), findsOneWidget);
     await tester.runAsync(() => c.start());
     await tester.pump();
-    expect(find.text('Installed build 7'), findsOneWidget);
+    expect(find.text('Installed 0.6.0 (build 7)'), findsOneWidget);
     expect(find.text('Version 0.7.0 (build 12) is available'), findsOneWidget);
     expect(find.text('Fixes the thing'), findsOneWidget);
     expect(find.text('Update'), findsOneWidget);

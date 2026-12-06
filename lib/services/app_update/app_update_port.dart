@@ -53,6 +53,9 @@ abstract interface class AppUpdatePort {
   /// The installed versionCode, or -1 when unknown.
   Future<int> versionCode();
 
+  /// The installed versionName (e.g. `0.6.0`), or null when unknown.
+  Future<String?> versionName();
+
   /// Installs from this app are allowed (Android 8+ per-app switch).
   Future<bool> canInstall();
 
@@ -107,6 +110,12 @@ class ChannelAppUpdatePort implements AppUpdatePort {
   Future<int> versionCode() async {
     final v = await _call<Object?>('versionCode');
     return v is int ? v : -1;
+  }
+
+  @override
+  Future<String?> versionName() async {
+    final v = await _call<Object?>('versionName');
+    return v is String && v.isNotEmpty ? v : null;
   }
 
   @override

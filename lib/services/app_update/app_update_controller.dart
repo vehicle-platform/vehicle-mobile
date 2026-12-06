@@ -120,6 +120,10 @@ class AppUpdateController extends ChangeNotifier {
   /// Installed versionCode, -1 until [start] or a check read it.
   int get installedVersionCode => _installed;
 
+  /// Installed versionName, null until [start] read it (or unknown).
+  String? get installedVersionName => _installedName;
+  String? _installedName;
+
   DateTime? get lastCheck => _lastCheck;
 
   /// The bike is moving (riding mode): nothing is shown or started.
@@ -148,6 +152,7 @@ class AppUpdateController extends ChangeNotifier {
       if (_foreground) unawaited(check());
     });
     _installed = await port.versionCode();
+    _installedName = await port.versionName();
     await check();
   }
 

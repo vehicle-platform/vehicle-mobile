@@ -141,6 +141,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String appUpdateInstalledNamed(String name, int code) {
+    return 'Yüklü sürüm: $name (derleme $code)';
+  }
+
+  @override
   String get appUpdateCheck => 'Güncellemeleri denetle';
 
   @override
