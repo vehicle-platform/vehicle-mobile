@@ -428,6 +428,7 @@ class _RecordScreenState extends State<RecordScreen> {
             text: context.l10n.rideRecKeepOn,
           ),
           const SizedBox(height: Spacing.lg),
+          if (!recording) ..._buildGpsPairingHint(),
           if (!recording) _buildMetaForm() else _buildLiveCounters(lastAgeMs),
           const SizedBox(height: Spacing.lg),
           FilledButton.icon(
@@ -568,6 +569,27 @@ class _RecordScreenState extends State<RecordScreen> {
         ),
       ],
     );
+  }
+
+  /// What to do about a failed GPS subscription (D-157). Before a recording
+  /// only: pairing needs the handlebar button and the phone, so it is never
+  /// asked for during a ride.
+  List<Widget> _buildGpsPairingHint() {
+    final link = widget.bleService.gpsLinkStatus;
+    if (link.state != GpsLinkState.failed) return const [];
+    final l = context.l10n;
+    return [
+      InfoBanner(
+        icon: Icons.bluetooth_disabled,
+        tone: Tone.warn,
+        text: switch (link.failure) {
+          GpsLinkFailure.savedPairingFailed => l.rideRecGpsSavedPairingFailed,
+          GpsLinkFailure.other => l.rideRecGpsSubscribeFailed,
+          GpsLinkFailure.notPaired || null => l.rideRecGpsNotPaired,
+        },
+      ),
+      const SizedBox(height: Spacing.lg),
+    ];
   }
 
   /// Display only: the GPS fix of the last block and the subscription state

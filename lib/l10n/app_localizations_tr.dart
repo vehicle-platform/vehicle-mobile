@@ -1509,6 +1509,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'GPS: abone olunmadı -- telefonu motosikletle eşle (bağlı bağlantı gerekir); sonraki bağlantıda yeniden denenir';
 
   @override
+  String get rideRecGpsNotPaired =>
+      'GPS: telefon motosikletle eşli değil. Kontağı aç, gidon düğmesini 3 saniye basılı tut, sonra 60 saniye içinde bağlantıyı kesip yeniden bağlan.';
+
+  @override
+  String get rideRecGpsSavedPairingFailed =>
+      'GPS: kayıtlı eşleşme çalışmadı. Yeniden bağlan; sorun sürerse telefonun Bluetooth ayarlarından motosikleti kaldır, gidon düğmesini 3 saniye basılı tut ve 60 saniye içinde bağlan.';
+
+  @override
+  String get rideRecGpsSubscribeFailed =>
+      'GPS: eşleşti ama veri başlatılamadı. Sonraki bağlantıda yeniden denenir.';
+
+  @override
   String get rideRecGpsPairing => 'GPS: eşleşiyor / abone oluyor...';
 
   @override

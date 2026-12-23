@@ -1512,6 +1512,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'GPS: not subscribed -- pair the phone with the bike (bonded link required); it is retried on the next connection';
 
   @override
+  String get rideRecGpsNotPaired =>
+      'GPS: phone not paired with the bike. Turn the key on, hold the handlebar button for 3 seconds, then disconnect and connect again within 60 seconds.';
+
+  @override
+  String get rideRecGpsSavedPairingFailed =>
+      'GPS: the saved pairing did not work. Connect again; if it keeps failing, remove the bike in the phone\'s Bluetooth settings, hold the handlebar button for 3 seconds and connect within 60 seconds.';
+
+  @override
+  String get rideRecGpsSubscribeFailed =>
+      'GPS: paired, but the data could not be started. It is retried on the next connection.';
+
+  @override
   String get rideRecGpsPairing => 'GPS: pairing / subscribing...';
 
   @override
