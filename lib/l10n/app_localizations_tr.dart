@@ -1120,6 +1120,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get logbookCompareDone => 'Tamam';
 
   @override
+  String get rideLiveOtherBike =>
+      'Eşleşmiş motorunuz bulunamadı ama yakında başka bir motor var. Değiştirmek için Ayarlar\'dan eşleşmiş motoru unutun.';
+
+  @override
   String get rideLiveOpenRecord => 'Kayıt ekranını aç';
 
   @override
@@ -1871,6 +1875,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsUpload => 'Yükleme';
+
+  @override
+  String get settingsPairedBike => 'Eşleşmiş motor';
+
+  @override
+  String settingsPairedBikeId(String id) {
+    return 'Sonu $id olan motor';
+  }
+
+  @override
+  String get settingsPairedBikeHint =>
+      'Uygulama yalnızca bu motora bağlanır. Yeni bir kart eşleştirmeden önce bunu unutun.';
+
+  @override
+  String get settingsPairedBikeForget => 'Bu motoru unut';
 
   @override
   String get settingsWifiOnly => 'Yalnızca Wi-Fi ile yükle';
