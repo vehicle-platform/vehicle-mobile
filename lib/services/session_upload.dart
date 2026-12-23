@@ -5,7 +5,8 @@ import 'package:archive/archive.dart';
 
 import 'package:vehicle_mobile/services/app_settings.dart';
 import 'package:vehicle_mobile/services/network_info.dart';
-import 'package:vehicle_mobile/services/session_recorder.dart' show DocumentsDirProvider, resolveSessionsRootDir;
+import 'package:vehicle_mobile/services/session_recorder.dart' show DocumentsDirProvider, SessionRecorder, resolveSessionsRootDir;
+import 'package:vehicle_mobile/services/session_recovery.dart';
 import 'package:vehicle_mobile/services/upload_client.dart';
 
 /// Per-session upload state, persisted as `<session>/upload.json`. This file
@@ -143,6 +144,15 @@ class SessionUploader {
       return status;
     }
 
+    if (SessionRecorder.isRecordingSession(sessionId)) {
+      const status = SessionUploadStatus(
+        state: SessionUploadState.failed,
+        reason: 'still recording (stop the recording first)',
+      );
+      await _writeStatus(sessionId, status);
+      return status;
+    }
+
     // Speed + heading can rebuild the route (D-060 item 5), so a session with
     // gps.csv never leaves for a server that is not on the local network.
     final dir = await _sessionDir(sessionId);
@@ -175,6 +185,7 @@ class SessionUploader {
     try {
       await _writeStatus(sessionId, const SessionUploadStatus(state: SessionUploadState.uploading));
 
+      await recoverInterruptedSession(dir);
       final archiveBytes = await buildSessionArchiveBytes(dir);
 
       result = await _uploadClient.uploadSession(
