@@ -313,11 +313,14 @@ class BleService {
   /// not retried until the next connection.
   Future<void> _subscribeGps(BluetoothDevice device, BluetoothCharacteristic characteristic) async {
     _setGpsLink(const GpsLinkStatus(GpsLinkState.subscribing));
+    bool? bondedBefore;
+    var bondedNow = false;
     try {
       if (!kIsWeb && Platform.isAndroid) {
-        final bond = await device.bondState.first;
-        if (bond != BluetoothBondState.bonded) {
+        bondedBefore = await device.bondState.first == BluetoothBondState.bonded;
+        if (!bondedBefore) {
           await device.createBond();
+          bondedNow = true;
         }
       }
 
@@ -339,7 +342,11 @@ class BleService {
       _gpsValueSubscription = null;
       final reason = redactDeviceIds('$e');
       debugPrint("BLE GPS subscribe failed: $reason");
-      _setGpsLink(GpsLinkStatus(GpsLinkState.failed, reason: reason));
+      _setGpsLink(GpsLinkStatus(
+        GpsLinkState.failed,
+        reason: reason,
+        failure: GpsLinkFailure.of(bondedBefore: bondedBefore, bondedNow: bondedNow),
+      ));
     }
   }
 

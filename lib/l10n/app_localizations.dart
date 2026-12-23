@@ -2727,6 +2727,24 @@ abstract class AppLocalizations {
   /// **'GPS: not subscribed -- pair the phone with the bike (bonded link required); it is retried on the next connection'**
   String get rideRecGpsNotSubscribed;
 
+  /// No description provided for @rideRecGpsNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS: phone not paired with the bike. Turn the key on, hold the handlebar button for 3 seconds, then disconnect and connect again within 60 seconds.'**
+  String get rideRecGpsNotPaired;
+
+  /// No description provided for @rideRecGpsSavedPairingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS: the saved pairing did not work. Connect again; if it keeps failing, remove the bike in the phone\'s Bluetooth settings, hold the handlebar button for 3 seconds and connect within 60 seconds.'**
+  String get rideRecGpsSavedPairingFailed;
+
+  /// No description provided for @rideRecGpsSubscribeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS: paired, but the data could not be started. It is retried on the next connection.'**
+  String get rideRecGpsSubscribeFailed;
+
   /// No description provided for @rideRecGpsPairing.
   ///
   /// In en, this message translates to:
