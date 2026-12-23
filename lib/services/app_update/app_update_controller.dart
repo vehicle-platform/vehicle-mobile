@@ -114,6 +114,7 @@ class AppUpdateController extends ChangeNotifier {
   Timer? _timer;
   StreamSubscription<InstallStatus>? _statusSub;
   ValueListenable<bool>? _moving;
+  Completer<void>? _stopWaiter;
 
   AppUpdateState get state => _state;
 
@@ -139,6 +140,7 @@ class AppUpdateController extends ChangeNotifier {
     _moving?.removeListener(_onMovingChanged);
     _moving = source;
     source?.addListener(_onMovingChanged);
+    if (source != null) _releaseStopWaiter();
     notifyListeners();
   }
 
@@ -234,7 +236,8 @@ class AppUpdateController extends ChangeNotifier {
 
   /// Downloads, verifies and installs the release the state names (from
   /// available, needs-permission or a failed attempt). Does nothing while the
-  /// bike is moving.
+  /// bike is moving; a ride that starts during the download delays the install
+  /// until the bike stops.
   Future<void> startUpdate() async {
     if (_disposed || moving) return;
     final release = _releaseOf(_state);
@@ -281,6 +284,9 @@ class AppUpdateController extends ChangeNotifier {
           release: release));
       return;
     }
+    // The download may take minutes: a ride may have started since.
+    await _untilStopped();
+    if (_disposed) return;
     _set(AppUpdateReadyToInstall(release, path));
     final started = await port.install(path);
     if (_disposed) return;
@@ -315,7 +321,18 @@ class AppUpdateController extends ChangeNotifier {
             release: s.release, detail: status.message));
   }
 
+  Future<void> _untilStopped() async {
+    if (moving) await (_stopWaiter ??= Completer<void>()).future;
+  }
+
+  void _releaseStopWaiter() {
+    if (moving) return;
+    _stopWaiter?.complete();
+    _stopWaiter = null;
+  }
+
   void _onMovingChanged() {
+    _releaseStopWaiter();
     if (!moving && _checkWanted) unawaited(check());
     notifyListeners();
   }
