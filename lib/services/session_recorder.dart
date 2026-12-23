@@ -316,6 +316,11 @@ class SessionRecorder extends ChangeNotifier {
   SessionMeta? get meta => _meta;
   String? get currentSessionId => _meta?.sessionId;
 
+  /// Sessions being recorded in this process. Static so a service without the
+  /// recorder (upload, share) can leave a session alone that is still written.
+  static final Set<String> _recordingIds = <String>{};
+  static bool isRecordingSession(String sessionId) => _recordingIds.contains(sessionId);
+
   /// Directory of the current (or, after [stop], most recently finished)
   /// session.
   Directory? _sessionDir;
@@ -497,6 +502,7 @@ class SessionRecorder extends ChangeNotifier {
       ..reset()
       ..start();
     _state = SessionRecorderState.recording;
+    _recordingIds.add(sessionId);
 
     _logEvent('recording_started', 'session_id=$sessionId');
 
@@ -960,6 +966,7 @@ class SessionRecorder extends ChangeNotifier {
     }
 
     _state = SessionRecorderState.idle;
+    _recordingIds.remove(currentSessionId);
     notifyListeners();
     return summary;
   }
