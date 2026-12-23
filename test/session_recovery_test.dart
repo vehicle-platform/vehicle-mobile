@@ -116,6 +116,19 @@ void main() {
         ['meta.json', 'telemetry.csv', 'events.csv', 'summary.json', 'signals.csv']);
   });
 
+  test('packets that arrive while the recording stops do not break it', () async {
+    final recorder = SessionRecorder(documentsDirProvider: () async => tempDir);
+    await recorder.start(_meta);
+    recorder.handleRawPacket(buildV3Packet(seq: 1));
+    final stopping = recorder.stop();
+    recorder.handleRawPacket(buildV3Packet(seq: 2));
+    final result = await stopping;
+    final rows = File('${recorder.sessionDir!.path}/telemetry.csv').readAsLinesSync().length - 1;
+    expect(rows, 1);
+    expect(result.packetCount, rows);
+    expect(recorder.isRecording, isFalse);
+  });
+
   group('upload', () {
     late List<int> body;
     late SessionUploader uploader;
