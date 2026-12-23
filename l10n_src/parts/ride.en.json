@@ -1,4 +1,5 @@
 {
+  "rideLiveOtherBike": "Your paired bike was not found, but another one is nearby. To switch, forget the paired bike in Settings.",
   "rideLiveOpenRecord": "Open the Record screen",
   "rideSynthTitle": "SYNTHETIC DATA",
   "rideSynthText": "The node is generating mock values. Nothing shown here comes from the bike.",

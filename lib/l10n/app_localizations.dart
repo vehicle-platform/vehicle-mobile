@@ -1995,6 +1995,12 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get logbookCompareDone;
 
+  /// No description provided for @rideLiveOtherBike.
+  ///
+  /// In en, this message translates to:
+  /// **'Your paired bike was not found, but another one is nearby. To switch, forget the paired bike in Settings.'**
+  String get rideLiveOtherBike;
+
   /// No description provided for @rideLiveOpenRecord.
   ///
   /// In en, this message translates to:
@@ -3351,6 +3357,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload'**
   String get settingsUpload;
+
+  /// No description provided for @settingsPairedBike.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired bike'**
+  String get settingsPairedBike;
+
+  /// No description provided for @settingsPairedBikeId.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike ending in {id}'**
+  String settingsPairedBikeId(String id);
+
+  /// No description provided for @settingsPairedBikeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app connects only to this bike. Forget it before pairing a new board.'**
+  String get settingsPairedBikeHint;
+
+  /// No description provided for @settingsPairedBikeForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this bike'**
+  String get settingsPairedBikeForget;
 
   /// No description provided for @settingsWifiOnly.
   ///
