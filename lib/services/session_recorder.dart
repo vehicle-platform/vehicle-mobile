@@ -12,6 +12,8 @@ import 'package:vehicle_mobile/models/imu_block.dart';
 import 'package:vehicle_mobile/models/session_meta.dart';
 import 'package:vehicle_mobile/models/telemetry_data.dart';
 import 'package:vehicle_mobile/models/vehicle_signal_block.dart';
+import 'package:vehicle_mobile/services/app_version.dart';
+import 'package:vehicle_mobile/services/line_file.dart';
 
 /// Provides the platform's app-documents directory. Overridden in tests so
 /// [SessionRecorder] never touches a real device path_provider channel.
@@ -316,18 +318,23 @@ class SessionRecorder extends ChangeNotifier {
   SessionMeta? get meta => _meta;
   String? get currentSessionId => _meta?.sessionId;
 
+  /// Sessions being recorded in this process. Static so a service without the
+  /// recorder (upload, share) can leave a session alone that is still written.
+  static final Set<String> _recordingIds = <String>{};
+  static bool isRecordingSession(String sessionId) => _recordingIds.contains(sessionId);
+
   /// Directory of the current (or, after [stop], most recently finished)
   /// session.
   Directory? _sessionDir;
   Directory? get sessionDir => _sessionDir;
 
-  IOSink? _telemetrySink;
-  IOSink? _eventsSink;
-  IOSink? _imuSink;
+  LineFile? _telemetrySink;
+  LineFile? _eventsSink;
+  LineFile? _imuSink;
   bool _imuFileCreated = false;
-  IOSink? _gpsSink;
+  LineFile? _gpsSink;
   bool _gpsFileCreated = false;
-  IOSink? _signalsSink;
+  LineFile? _signalsSink;
   bool _signalsFileCreated = false;
   final Stopwatch _stopwatch = Stopwatch();
   Timer? _flushTimer;
@@ -438,6 +445,7 @@ class SessionRecorder extends ChangeNotifier {
     final finalMeta = meta.copyWith(
       sessionId: sessionId,
       createdUtc: nowUtc.toIso8601String(),
+      appVersion: await readAppVersion(),
     );
 
     final root = await resolveSessionsRootDir(_documentsDirProvider);
@@ -487,16 +495,17 @@ class SessionRecorder extends ChangeNotifier {
 
     await File('${dir.path}/meta.json').writeAsString(_prettyJson(finalMeta.toJson()));
 
-    _telemetrySink = File('${dir.path}/telemetry.csv').openWrite();
+    _telemetrySink = LineFile(File('${dir.path}/telemetry.csv'));
     _telemetrySink!.writeln(_csvRow(telemetryCsvHeader));
 
-    _eventsSink = File('${dir.path}/events.csv').openWrite();
+    _eventsSink = LineFile(File('${dir.path}/events.csv'));
     _eventsSink!.writeln(_csvRow(eventsCsvHeader));
 
     _stopwatch
       ..reset()
       ..start();
     _state = SessionRecorderState.recording;
+    _recordingIds.add(sessionId);
 
     _logEvent('recording_started', 'session_id=$sessionId');
 
@@ -710,7 +719,7 @@ class SessionRecorder extends ChangeNotifier {
     if (_imuFileCreated) return;
     final dir = _sessionDir;
     if (dir == null) return;
-    _imuSink = File('${dir.path}/imu.csv').openWrite();
+    _imuSink = LineFile(File('${dir.path}/imu.csv'));
     _imuSink!.writeln(_csvRow(imuCsvHeader));
     _imuFileCreated = true;
   }
@@ -776,7 +785,7 @@ class SessionRecorder extends ChangeNotifier {
     if (_gpsFileCreated) return;
     final dir = _sessionDir;
     if (dir == null) return;
-    _gpsSink = File('${dir.path}/gps.csv').openWrite();
+    _gpsSink = LineFile(File('${dir.path}/gps.csv'));
     _gpsSink!.writeln(_csvRow(gpsCsvHeader));
     _gpsFileCreated = true;
   }
@@ -849,7 +858,7 @@ class SessionRecorder extends ChangeNotifier {
     if (_signalsFileCreated) return;
     final dir = _sessionDir;
     if (dir == null) return;
-    _signalsSink = File('${dir.path}/signals.csv').openWrite();
+    _signalsSink = LineFile(File('${dir.path}/signals.csv'));
     _signalsSink!.writeln(_csvRow(signalsCsvHeader));
     _signalsFileCreated = true;
   }
@@ -918,12 +927,9 @@ class SessionRecorder extends ChangeNotifier {
     _flushTimer = null;
     _stopwatch.stop();
 
-    await _flush();
-    await _telemetrySink?.close();
-    await _eventsSink?.close();
-    await _imuSink?.close();
-    await _gpsSink?.close();
-    await _signalsSink?.close();
+    // Taken out before the first await: a packet that arrives while the files
+    // are closed is neither written nor counted in the summary below.
+    final files = [_telemetrySink, _eventsSink, _imuSink, _gpsSink, _signalsSink];
     _telemetrySink = null;
     _eventsSink = null;
     _imuSink = null;
@@ -955,12 +961,22 @@ class SessionRecorder extends ChangeNotifier {
     );
 
     final dir = _sessionDir;
-    if (dir != null) {
-      await File('${dir.path}/summary.json').writeAsString(_prettyJson(summary.toJson()));
+    try {
+      for (final file in files) {
+        try {
+          await file?.close();
+        } on FileSystemException catch (e) {
+          debugPrint('SessionRecorder close error: $e');
+        }
+      }
+      if (dir != null) {
+        await File('${dir.path}/summary.json').writeAsString(_prettyJson(summary.toJson()));
+      }
+    } finally {
+      _state = SessionRecorderState.idle;
+      _recordingIds.remove(currentSessionId);
+      notifyListeners();
     }
-
-    _state = SessionRecorderState.idle;
-    notifyListeners();
     return summary;
   }
 

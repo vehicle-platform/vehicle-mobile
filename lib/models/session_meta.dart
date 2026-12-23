@@ -2,10 +2,10 @@ import 'package:vehicle_defs/vehicle_defs.dart';
 
 import 'package:vehicle_mobile/models/telemetry_data.dart' show TelemetryVersion;
 
-/// App version string. Keep in sync with the `version:` field in
-/// pubspec.yaml. Recorded in every session's meta.json so a CSV export can
-/// always be traced back to the app build that produced it.
-const String kAppVersion = '0.2.0+3'; // keep equal to pubspec.yaml
+/// The `version:` field of pubspec.yaml (a test keeps them equal). The recorder
+/// writes the installed build (`readAppVersion`) into every meta.json, so a CSV
+/// export can be traced back to it; this is the fallback.
+const String kAppVersion = '0.6.0+7';
 
 /// Metadata captured once per ride-recording session, per the
 /// vehicle-defs phase0 data-collection plan §3.2. Persisted verbatim as
@@ -133,7 +133,7 @@ class SessionMeta {
         conditionLabel: json['condition_label'] as String? ?? 'healthy',
         routeType: json['route_type'] as String?,
         note: json['note'] as String?,
-        appVersion: json['app_version'] as String? ?? kAppVersion,
+        appVersion: json['app_version'] as String? ?? 'unknown',
         bleSchemaVersion: json['ble_schema_version'] as int? ?? TelemetryVersion.v3,
         deviceName: json['device_name'] as String?,
         imuBlockVersion: json['imu_block_version'] as int?,
