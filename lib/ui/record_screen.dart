@@ -300,8 +300,10 @@ class _RecordScreenState extends State<RecordScreen> {
     setState(() => _uploadStatuses[sessionId] =
         const SessionUploadStatus(state: SessionUploadState.uploading));
     final status = await _uploader.upload(sessionId, _settings);
+    // A failed repeat of a successful upload stays "uploaded" in the list.
+    final stored = await _uploader.readStatus(sessionId);
     if (!mounted) return;
-    setState(() => _uploadStatuses[sessionId] = status);
+    setState(() => _uploadStatuses[sessionId] = stored);
     final l = context.l10n;
     if (status.state == SessionUploadState.failed) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(

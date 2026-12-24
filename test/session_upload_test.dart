@@ -120,6 +120,49 @@ void main() {
       expect(persisted.state, SessionUploadState.uploaded);
     });
 
+    test('a failed repeat leaves the earlier upload recorded', () async {
+      const id = '20260927-120000-ab12';
+      const settings = AppSettings(serverBaseUrl: 'https://s', apiToken: 't');
+      SessionUploader uploader({required bool wifi, int code = 201}) =>
+          SessionUploader(
+            documentsDirProvider: () async => tempDir,
+            uploadClient: UploadClient(
+                httpClient: MockClient((_) async => http.Response('', code))),
+            networkInfo: _FixedNetworkInfo(wifi),
+          );
+      final first = await uploader(wifi: true).upload(id, settings);
+
+      for (final next in [
+        uploader(wifi: false),
+        uploader(wifi: true, code: 503),
+      ]) {
+        final repeat = await next.upload(id, settings);
+        expect(repeat.state, SessionUploadState.failed);
+        final stored = await next.readStatus(id);
+        expect(stored.state, SessionUploadState.uploaded);
+        expect(stored.uploadedAtUtc, first.uploadedAtUtc);
+      }
+    });
+
+    test('a file that cannot be read ends as failed, not as an exception',
+        () async {
+      const id = '20260927-120000-ab12';
+      final broken = File('${sessionDir.path}/events.csv');
+      await Process.run('chmod', ['000', broken.path]);
+      addTearDown(() => Process.run('chmod', ['600', broken.path]));
+      final uploader = SessionUploader(
+        documentsDirProvider: () async => tempDir,
+        uploadClient: UploadClient(
+            httpClient: MockClient((_) async => http.Response('', 201))),
+        networkInfo: _FixedNetworkInfo(true),
+      );
+      final status = await uploader.upload(
+          id, const AppSettings(serverBaseUrl: 'https://s', apiToken: 't'));
+      expect(status.state, SessionUploadState.failed);
+      expect(status.reason, contains('could not prepare the upload'));
+      expect((await uploader.readStatus(id)).reason, status.reason);
+    });
+
     test('a 409 conflict is persisted as failed with the server message',
         () async {
       final uploader = SessionUploader(
