@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:vehicle_mobile/models/app_notification.dart';
 import 'package:vehicle_mobile/services/app_settings.dart';
 import 'package:vehicle_mobile/services/notifications/notification_store.dart';
@@ -38,7 +40,9 @@ class SyncResult {
 /// One pull of the inbox, shared by the foreground poller and the Android
 /// background task: ask `since_id=<last seen>`, page through the answer, keep
 /// the highest id (D-123). [full] asks from 0 to rebuild the inbox, while
-/// `fresh` still contains only entries above the stored id.
+/// `fresh` still contains only entries above the stored id. The server answers
+/// oldest first, so a long inbox is rebuilt from its newest entries: the ones
+/// that fit into [maxPages] pages up to the stored id, and the new ones.
 class NotificationSync {
   NotificationSync({
     this.settingsStore = const AppSettingsStore(),
@@ -71,9 +75,13 @@ class NotificationSync {
     }
     final localeCode = locale?.call();
     final lastSeen = await store.lastSeenId(hostId);
-    var since = full ? 0 : lastSeen;
+    // Ids are unique, so this range holds at most maxPages * pageLimit entries.
+    final newest = math.max(0, lastSeen - maxPages * pageLimit);
+    var since = full ? newest : lastSeen;
+    // The new entries after the stored id get pages of their own.
+    final pages = full ? 2 * maxPages : maxPages;
     final byId = <int, AppNotification>{};
-    for (var page = 0; page < maxPages; page++) {
+    for (var page = 0; page < pages; page++) {
       final result = await client.list(
           baseUrl: settings.serverBaseUrl!,
           token: token,
@@ -92,6 +100,11 @@ class NotificationSync {
       }
       for (final n in result.items) {
         byId[n.id] = n;
+      }
+      if (full && since > 0 && byId.isEmpty) {
+        // Nothing near the stored id: the server's inbox was started anew.
+        since = 0;
+        continue;
       }
       if (result.items.length < pageLimit) break;
       final next =

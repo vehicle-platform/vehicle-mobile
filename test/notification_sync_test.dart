@@ -41,11 +41,12 @@ class FakeServer {
 }
 
 NotificationSync _sync(FakeServer server, AppSettingsStore store,
-        {int pageLimit = 100}) =>
+        {int pageLimit = 100, int maxPages = 10}) =>
     NotificationSync(
       settingsStore: store,
       client: NotificationsClient(httpClient: server.client),
       pageLimit: pageLimit,
+      maxPages: maxPages,
     );
 
 void main() {
@@ -113,6 +114,27 @@ void main() {
     expect(r.fetched.map((n) => n.id), [1, 2, 3, 4, 5]);
     expect(server.sinceIds, [0, 2, 4]);
     expect(await const NotificationStore().lastSeenId('h1'), 5);
+  });
+
+  test('a full pull of a long inbox returns the newest entries', () async {
+    server.all.addAll([for (var i = 1; i <= 9; i++) note(i)]);
+    await const NotificationStore().saveLastSeenId('h1', 9);
+    final sync = _sync(server, store, pageLimit: 2, maxPages: 3);
+    expect((await sync.pull(full: true)).fetched.map((n) => n.id),
+        [4, 5, 6, 7, 8, 9]);
+
+    server.all.addAll([note(10), note(11), note(12)]);
+    final r = await sync.pull(full: true);
+    expect(r.fetched.map((n) => n.id), [4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(r.fresh.map((n) => n.id), [10, 11, 12]);
+  });
+
+  test('a full pull starts from 0 when the server inbox was started anew',
+      () async {
+    server.all.addAll([note(1), note(2)]);
+    await const NotificationStore().saveLastSeenId('h1', 5000);
+    final r = await _sync(server, store).pull(full: true);
+    expect(r.fetched.map((n) => n.id), [1, 2]);
   });
 
   test('the stored id never moves backwards', () async {
