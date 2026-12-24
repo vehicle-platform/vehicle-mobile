@@ -6,6 +6,7 @@
   "assistantHint": "Bir soru yaz",
   "assistantHintListening": "Dinliyorum...",
   "assistantSend": "Gönder",
+  "assistantMore": "Diğer",
   "assistantClear": "Konuşmayı temizle",
   "assistantRideChip": "Sürüş {id}",
   "@assistantRideChip": {
