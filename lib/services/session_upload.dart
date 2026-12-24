@@ -130,10 +130,38 @@ class SessionUploader {
     await file.writeAsString(const JsonEncoder.withIndent('  ').convert(status.toJson()));
   }
 
-  /// Uploads [sessionId] using [settings]. Always leaves a status behind on
-  /// disk (uploading -> uploaded/failed), so a caller that dies mid-upload
-  /// leaves a truthful "failed"/"uploading" state rather than nothing.
+  /// Uploads [sessionId] using [settings] and returns the outcome of this
+  /// attempt; it never throws. A status always stays on disk (uploading ->
+  /// uploaded/failed), so a caller that dies mid-upload leaves a truthful state
+  /// rather than nothing. A failed repeat of an upload that already succeeded
+  /// leaves "uploaded" on disk: the server still has the session.
   Future<SessionUploadStatus> upload(String sessionId, AppSettings settings) async {
+    final before = await readStatus(sessionId);
+    SessionUploadStatus status;
+    var recorded = true;
+    try {
+      status = await _upload(sessionId, settings);
+    } catch (e) {
+      recorded = false;
+      status = SessionUploadStatus(
+        state: SessionUploadState.failed,
+        reason: 'could not prepare the upload: $e',
+      );
+    }
+    final keepUploaded =
+        before.state == SessionUploadState.uploaded && status.state != SessionUploadState.uploaded;
+    if (keepUploaded || !recorded) {
+      try {
+        await _writeStatus(sessionId, keepUploaded ? before : status);
+      } catch (_) {
+        // Storage full or the session was deleted meanwhile: the caller still
+        // gets the outcome.
+      }
+    }
+    return status;
+  }
+
+  Future<SessionUploadStatus> _upload(String sessionId, AppSettings settings) async {
     if (!settings.isServerConfigured) {
       const status = SessionUploadStatus(
         state: SessionUploadState.failed,
