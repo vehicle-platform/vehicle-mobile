@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:vehicle_mobile/models/live_alert.dart';
+import 'package:vehicle_mobile/services/alerts/alert_prefs.dart';
 import 'package:vehicle_mobile/services/app_settings.dart';
 import 'package:vehicle_mobile/services/notifications/notification_center.dart';
 import 'package:vehicle_mobile/services/notifications/notification_store.dart';
@@ -70,6 +72,35 @@ void main() {
     final second = await sync.pull();
     expect(second.fresh.map((n) => n.id), [3]);
     expect(server.sinceIds, [0, 2]);
+  });
+
+  test('alert types in the inbox can be muted, a mute is kept', () async {
+    Map<String, Object?> alert(int id, String rule, String severity) => {
+          ...note(id),
+          'kind': 'anomaly',
+          'severity': severity,
+          'title': 'Text of $rule $id',
+          'rule_id': rule,
+        };
+    server.all.addAll([
+      note(1),
+      alert(2, 'coolant_high', 'critical'),
+      alert(3, 'battery_low', 'warning'),
+      alert(4, 'coolant_high', 'critical'),
+    ]);
+    const prefs = AlertPrefs();
+    await _sync(server, store).pull();
+    var types = await prefs.load();
+    expect(types.keys, unorderedEquals(['coolant_high', 'battery_low']));
+    expect(types['coolant_high']!.alertClass, LiveAlertClass.p1);
+    expect(types['coolant_high']!.text, 'Text of coolant_high 4'); // newest
+    expect(types['battery_low']!.alertClass, LiveAlertClass.p2);
+
+    await prefs.setMuted('coolant_high', true);
+    server.all.add(alert(5, 'coolant_high', 'critical'));
+    await _sync(server, store).pull();
+    types = await prefs.load();
+    expect(types['coolant_high']!.muted, isTrue);
   });
 
   test('the pull asks for the texts in the UI locale', () async {
