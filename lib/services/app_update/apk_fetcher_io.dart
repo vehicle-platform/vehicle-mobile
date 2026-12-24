@@ -11,19 +11,24 @@ import 'package:vehicle_mobile/services/authed_json_client.dart';
 import 'package:vehicle_mobile/services/http_client_factory.dart';
 import 'package:vehicle_mobile/services/token_guard.dart';
 
-/// Whole-download cap; a stalled transfer fails instead of hanging.
-const Duration apkDownloadTimeout = Duration(minutes: 20);
+/// Longest wait for the answer and between two chunks: a transfer that stalls
+/// (Wi-Fi lost, no reset) fails and can be tried again. A slow one may take as
+/// long as it needs.
+const Duration apkStallTimeout = Duration(seconds: 60);
 
 /// `dart:io` [ApkFetcher]: streams the APK into `<cache>/app_update/`.
 class IoApkFetcher implements ApkFetcher {
   IoApkFetcher(
-      {http.Client? httpClient, Future<Directory> Function()? cacheDir})
+      {http.Client? httpClient,
+      Future<Directory> Function()? cacheDir,
+      this.stallTimeout = apkStallTimeout})
       : _http = httpClient ??
             createHttpClient(connectTimeout: const Duration(seconds: 10)),
         _cacheDir = cacheDir ?? getTemporaryDirectory;
 
   final http.Client _http;
   final Future<Directory> Function() _cacheDir;
+  final Duration stallTimeout;
 
   @override
   Future<ApkFetchResult> download({
@@ -45,7 +50,7 @@ class IoApkFetcher implements ApkFetcher {
       final request = http.Request(
           'GET', AuthedJsonClient.buildUri(baseUrl, release.downloadPath))
         ..headers['Authorization'] = 'Bearer $token';
-      final response = await _http.send(request).timeout(apkDownloadTimeout);
+      final response = await _http.send(request).timeout(stallTimeout);
       if (response.statusCode != 200) {
         // Drain so the connection is released.
         unawaited(response.stream.drain<void>().catchError((_) {}));
@@ -57,7 +62,7 @@ class IoApkFetcher implements ApkFetcher {
       var received = 0;
       final sink = part.openWrite();
       try {
-        await for (final chunk in response.stream.timeout(apkDownloadTimeout)) {
+        await for (final chunk in response.stream.timeout(stallTimeout)) {
           sink.add(chunk);
           received += chunk.length;
           if (total > 0) onProgress((received / total).clamp(0.0, 1.0));
