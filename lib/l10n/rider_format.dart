@@ -120,9 +120,8 @@ class RiderFormat {
   String day(DateTime t) {
     final local = t.toLocal();
     final now = _now().toLocal();
-    // Calendar days counted in UTC: a local day has 23 h when the clocks change.
-    final diff = DateTime.utc(now.year, now.month, now.day)
-        .difference(DateTime.utc(local.year, local.month, local.day))
+    final diff = DateTime(now.year, now.month, now.day)
+        .difference(DateTime(local.year, local.month, local.day))
         .inDays;
     if (diff == 0) return l.formatToday;
     if (diff == 1) return l.formatYesterday;
