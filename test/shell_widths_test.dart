@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -56,6 +57,17 @@ void main() {
     expect(find.byIcon(Icons.search), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('the shortcut has one name, the one of the platform',
+      (tester) async {
+    await _pump(tester, 1280);
+    expect(find.textContaining('+K'), findsWidgets);
+    final other =
+        defaultTargetPlatform == TargetPlatform.macOS ? 'Ctrl+K' : 'Cmd+K';
+    expect(find.text(other), findsNothing);
+  },
+      variant: const TargetPlatformVariant(
+          {TargetPlatform.macOS, TargetPlatform.windows}));
 
   testWidgets('1280 px: rail, Ctrl+K command bar and the assistant side panel',
       (tester) async {

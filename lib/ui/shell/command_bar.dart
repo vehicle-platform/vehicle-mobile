@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 import 'package:vehicle_mobile/l10n/l10n.dart';
@@ -16,6 +17,13 @@ class ShellCommand {
 /// Builds the entries for the typed [query]; the shell appends the "ask the
 /// assistant" entry for a non-empty query.
 typedef CommandBuilder = List<ShellCommand> Function(String query);
+
+/// The shortcut as this computer's keyboard names it (also in a browser).
+String commandBarShortcutText(AppLocalizations l) =>
+    switch (defaultTargetPlatform) {
+      TargetPlatform.macOS || TargetPlatform.iOS => 'Cmd+K',
+      _ => l.commandBarShortcut,
+    };
 
 /// Ctrl/Cmd+K command bar (D-130 item 2): type to jump to a screen or to hand
 /// a question to the assistant. Enter runs the first match.

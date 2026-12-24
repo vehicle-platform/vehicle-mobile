@@ -43,9 +43,19 @@ class NotificationCenter extends ChangeNotifier {
 
   bool get available => _available != false && !_signedOut;
 
-  /// Newest first.
-  List<AppNotification> get items =>
-      _items.values.toList()..sort((a, b) => b.id.compareTo(a.id));
+  /// Newest first by the time of the event. An alert of a ride uploaded later
+  /// has a high id but an old time, so the id only breaks ties; an entry
+  /// without a readable time goes last.
+  List<AppNotification> get items {
+    final timed = [
+      for (final n in _items.values)
+        (n.created?.millisecondsSinceEpoch ?? -1, n),
+    ]..sort((a, b) {
+        final byTime = b.$1.compareTo(a.$1);
+        return byTime != 0 ? byTime : b.$2.id.compareTo(a.$2.id);
+      });
+    return [for (final (_, n) in timed) n];
+  }
 
   int get unreadCount => _items.values.where((n) => !n.read).length;
 
@@ -77,7 +87,8 @@ class NotificationCenter extends ChangeNotifier {
     if (_pulling || _disposed) return;
     _pulling = true;
     try {
-      final result = await sync.pull(full: full || !_loadedOnce, locale: locale);
+      final result =
+          await sync.pull(full: full || !_loadedOnce, locale: locale);
       if (_disposed) return;
       switch (result.state) {
         case SyncState.ok:
