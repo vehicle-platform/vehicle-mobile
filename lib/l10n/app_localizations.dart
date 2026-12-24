@@ -506,6 +506,12 @@ abstract class AppLocalizations {
   /// **'Send'**
   String get assistantSend;
 
+  /// No description provided for @assistantMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get assistantMore;
+
   /// No description provided for @assistantClear.
   ///
   /// In en, this message translates to:
