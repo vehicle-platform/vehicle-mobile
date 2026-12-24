@@ -152,6 +152,7 @@
   "assistantDeleteFailed": "Sohbet silinemedi.",
   "assistantSearchFailed": "Arama başarısız oldu. Tekrar dene.",
   "assistantChatsLoadFailed": "Sohbetlerin yüklenemedi.",
+  "assistantOlderChats": "Eski sohbetleri göster",
   "assistantChatsRetry": "Tekrar dene",
   "assistantYou": "Sen",
   "assistantListening": "Dinliyor",
