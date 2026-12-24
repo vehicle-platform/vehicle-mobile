@@ -219,6 +219,15 @@
       }
     }
   },
+  "settingsAuthUsernameRule": "Kullanıcı adı 3-32 karakter olmalı: a-z, 0-9, nokta, alt çizgi veya tire.",
+  "settingsAuthPasswordShort": "Parola en az {count} karakter olmalı.",
+  "@settingsAuthPasswordShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsAuthInvalidFallback": "geçersiz giriş",
   "settingsAuthNotSupported": "Bu sunucu hesap girişini desteklemiyor. Gelişmiş bölümünden cihaz token'ı ile bağlan.",
   "settingsAuthRequestFailed": "İstek başarısız: {detail}",

@@ -219,6 +219,15 @@
       }
     }
   },
+  "settingsAuthUsernameRule": "The username needs 3 to 32 characters: a-z, 0-9, dot, underscore or hyphen.",
+  "settingsAuthPasswordShort": "The password needs at least {count} characters.",
+  "@settingsAuthPasswordShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsAuthInvalidFallback": "invalid input",
   "settingsAuthNotSupported": "This server does not support account sign-in. Connect with a device token under Advanced.",
   "settingsAuthRequestFailed": "The request failed: {detail}",

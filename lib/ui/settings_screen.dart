@@ -596,6 +596,13 @@ class _ClaimDialogState extends State<_ClaimDialog> {
     super.dispose();
   }
 
+  void _submit() {
+    final id = _vehicleId.text.trim();
+    final code = _code.text.trim();
+    if (id.isEmpty || code.isEmpty) return;
+    Navigator.pop(context, (id, code));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -608,6 +615,7 @@ class _ClaimDialogState extends State<_ClaimDialog> {
             controller: _vehicleId,
             autocorrect: false,
             enableSuggestions: false,
+            textInputAction: TextInputAction.next,
             decoration: InputDecoration(labelText: l.settingsVehicleId),
           ),
           const SizedBox(height: Spacing.md),
@@ -615,6 +623,8 @@ class _ClaimDialogState extends State<_ClaimDialog> {
             controller: _code,
             autocorrect: false,
             enableSuggestions: false,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
             decoration: InputDecoration(labelText: l.settingsClaimCode),
           ),
         ],
@@ -624,12 +634,7 @@ class _ClaimDialogState extends State<_ClaimDialog> {
             onPressed: () => Navigator.pop(context),
             child: Text(l.settingsCancel)),
         TextButton(
-          onPressed: () {
-            final id = _vehicleId.text.trim();
-            final code = _code.text.trim();
-            if (id.isEmpty || code.isEmpty) return;
-            Navigator.pop(context, (id, code));
-          },
+          onPressed: _submit,
           child: Text(l.settingsAdd),
         ),
       ],
