@@ -158,6 +158,20 @@ void main() {
       );
     }
 
+    test('entries are ordered by event time, not by id', () async {
+      // The alert of an old ride that was uploaded after a newer one.
+      server.all.addAll([
+        {...note(1), 'created_utc': '2026-12-24T03:00:00Z'},
+        {...note(2), 'created_utc': '2026-12-20T12:00:00Z'},
+        {...note(3), 'created_utc': '2026-12-24T03:00:00Z'},
+        {...note(4), 'created_utc': 'unknown'},
+      ]);
+      final c = center();
+      await c.refresh();
+      expect(c.items.map((n) => n.id), [3, 1, 2, 4]);
+      c.dispose();
+    });
+
     test('badge counts unread entries and drops on read', () async {
       server.all.addAll([note(1), note(2, read: true), note(3)]);
       final c = center();

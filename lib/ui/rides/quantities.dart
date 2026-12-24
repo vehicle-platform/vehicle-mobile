@@ -121,7 +121,7 @@ List<ChatDatum> chatData(Object? result, AppLocalizations l, {int max = 6}) {
         items.add(_Item(
             name: unit == null ? key : key.substring(0, key.lastIndexOf('_')),
             value: v,
-            unit: unit,
+            unit: unit ?? (_isCountKey(key) ? 'count' : null),
             label: null));
       }
     }
@@ -195,6 +195,10 @@ const Map<String, String> _keyUnitSuffixes = {
   'v': 'V',
   's': 's',
 };
+
+/// A number of things ("count", "total", "stop_count"): shown without decimals.
+bool _isCountKey(String key) =>
+    key == 'count' || key == 'total' || key.endsWith('_count');
 
 String? _unitOfKey(String key) {
   final cut = key.lastIndexOf('_');
