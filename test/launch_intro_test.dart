@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -48,6 +49,13 @@ void main() {
     expect(_opacity(t, 'intro-quote'), 1);
     expect(find.text(_quote), findsOneWidget);
     expect(find.text('Dhammapada 21'), findsOneWidget);
+    for (final text in [_quote, 'Dhammapada 21']) {
+      final style = t
+          .renderObject<RenderParagraph>(find.text(text))
+          .text
+          .style!;
+      expect(style.decoration ?? TextDecoration.none, TextDecoration.none);
+    }
     await t.pump(const Duration(milliseconds: 1900));
     expect(find.text('APP'), findsNothing);
     await t.pump(const Duration(milliseconds: 200));
