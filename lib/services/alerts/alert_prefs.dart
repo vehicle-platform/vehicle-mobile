@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:vehicle_mobile/models/app_notification.dart';
 import 'package:vehicle_mobile/models/live_alert.dart';
 
 /// One alert type (a rule of vehicle-defs) the rider has seen.
@@ -94,6 +95,27 @@ class AlertPrefs {
       await _save(types);
     }
     return types;
+  }
+
+  /// Adds the types of alerts found in the inbox (a new phone, or an alert that
+  /// came while the app was closed). A known type keeps what it has.
+  Future<void> rememberFromInbox(Iterable<AppNotification> entries) async {
+    final types = await load();
+    final before = types.length;
+    for (final n in entries) {
+      final rule = n.ruleId;
+      if (rule == null) continue;
+      types.putIfAbsent(
+          rule,
+          () => AlertType(
+                ruleId: rule,
+                alertClass:
+                    n.isCritical ? LiveAlertClass.p1 : LiveAlertClass.p2,
+                text: n.title,
+                muted: false,
+              ));
+    }
+    if (types.length != before) await _save(types);
   }
 
   Future<void> setMuted(String ruleId, bool muted) async {

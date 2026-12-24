@@ -1,4 +1,5 @@
 import 'package:vehicle_mobile/models/app_notification.dart';
+import 'package:vehicle_mobile/services/alerts/alert_prefs.dart';
 import 'package:vehicle_mobile/services/app_settings.dart';
 import 'package:vehicle_mobile/services/notifications/notification_store.dart';
 import 'package:vehicle_mobile/services/notifications_client.dart';
@@ -106,6 +107,7 @@ class NotificationSync {
     ];
     if (fetched.isNotEmpty) {
       await store.saveLastSeenId(hostId, fetched.last.id);
+      await const AlertPrefs().rememberFromInbox(fetched.reversed);
     }
     return SyncResult(SyncState.ok,
         hostId: hostId, fetched: fetched, fresh: fresh);
