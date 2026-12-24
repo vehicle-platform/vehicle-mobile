@@ -189,3 +189,10 @@ class SessionMeta {
         requestedMtu: requestedMtu ?? this.requestedMtu,
       );
 }
+
+/// Start of the session [id] (`YYYYMMDD-HHMMSS-xxxx`, UTC, see
+/// docs/session-format.md), or null when it has another form.
+DateTime? sessionStartUtc(String id) {
+  final m = RegExp(r'^(\d{8})-(\d{6})-').firstMatch(id);
+  return m == null ? null : DateTime.tryParse('${m[1]}T${m[2]}Z');
+}
