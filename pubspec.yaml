@@ -46,6 +46,11 @@ flutter:
     - family: Archivo
       fonts:
         - asset: assets/fonts/archivo/Archivo-Variable.ttf
+    # The web engine needs a family of this name. Without one it loads Roboto from
+    # fonts.gstatic.com and draws nothing until that request ends.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/archivo/Archivo-Variable.ttf
     - family: ChakraPetch
       fonts:
         - asset: assets/fonts/chakra-petch/ChakraPetch-SemiBold.ttf
