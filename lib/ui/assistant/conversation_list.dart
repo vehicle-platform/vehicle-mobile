@@ -23,6 +23,9 @@ class ConversationListPane extends StatefulWidget {
     this.searching = false,
     this.loadFailed = false,
     this.searchFailed = false,
+    this.onLoadMore,
+    this.loadingMore = false,
+    this.loadMoreFailed = false,
   });
 
   final List<ConversationSummary> conversations;
@@ -43,6 +46,11 @@ class ConversationListPane extends StatefulWidget {
   /// The last search failed: show an error, not "no matching messages".
   final bool searchFailed;
   final VoidCallback onRetry;
+
+  /// Loads older conversations; null when the list is complete.
+  final VoidCallback? onLoadMore;
+  final bool loadingMore;
+  final bool loadMoreFailed;
 
   @override
   State<ConversationListPane> createState() => _ConversationListPaneState();
@@ -238,6 +246,41 @@ class _ConversationListPaneState extends State<ConversationListPane> {
     );
   }
 
+  Widget _olderRow(BuildContext context) {
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
+      child: Column(
+        children: [
+          if (widget.loadMoreFailed)
+            Text(
+              l.assistantChatsLoadFailed,
+              textAlign: TextAlign.center,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall!
+                  .copyWith(color: context.vehicle.textSecondary),
+            ),
+          if (widget.loadingMore)
+            const Padding(
+              padding: EdgeInsets.all(Spacing.md),
+              child: SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2)),
+            )
+          else
+            TextButton(
+              key: const ValueKey('older-chats-button'),
+              onPressed: widget.onLoadMore,
+              child: Text(widget.loadMoreFailed
+                  ? l.assistantChatsRetry
+                  : l.assistantOlderChats),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _conversationList(BuildContext context) {
     final l = context.l10n;
     final t = context.vehicle;
@@ -254,10 +297,12 @@ class _ConversationListPaneState extends State<ConversationListPane> {
       );
     }
     return ListView.separated(
-      itemCount: widget.conversations.length,
+      itemCount: widget.conversations.length +
+          (widget.onLoadMore == null ? 0 : 1),
       separatorBuilder: (_, __) =>
           Divider(height: 1, thickness: 1, color: t.hairline),
       itemBuilder: (context, i) {
+        if (i == widget.conversations.length) return _olderRow(context);
         final conv = widget.conversations[i];
         final selected = conv.id == widget.activeId;
         return Container(

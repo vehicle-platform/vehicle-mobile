@@ -152,6 +152,7 @@
   "assistantDeleteFailed": "Could not delete the conversation.",
   "assistantSearchFailed": "Search failed. Try again.",
   "assistantChatsLoadFailed": "Could not load your conversations.",
+  "assistantOlderChats": "Show older conversations",
   "assistantChatsRetry": "Try again",
   "assistantYou": "You",
   "assistantListening": "Listening",

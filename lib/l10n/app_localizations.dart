@@ -878,6 +878,12 @@ abstract class AppLocalizations {
   /// **'Could not load your conversations.'**
   String get assistantChatsLoadFailed;
 
+  /// No description provided for @assistantOlderChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older conversations'**
+  String get assistantOlderChats;
+
   /// No description provided for @assistantChatsRetry.
   ///
   /// In en, this message translates to:

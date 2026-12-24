@@ -456,6 +456,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assistantChatsLoadFailed => 'Sohbetlerin yüklenemedi.';
 
   @override
+  String get assistantOlderChats => 'Eski sohbetleri göster';
+
+  @override
   String get assistantChatsRetry => 'Tekrar dene';
 
   @override

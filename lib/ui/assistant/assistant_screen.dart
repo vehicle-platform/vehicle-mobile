@@ -314,6 +314,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
           onDelete: _deleteConversation,
           onSearch: _convs.search,
           onRetry: _convs.load,
+          onLoadMore: _convs.hasMore ? _convs.loadMore : null,
+          loadingMore: _convs.loadingMore,
+          loadMoreFailed: _convs.loadMoreFailed,
         ),
       );
 

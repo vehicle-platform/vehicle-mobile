@@ -457,6 +457,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantChatsLoadFailed => 'Could not load your conversations.';
 
   @override
+  String get assistantOlderChats => 'Show older conversations';
+
+  @override
   String get assistantChatsRetry => 'Try again';
 
   @override
