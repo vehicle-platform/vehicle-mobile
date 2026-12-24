@@ -59,6 +59,13 @@ void main() {
           'Çar 18 Kas · 09:00');
     });
 
+    // Fails without the fix only in a zone that changes its clocks that night
+    // (TZ=Europe/Berlin).
+    test('Yesterday across a clock change', () {
+      final f = _fmt('en', DateTime(2026, 3, 30, 12));
+      expect(f.day(DateTime(2026, 3, 29, 9)), 'Yesterday');
+    });
+
     test('Today and Yesterday for recent days', () {
       final f = _fmt('en', now);
       expect(f.dateTime(DateTime(2026, 11, 26, 9, 0)), 'Today · 09:00');

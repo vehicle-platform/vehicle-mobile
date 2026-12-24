@@ -313,7 +313,7 @@ void main() {
     }));
     final ranges = [
       DateTimeRange(
-          start: DateTime.utc(2026, 1, 1), end: DateTime.utc(2026, 1, 5)),
+          start: DateTime(2026, 1, 1), end: DateTime(2026, 1, 5)),
     ];
 
     await tester.pumpWidget(_host(RideHistoryScreen(
@@ -326,8 +326,10 @@ void main() {
     await tester.tap(find.text('Date range'));
     await tester.pumpAndSettle();
 
-    expect(requested.last.queryParameters['from'], '2026-01-01');
-    expect(requested.last.queryParameters['to'], '2026-01-05');
+    expect(requested.last.queryParameters['from'],
+        dayStartUtc(DateTime(2026, 1, 1)));
+    expect(
+        requested.last.queryParameters['to'], dayEndUtc(DateTime(2026, 1, 5)));
     expect(find.textContaining('1 Jan'), findsOneWidget);
     expect(find.textContaining('UTC'), findsNothing);
 
@@ -349,9 +351,9 @@ void main() {
     }));
     final ranges = [
       DateTimeRange(
-          start: DateTime.utc(2026, 1, 1), end: DateTime.utc(2026, 1, 5)),
+          start: DateTime(2026, 1, 1), end: DateTime(2026, 1, 5)),
       DateTimeRange(
-          start: DateTime.utc(2026, 1, 1), end: DateTime.utc(2026, 1, 6)),
+          start: DateTime(2026, 1, 1), end: DateTime(2026, 1, 6)),
     ];
 
     await tester.pumpWidget(_host(RideHistoryScreen(
