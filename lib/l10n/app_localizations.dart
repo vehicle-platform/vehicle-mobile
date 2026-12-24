@@ -485,7 +485,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistantExample3.
   ///
   /// In en, this message translates to:
-  /// **'Any recorded faults?'**
+  /// **'What faults can this bike have?'**
   String get assistantExample3;
 
   /// No description provided for @assistantHint.
@@ -1286,6 +1286,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get garageFaultsRetry;
+
+  /// No description provided for @garageFaultsCatalogNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Faults this bike can have, from its catalog. This list does not mean that one was detected.'**
+  String get garageFaultsCatalogNote;
 
   /// No description provided for @garageFaultsEmpty.
   ///
