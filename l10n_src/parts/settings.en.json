@@ -49,7 +49,7 @@
       }
     }
   },
-  "settingsHosts": "Hosts (vehicle-server)",
+  "settingsHosts": "Hosts",
   "settingsAddHost": "Add host",
   "settingsEditHost": "Edit host",
   "settingsDeleteHost": "Delete host",

@@ -268,6 +268,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantModelNone => 'Not answered (no model)';
 
   @override
+  String get assistantModelLocal => 'Local model';
+
+  @override
   String assistantModelChipLabel(String text) {
     return 'Assistant model: $text';
   }
@@ -1803,7 +1806,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsHosts => 'Hosts (vehicle-server)';
+  String get settingsHosts => 'Hosts';
 
   @override
   String get settingsAddHost => 'Add host';

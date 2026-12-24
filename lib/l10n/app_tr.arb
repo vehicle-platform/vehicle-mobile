@@ -150,6 +150,7 @@
   "assistantSourceError": "Hata",
   "assistantModelTemplate": "Şablon yanıt (model yok)",
   "assistantModelNone": "Yanıtlanmadı (model yok)",
+  "assistantModelLocal": "Yerel model",
   "assistantModelChipLabel": "Asistan modeli: {text}",
   "@assistantModelChipLabel": {
     "placeholders": {
@@ -1152,7 +1153,7 @@
       }
     }
   },
-  "settingsHosts": "Sunucular (vehicle-server)",
+  "settingsHosts": "Sunucular",
   "settingsAddHost": "Sunucu ekle",
   "settingsEditHost": "Sunucuyu düzenle",
   "settingsDeleteHost": "Sunucuyu sil",

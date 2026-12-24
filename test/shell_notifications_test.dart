@@ -327,6 +327,58 @@ void main() {
   });
 
   group('settings account section', () {
+    testWidgets('a refused claim keeps the dialog and the typed text',
+        (tester) async {
+      await _size(tester, 390, 1000);
+      final store = signedInStore();
+      final codes = <String>[];
+      final auth = AuthClient(httpClient: MockClient((r) async {
+        final code = (jsonDecode(r.body) as Map)['claim_code'] as String;
+        codes.add(code);
+        return code == 'GOOD'
+            ? http.Response(
+                jsonEncode({
+                  'vehicles': [
+                    {'vehicle_id': 'veh-1', 'name': 'CL250'},
+                    {'vehicle_id': 'veh-2', 'name': 'Second bike'}
+                  ]
+                }),
+                200)
+            : http.Response('{"detail":"claim refused"}', 403);
+      }));
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+          'auth.h1.account',
+          jsonEncode({
+            'username': 'rider',
+            'vehicles': [
+              {'vehicle_id': 'veh-1', 'name': 'CL250'}
+            ]
+          }));
+      await tester.pumpWidget(MaterialApp(
+        theme: buildAppTheme(),
+        home: SettingsScreen(store: store, authClient: auth),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add vehicle'));
+      await tester.pumpAndSettle();
+      final fields = find.descendant(
+          of: find.byType(AlertDialog), matching: find.byType(TextField));
+      await tester.enterText(fields.first, 'veh-2');
+      await tester.enterText(fields.last, 'WRONG');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('claim-error')), findsOneWidget);
+      expect(find.text('veh-2'), findsOneWidget);
+
+      await tester.enterText(fields.last, 'GOOD');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Second bike'), findsOneWidget);
+      expect(codes, ['WRONG', 'GOOD']);
+    });
+
     testWidgets('shows user, vehicles and logs out through the server',
         (tester) async {
       await _size(tester, 390, 1000);
@@ -363,8 +415,10 @@ void main() {
       await tester.enterText(fields.last, 'AAAA');
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
       expect(calls, ['POST /vehicles/claim Bearer tok']);
+      await tester.tap(find.text('Cancel')); // no vehicle list in a 204
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
       calls.clear();
 
       await tester.tap(find.byKey(const ValueKey('logout')));

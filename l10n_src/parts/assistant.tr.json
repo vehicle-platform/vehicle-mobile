@@ -30,6 +30,7 @@
   "assistantSourceError": "Hata",
   "assistantModelTemplate": "Şablon yanıt (model yok)",
   "assistantModelNone": "Yanıtlanmadı (model yok)",
+  "assistantModelLocal": "Yerel model",
   "assistantModelChipLabel": "Asistan modeli: {text}",
   "@assistantModelChipLabel": {
     "placeholders": {

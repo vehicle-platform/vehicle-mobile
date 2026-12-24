@@ -266,6 +266,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assistantModelNone => 'Yanıtlanmadı (model yok)';
 
   @override
+  String get assistantModelLocal => 'Yerel model';
+
+  @override
   String assistantModelChipLabel(String text) {
     return 'Asistan modeli: $text';
   }
@@ -1801,7 +1804,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get settingsHosts => 'Sunucular (vehicle-server)';
+  String get settingsHosts => 'Sunucular';
 
   @override
   String get settingsAddHost => 'Sunucu ekle';

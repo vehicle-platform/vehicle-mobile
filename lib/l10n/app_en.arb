@@ -150,6 +150,7 @@
   "assistantSourceError": "Error",
   "assistantModelTemplate": "Template answer (no model)",
   "assistantModelNone": "Not answered (no model)",
+  "assistantModelLocal": "Local model",
   "assistantModelChipLabel": "Assistant model: {text}",
   "@assistantModelChipLabel": {
     "placeholders": {
@@ -1152,7 +1153,7 @@
       }
     }
   },
-  "settingsHosts": "Hosts (vehicle-server)",
+  "settingsHosts": "Hosts",
   "settingsAddHost": "Add host",
   "settingsEditHost": "Edit host",
   "settingsDeleteHost": "Delete host",

@@ -82,7 +82,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _loadFailed = false;
   AccountInfo? _account;
   bool _hasSession = false;
-  String? _accountMessage;
   late final AuthClient _auth = widget.authClient ?? AuthClient();
 
   @override
@@ -214,34 +213,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _claim() async {
-    final input = await showDialog<(String, String)>(
-        context: context, builder: (_) => const _ClaimDialog());
-    if (input == null) return;
+    final added = await showDialog<bool>(
+        context: context, builder: (_) => _ClaimDialog(submit: _sendClaim));
+    if (added == true && mounted) await _load();
+  }
+
+  /// Sends one claim. The text to show in the dialog, null when it worked.
+  Future<String?> _sendClaim(String vehicleId, String claimCode) async {
+    final l = context.l10n;
     final settings = await widget.store.load();
     final id = settings.hostId;
-    if (id == null || !settings.isServerConfigured) return;
+    if (id == null || !settings.isServerConfigured) return l.settingsUnreachable;
     final result = await _auth.claimVehicle(
       baseUrl: settings.serverBaseUrl!,
       token: settings.apiToken ?? '',
-      vehicleId: input.$1,
-      claimCode: input.$2,
+      vehicleId: vehicleId,
+      claimCode: claimCode,
     );
-    if (!mounted) return;
-    if (result.isSuccess && result.vehicles != null) {
-      final store = AuthStore(widget.store.hosts);
-      final current = _account;
-      if (current != null) {
-        await store.saveAccount(
-            id,
-            AccountInfo(
-                username: current.username, vehicles: result.vehicles!));
-      }
-      setState(() => _accountMessage = null);
-      await _load();
-    } else {
-      setState(() =>
-          _accountMessage = authFailureTextForClaim(context.l10n, result));
+    if (!result.isSuccess || result.vehicles == null) {
+      return authFailureTextForClaim(l, result);
     }
+    final current = _account;
+    if (current != null) {
+      await AuthStore(widget.store.hosts).saveAccount(
+          id,
+          AccountInfo(
+              username: current.username, vehicles: result.vehicles!));
+    }
+    return null;
   }
 
   Future<void> _recheck() async {
@@ -521,13 +520,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       children
           .add(Text(l.settingsNotSignedIn, style: theme.textTheme.titleSmall));
     }
-    if (_accountMessage != null) {
-      children.add(Padding(
-        padding: const EdgeInsets.only(top: Spacing.sm),
-        child: InfoBanner(
-            icon: Icons.info_outline, tone: Tone.error, text: _accountMessage!),
-      ));
-    }
     children.add(const SizedBox(height: Spacing.md));
     children.add(Wrap(
       spacing: Spacing.sm,
@@ -578,8 +570,13 @@ String authFailureTextForClaim(AppLocalizations l, AuthResult result) =>
       _ => l.settingsClaimFailed(result.message ?? l.settingsUnknownError),
     };
 
+/// Asks for the vehicle id and the code. Stays open with the typed text until
+/// the server took the claim, so a wrong code is corrected in place.
 class _ClaimDialog extends StatefulWidget {
-  const _ClaimDialog();
+  const _ClaimDialog({required this.submit});
+
+  /// The error to show, null when the vehicle was added.
+  final Future<String?> Function(String vehicleId, String claimCode) submit;
 
   @override
   State<_ClaimDialog> createState() => _ClaimDialogState();
@@ -588,6 +585,8 @@ class _ClaimDialog extends StatefulWidget {
 class _ClaimDialogState extends State<_ClaimDialog> {
   final _vehicleId = TextEditingController();
   final _code = TextEditingController();
+  bool _busy = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -596,11 +595,24 @@ class _ClaimDialogState extends State<_ClaimDialog> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final id = _vehicleId.text.trim();
     final code = _code.text.trim();
-    if (id.isEmpty || code.isEmpty) return;
-    Navigator.pop(context, (id, code));
+    if (_busy || id.isEmpty || code.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final error = await widget.submit(id, code);
+    if (!mounted) return;
+    if (error == null) {
+      Navigator.pop(context, true);
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _error = error;
+    });
   }
 
   @override
@@ -627,6 +639,15 @@ class _ClaimDialogState extends State<_ClaimDialog> {
             onSubmitted: (_) => _submit(),
             decoration: InputDecoration(labelText: l.settingsClaimCode),
           ),
+          if (_error case final error?) ...[
+            const SizedBox(height: Spacing.md),
+            Semantics(
+              liveRegion: true,
+              child: Text(error,
+                  key: const ValueKey('claim-error'),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ),
+          ],
         ],
       ),
       actions: [
@@ -634,7 +655,7 @@ class _ClaimDialogState extends State<_ClaimDialog> {
             onPressed: () => Navigator.pop(context),
             child: Text(l.settingsCancel)),
         TextButton(
-          onPressed: _submit,
+          onPressed: _busy ? null : _submit,
           child: Text(l.settingsAdd),
         ),
       ],

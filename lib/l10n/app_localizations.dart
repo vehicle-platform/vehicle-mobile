@@ -566,6 +566,12 @@ abstract class AppLocalizations {
   /// **'Not answered (no model)'**
   String get assistantModelNone;
 
+  /// No description provided for @assistantModelLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local model'**
+  String get assistantModelLocal;
+
   /// No description provided for @assistantModelChipLabel.
   ///
   /// In en, this message translates to:
@@ -3223,7 +3229,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHosts.
   ///
   /// In en, this message translates to:
-  /// **'Hosts (vehicle-server)'**
+  /// **'Hosts'**
   String get settingsHosts;
 
   /// No description provided for @settingsAddHost.
