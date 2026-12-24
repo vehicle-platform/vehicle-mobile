@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:vehicle_mobile/l10n/app_localizations.dart';
 import 'package:vehicle_mobile/services/auth_client.dart';
 import 'package:vehicle_mobile/services/auth_events.dart';
+import 'package:vehicle_mobile/ui/auth/login_screen.dart';
 
 const _base = 'https://vehicle.example.test';
 
@@ -150,6 +153,37 @@ void main() {
           })));
       expect(r.outcome, AuthOutcome.invalid);
       expect(r.message, 'password too short');
+      expect(r.invalidFields, isEmpty);
+    });
+
+    test('422 names the refused fields in the app language', () async {
+      Map<String, Object?> short(int min) => {
+            'type': 'string_too_short',
+            'loc': ['body', 'password'],
+            'msg': 'String should have at least $min characters',
+            'ctx': {'min_length': min},
+          };
+      final password = await reg(MockClient((_) async => _json(422, {
+            'detail': [short(10)]
+          })));
+      expect(password.passwordMinLength, 10);
+      final en = lookupAppLocalizations(const Locale('en'));
+      final tr = lookupAppLocalizations(const Locale('tr'));
+      expect(authFailureText(en, password),
+          'The password needs at least 10 characters.');
+      expect(authFailureText(tr, password), 'Parola en az 10 karakter olmalı.');
+
+      final both = await reg(MockClient((_) async => _json(422, {
+            'detail': [
+              {
+                'loc': ['body', 'username'],
+                'msg': 'Value error'
+              },
+              short(10)
+            ]
+          })));
+      expect(both.invalidFields, {'username', 'password'});
+      expect(authFailureText(en, both), startsWith('The username needs'));
     });
 
     test('429 rate limited', () async {

@@ -30,6 +30,7 @@
   "assistantSourceError": "Error",
   "assistantModelTemplate": "Template answer (no model)",
   "assistantModelNone": "Not answered (no model)",
+  "assistantModelLocal": "Local model",
   "assistantModelChipLabel": "Assistant model: {text}",
   "@assistantModelChipLabel": {
     "placeholders": {

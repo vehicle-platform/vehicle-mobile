@@ -266,6 +266,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assistantModelNone => 'Yanıtlanmadı (model yok)';
 
   @override
+  String get assistantModelLocal => 'Yerel model';
+
+  @override
   String assistantModelChipLabel(String text) {
     return 'Asistan modeli: $text';
   }
@@ -744,6 +747,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String logbookRange(String from, String to) {
     return '$from – $to';
   }
+
+  @override
+  String get logbookNoRides => 'Henüz sürüş yok.';
 
   @override
   String get logbookNoRidesInRange => 'Bu aralıkta sürüş yok.';
@@ -1798,7 +1804,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get settingsHosts => 'Sunucular (vehicle-server)';
+  String get settingsHosts => 'Sunucular';
 
   @override
   String get settingsAddHost => 'Sunucu ekle';
@@ -2078,6 +2084,15 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String settingsAuthInvalid(String detail) {
     return 'Bilgiler kabul edilmedi: $detail';
+  }
+
+  @override
+  String get settingsAuthUsernameRule =>
+      'Kullanıcı adı 3-32 karakter olmalı: a-z, 0-9, nokta, alt çizgi veya tire.';
+
+  @override
+  String settingsAuthPasswordShort(int count) {
+    return 'Parola en az $count karakter olmalı.';
   }
 
   @override

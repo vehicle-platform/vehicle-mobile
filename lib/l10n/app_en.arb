@@ -150,6 +150,7 @@
   "assistantSourceError": "Error",
   "assistantModelTemplate": "Template answer (no model)",
   "assistantModelNone": "Not answered (no model)",
+  "assistantModelLocal": "Local model",
   "assistantModelChipLabel": "Assistant model: {text}",
   "@assistantModelChipLabel": {
     "placeholders": {
@@ -429,6 +430,7 @@
       }
     }
   },
+  "logbookNoRides": "No rides yet.",
   "logbookNoRidesInRange": "No rides in this range.",
   "logbookSkippedHint": "{count, plural, =1{1 session without a stored summary skipped.} other{{count} sessions without a stored summary skipped.}}",
   "@logbookSkippedHint": {
@@ -1151,7 +1153,7 @@
       }
     }
   },
-  "settingsHosts": "Hosts (vehicle-server)",
+  "settingsHosts": "Hosts",
   "settingsAddHost": "Add host",
   "settingsEditHost": "Edit host",
   "settingsDeleteHost": "Delete host",
@@ -1318,6 +1320,15 @@
     "placeholders": {
       "detail": {
         "type": "String"
+      }
+    }
+  },
+  "settingsAuthUsernameRule": "The username needs 3 to 32 characters: a-z, 0-9, dot, underscore or hyphen.",
+  "settingsAuthPasswordShort": "The password needs at least {count} characters.",
+  "@settingsAuthPasswordShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

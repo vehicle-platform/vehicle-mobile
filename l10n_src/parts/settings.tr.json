@@ -49,7 +49,7 @@
       }
     }
   },
-  "settingsHosts": "Sunucular (vehicle-server)",
+  "settingsHosts": "Sunucular",
   "settingsAddHost": "Sunucu ekle",
   "settingsEditHost": "Sunucuyu düzenle",
   "settingsDeleteHost": "Sunucuyu sil",
@@ -216,6 +216,15 @@
     "placeholders": {
       "detail": {
         "type": "String"
+      }
+    }
+  },
+  "settingsAuthUsernameRule": "Kullanıcı adı 3-32 karakter olmalı: a-z, 0-9, nokta, alt çizgi veya tire.",
+  "settingsAuthPasswordShort": "Parola en az {count} karakter olmalı.",
+  "@settingsAuthPasswordShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

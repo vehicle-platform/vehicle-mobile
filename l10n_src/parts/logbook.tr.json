@@ -23,6 +23,7 @@
       }
     }
   },
+  "logbookNoRides": "Henüz sürüş yok.",
   "logbookNoRidesInRange": "Bu aralıkta sürüş yok.",
   "logbookSkippedHint": "{count, plural, =1{Özeti kayıtlı olmayan 1 oturum atlandı.} other{Özeti kayıtlı olmayan {count} oturum atlandı.}}",
   "@logbookSkippedHint": {

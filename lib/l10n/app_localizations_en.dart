@@ -268,6 +268,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantModelNone => 'Not answered (no model)';
 
   @override
+  String get assistantModelLocal => 'Local model';
+
+  @override
   String assistantModelChipLabel(String text) {
     return 'Assistant model: $text';
   }
@@ -744,6 +747,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String logbookRange(String from, String to) {
     return '$from – $to';
   }
+
+  @override
+  String get logbookNoRides => 'No rides yet.';
 
   @override
   String get logbookNoRidesInRange => 'No rides in this range.';
@@ -1800,7 +1806,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsHosts => 'Hosts (vehicle-server)';
+  String get settingsHosts => 'Hosts';
 
   @override
   String get settingsAddHost => 'Add host';
@@ -2081,6 +2087,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String settingsAuthInvalid(String detail) {
     return 'The details were not accepted: $detail';
+  }
+
+  @override
+  String get settingsAuthUsernameRule =>
+      'The username needs 3 to 32 characters: a-z, 0-9, dot, underscore or hyphen.';
+
+  @override
+  String settingsAuthPasswordShort(int count) {
+    return 'The password needs at least $count characters.';
   }
 
   @override

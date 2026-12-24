@@ -566,6 +566,12 @@ abstract class AppLocalizations {
   /// **'Not answered (no model)'**
   String get assistantModelNone;
 
+  /// No description provided for @assistantModelLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local model'**
+  String get assistantModelLocal;
+
   /// No description provided for @assistantModelChipLabel.
   ///
   /// In en, this message translates to:
@@ -1388,6 +1394,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{from} – {to}'**
   String logbookRange(String from, String to);
+
+  /// No description provided for @logbookNoRides.
+  ///
+  /// In en, this message translates to:
+  /// **'No rides yet.'**
+  String get logbookNoRides;
 
   /// No description provided for @logbookNoRidesInRange.
   ///
@@ -3217,7 +3229,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHosts.
   ///
   /// In en, this message translates to:
-  /// **'Hosts (vehicle-server)'**
+  /// **'Hosts'**
   String get settingsHosts;
 
   /// No description provided for @settingsAddHost.
@@ -3687,6 +3699,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The details were not accepted: {detail}'**
   String settingsAuthInvalid(String detail);
+
+  /// No description provided for @settingsAuthUsernameRule.
+  ///
+  /// In en, this message translates to:
+  /// **'The username needs 3 to 32 characters: a-z, 0-9, dot, underscore or hyphen.'**
+  String get settingsAuthUsernameRule;
+
+  /// No description provided for @settingsAuthPasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The password needs at least {count} characters.'**
+  String settingsAuthPasswordShort(int count);
 
   /// No description provided for @settingsAuthInvalidFallback.
   ///

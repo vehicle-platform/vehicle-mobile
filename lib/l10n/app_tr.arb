@@ -150,6 +150,7 @@
   "assistantSourceError": "Hata",
   "assistantModelTemplate": "Şablon yanıt (model yok)",
   "assistantModelNone": "Yanıtlanmadı (model yok)",
+  "assistantModelLocal": "Yerel model",
   "assistantModelChipLabel": "Asistan modeli: {text}",
   "@assistantModelChipLabel": {
     "placeholders": {
@@ -429,6 +430,7 @@
       }
     }
   },
+  "logbookNoRides": "Henüz sürüş yok.",
   "logbookNoRidesInRange": "Bu aralıkta sürüş yok.",
   "logbookSkippedHint": "{count, plural, =1{Özeti kayıtlı olmayan 1 oturum atlandı.} other{Özeti kayıtlı olmayan {count} oturum atlandı.}}",
   "@logbookSkippedHint": {
@@ -1151,7 +1153,7 @@
       }
     }
   },
-  "settingsHosts": "Sunucular (vehicle-server)",
+  "settingsHosts": "Sunucular",
   "settingsAddHost": "Sunucu ekle",
   "settingsEditHost": "Sunucuyu düzenle",
   "settingsDeleteHost": "Sunucuyu sil",
@@ -1318,6 +1320,15 @@
     "placeholders": {
       "detail": {
         "type": "String"
+      }
+    }
+  },
+  "settingsAuthUsernameRule": "Kullanıcı adı 3-32 karakter olmalı: a-z, 0-9, nokta, alt çizgi veya tire.",
+  "settingsAuthPasswordShort": "Parola en az {count} karakter olmalı.",
+  "@settingsAuthPasswordShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

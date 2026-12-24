@@ -100,7 +100,7 @@ void main() {
     await _pump(tester, store,
         chat: _chat({'answer': 'x', 'source': 'llm'}),
         provider: _providerClient(provider: 'local'));
-    expect(find.text('Local · qwen2.5-1.5b'), findsOneWidget);
+    expect(find.text('Local model · qwen2.5-1.5b'), findsOneWidget);
   });
 
   testWidgets('chip shows the chosen model and opens the model screen',
