@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:archive/archive.dart';
 
@@ -64,10 +65,18 @@ const List<String> sessionArchiveFileNames = [
 /// Builds the store-only-or-deflated zip archive for one session directory,
 /// containing exactly [sessionArchiveFileNames] (whichever of them exist) at
 /// the zip root. Never includes `upload.json`.
-Future<List<int>> buildSessionArchiveBytes(Directory sessionDir) async {
+///
+/// Runs in its own isolate: an hour of riding is tens of megabytes of CSV, and
+/// compressing it here would freeze the screen for seconds.
+Future<List<int>> buildSessionArchiveBytes(Directory sessionDir) {
+  final path = sessionDir.path; // the closure must hold nothing but the path
+  return Isolate.run(() => _zipSession(path));
+}
+
+Future<List<int>> _zipSession(String sessionPath) async {
   final archive = Archive();
   for (final name in sessionArchiveFileNames) {
-    final file = File('${sessionDir.path}/$name');
+    final file = File('$sessionPath/$name');
     if (!await file.exists()) continue;
     final bytes = await file.readAsBytes();
     archive.addFile(ArchiveFile(name, bytes.length, bytes));
