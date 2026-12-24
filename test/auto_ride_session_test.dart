@@ -1,15 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vehicle_mobile/services/bike_live.dart';
 
 class FakeSession implements RideSessionPort {
   bool recording = false;
+  String? id;
+  Completer<void>? closing;
   int starts = 0;
   int stops = 0;
   bool failNextStart = false;
 
   @override
   bool get isRecording => recording;
+
+  @override
+  String? get sessionId => recording ? id : null;
 
   @override
   Future<void> startAuto() async {
@@ -19,11 +26,13 @@ class FakeSession implements RideSessionPort {
       throw StateError('disk full');
     }
     recording = true;
+    id = 'auto-$starts';
   }
 
   @override
   Future<void> stop() async {
     stops++;
+    await closing?.future;
     recording = false;
   }
 }
@@ -108,6 +117,42 @@ void main() {
       flag.value = true;
       await tester.pump();
       expect(session.starts, 2);
+      auto.dispose();
+    });
+
+    testWidgets(
+        'a manual session that replaced the automatic one is not stopped',
+        (tester) async {
+      final flag = Flag();
+      final session = FakeSession();
+      final auto = AutoRideSession(bikeLive: flag, session: session);
+      flag.value = true;
+      await tester.pump();
+      session.id = 'manual'; // rider pressed Stop, then Start with the form
+      expect(auto.ownsSession, isFalse);
+      flag.value = false;
+      await tester.pump(const Duration(minutes: 2));
+      expect(session.stops, 0);
+      expect(session.recording, isTrue);
+      auto.dispose();
+    });
+
+    testWidgets('live again while the old session is being closed starts one',
+        (tester) async {
+      final flag = Flag();
+      final session = FakeSession()..closing = Completer<void>();
+      final auto = AutoRideSession(bikeLive: flag, session: session);
+      flag.value = true;
+      await tester.pump();
+      flag.value = false;
+      await tester.pump(const Duration(seconds: 61));
+      expect(session.stops, 1);
+      flag.value = true; // the files are still being written
+      await tester.pump();
+      session.closing!.complete();
+      await tester.pump();
+      expect(session.starts, 2);
+      expect(session.recording, isTrue);
       auto.dispose();
     });
 

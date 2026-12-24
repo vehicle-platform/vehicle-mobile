@@ -55,6 +55,8 @@ class FakeSession implements RideSessionPort {
   @override
   bool get isRecording => recording;
   @override
+  String? get sessionId => recording ? 'x' : null;
+  @override
   Future<void> startAuto() async => recording = true;
   @override
   Future<void> stop() async => recording = false;
