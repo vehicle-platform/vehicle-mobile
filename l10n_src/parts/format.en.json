@@ -1,4 +1,7 @@
 {
+  "formatHours": "h",
+  "formatMinutes": "min",
+  "formatSeconds": "s",
   "formatToday": "Today",
   "formatYesterday": "Yesterday"
 }

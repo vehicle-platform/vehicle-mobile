@@ -1167,6 +1167,24 @@ abstract class AppLocalizations {
   /// **'x1000 rpm'**
   String get revScaleUnit;
 
+  /// No description provided for @formatHours.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get formatHours;
+
+  /// No description provided for @formatMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get formatMinutes;
+
+  /// No description provided for @formatSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'s'**
+  String get formatSeconds;
+
   /// No description provided for @formatToday.
   ///
   /// In en, this message translates to:
