@@ -61,6 +61,25 @@ class FakeServer {
       streams[stream < 0 ? streams.length - 1 : stream].add(utf8.encode(text));
 }
 
+class _BrokenPrefs extends AlertPrefs {
+  const _BrokenPrefs();
+
+  @override
+  Future<Map<String, AlertType>> remember(LiveAlert alert) =>
+      throw StateError('no settings');
+}
+
+/// The first alert of a type is written to the device before it is shown.
+class _SlowPrefs extends AlertPrefs {
+  const _SlowPrefs();
+
+  @override
+  Future<Map<String, AlertType>> remember(LiveAlert alert) async {
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    return super.remember(alert);
+  }
+}
+
 Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 20));
 
 void main() {
@@ -139,11 +158,13 @@ void main() {
       Duration p1 = const Duration(seconds: 30),
       Duration p2 = const Duration(seconds: 12),
       String? Function()? locale,
+      AlertPrefs prefs = const AlertPrefs(),
     }) {
       reconnects = 0;
       return AlertController(
         settingsStore: signedInStore(),
         opener: server.open,
+        prefs: prefs,
         onReconnect: () async => reconnects++,
         onSpeak: (a) async => spoken.add(a.text),
         locale: locale,
@@ -180,6 +201,35 @@ void main() {
       server.send(_event('clear', _alert(event: 'clear', reason: 'recovered')));
       await _settle();
       expect(c.banner, isNull);
+    });
+
+    test('an alert cleared while its settings load is neither shown nor '
+        'spoken; the next one is', () async {
+      final c = make(prefs: const _SlowPrefs());
+      addTearDown(c.dispose);
+      c.start();
+      await _settle();
+      server.send(_event('alert', _alert()) +
+          _event('clear', _alert(event: 'clear', reason: 'recovered')));
+      await _settle();
+      expect(c.banner, isNull);
+      expect(spoken, isEmpty);
+
+      server.send(_event('alert', _alert()));
+      await _settle();
+      expect(c.banner?.text, 'Coolant temperature high');
+      expect(spoken, ['Coolant temperature high']);
+    });
+
+    test('settings that cannot be read do not cost the alert', () async {
+      final c = make(prefs: const _BrokenPrefs());
+      addTearDown(c.dispose);
+      c.start();
+      await _settle();
+      server.send(_event('alert', _alert()));
+      await _settle();
+      expect(c.banner?.text, 'Coolant temperature high');
+      expect(spoken, ['Coolant temperature high']);
     });
 
     test('requests the UI locale, unsupported codes fall back to en, and a '

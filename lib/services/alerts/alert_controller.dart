@@ -62,6 +62,9 @@ class AlertController extends ChangeNotifier {
 
   final Map<String, LiveAlert> _visible = {};
   final Map<String, Timer> _timers = {};
+
+  /// Clears received per alert key.
+  final Map<String, int> _clears = {};
   final Map<String, DateTime> _receivedAt = {};
 
   /// Debug only: time since the event for [key] was received (latency probe).
@@ -212,11 +215,21 @@ class AlertController extends ChangeNotifier {
 
   Future<void> _handle(LiveAlert alert) async {
     if (alert.isClear) {
+      _clears[alert.key] = (_clears[alert.key] ?? 0) + 1;
       _hide(alert.key);
       return;
     }
-    final types = await prefs.remember(alert);
-    final muted = types[alert.ruleId]?.muted ?? false;
+    final clears = _clears[alert.key];
+    var muted = false;
+    try {
+      final types = await prefs.remember(alert);
+      muted = types[alert.ruleId]?.muted ?? false;
+    } catch (_) {
+      // Unreadable settings must not cost the rider the alert.
+    }
+    // A stalled connection can deliver an alert and its clear together. When
+    // the clear was handled while the settings loaded, the alert is over.
+    if (_disposed || _clears[alert.key] != clears) return;
     final p1 = alert.alertClass == LiveAlertClass.p1;
     // A P1 type is only ever muted from voice to banner (D-129 item 5); a
     // muted P2 type shows nothing live (the inbox keeps it).
