@@ -103,10 +103,32 @@ void main() {
       expect(captured.method, 'GET');
       expect(captured.headers['Authorization'], 'Bearer secret-token');
       expect(captured.headers['Accept'], 'application/json');
-      expect(
-        captured.url.toString(),
-        'https://vehicle-server.example.com/rides?from=2026-01-05&to=2026-01-07&names=ride_distance%2Cride_time',
+      expect(captured.url.path, '/rides');
+      expect(captured.url.queryParameters, {
+        'from': dayStartUtc(DateTime(2026, 1, 5)),
+        'to': dayEndUtc(DateTime(2026, 1, 7)),
+        'names': 'ride_distance,ride_time',
+      });
+    });
+
+    test('the picked days are days of the phone, not of UTC', () async {
+      late Map<String, String> query;
+      final client = RideClient(httpClient: MockClient((request) async {
+        query = request.url.queryParameters;
+        return jsonResponse(ridesBody, 200);
+      }));
+      await client.listRides(
+        baseUrl: 'https://vehicle-server.example.com',
+        apiToken: 't',
+        from: DateTime(2026, 1, 5),
+        to: DateTime(2026, 1, 31),
       );
+      final from = DateTime.parse(query['from']!);
+      final to = DateTime.parse(query['to']!);
+      expect(from.isUtc && to.isUtc, isTrue);
+      expect(from.toLocal(), DateTime(2026, 1, 5));
+      expect(to.isBefore(DateTime(2026, 2, 1)), isTrue);
+      expect(to.isBefore(DateTime(2026, 1, 31, 23, 59, 59)), isFalse);
     });
 
     test('strips a trailing slash and omits an empty query', () async {
