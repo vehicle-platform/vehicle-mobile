@@ -197,6 +197,28 @@ void main() {
       expect(server.urls.last.queryParameters['locale'], 'en');
     });
 
+    test('restart opens the stream in the new language; a stopped one stays '
+        'closed', () async {
+      var code = 'en';
+      final c = make(locale: () => code);
+      addTearDown(c.dispose);
+      c.restart();
+      await _settle();
+      expect(server.urls, isEmpty);
+      c.start();
+      await _settle();
+      code = 'tr';
+      c.restart();
+      await _settle();
+      expect([for (final u in server.urls) u.queryParameters['locale']],
+          ['en', 'tr']);
+      expect(server.streams.first.hasListener, isFalse);
+      expect(c.connected, isTrue);
+      server.send(_event('alert', _alert()));
+      await _settle();
+      expect(c.banner, isNotNull);
+    });
+
     test('P1 wins over P2; the banner hides after its display time', () async {
       final c = make(p1: const Duration(milliseconds: 60), p2: const Duration(milliseconds: 30));
       addTearDown(c.dispose);

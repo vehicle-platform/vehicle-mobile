@@ -4,6 +4,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:workmanager/workmanager.dart';
 
+import 'package:vehicle_mobile/l10n/locale_controller.dart';
 import 'package:vehicle_mobile/models/app_notification.dart';
 import 'package:vehicle_mobile/services/notifications/local_notifier.dart';
 import 'package:vehicle_mobile/services/notifications/notification_sync.dart';
@@ -83,8 +84,11 @@ void notificationCallbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     try {
       final notifier = AndroidLocalNotifier();
+      // The language chosen in the settings, else the one of the phone.
+      final chosen = (await LocaleController.load()).override?.languageCode;
       final result = await NotificationSync().pull(
-          locale: () => PlatformDispatcher.instance.locale.languageCode);
+          locale: () =>
+              chosen ?? PlatformDispatcher.instance.locale.languageCode);
       for (final n in result.fresh) {
         if (!n.read) await notifier.show(n);
       }

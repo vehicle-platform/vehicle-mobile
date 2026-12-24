@@ -56,8 +56,8 @@ class AlertController extends ChangeNotifier {
   /// Called for an alert that asks to be spoken and is not muted.
   final Future<void> Function(LiveAlert alert)? onSpeak;
 
-  /// UI language code, read at every (re)connect so a language change in the
-  /// settings applies to the next connection; null or unsupported asks `en`.
+  /// UI language code, read at every (re)connect so a language change needs
+  /// a [restart]; null or unsupported asks `en`.
   final String? Function()? locale;
 
   final Map<String, LiveAlert> _visible = {};
@@ -104,6 +104,14 @@ class AlertController extends ChangeNotifier {
     unawaited(_loop(++_generation));
   }
 
+  /// Opens a running stream again, e.g. in another language: the server
+  /// writes the texts in the language the connection asked for.
+  void restart() {
+    if (_stopped) return;
+    stop();
+    start();
+  }
+
   /// Closes the stream (app in the background, signed out).
   void stop() {
     _stopped = true;
@@ -124,6 +132,7 @@ class AlertController extends ChangeNotifier {
   Future<void> _loop(int generation) async {
     while (!_stopped && generation == _generation && !_disposed) {
       final settings = await settingsStore.load();
+      if (generation != _generation) break;
       final token = settings.apiToken ?? '';
       if (!settings.isServerConfigured || token.isEmpty) {
         await _sleep(const Duration(seconds: 30), generation);
@@ -172,6 +181,7 @@ class AlertController extends ChangeNotifier {
       } catch (_) {
         // Unreachable or dropped: retry below.
       }
+      if (generation != _generation) break; // a newer loop owns the state
       _connected = false;
       _sub = null;
       _notify();
