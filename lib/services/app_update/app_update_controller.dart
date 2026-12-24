@@ -108,6 +108,7 @@ class AppUpdateController extends ChangeNotifier {
   int _installed = -1;
   DateTime? _lastCheck;
   bool _checkWanted = false;
+  bool _starting = false;
   bool _foreground = true;
   bool _started = false;
   bool _disposed = false;
@@ -239,18 +240,30 @@ class AppUpdateController extends ChangeNotifier {
     if (_disposed || moving) return;
     final release = _releaseOf(_state);
     if (release == null || _busy) return;
-    if (!await port.canInstall()) {
-      _set(AppUpdateNeedsPermission(release));
+    // Busy from the first tap on: a second one would start a second download,
+    // which deletes the file of the first.
+    _starting = true;
+    final String? base;
+    final String? token;
+    try {
+      if (!await port.canInstall()) {
+        _set(AppUpdateNeedsPermission(release));
+        return;
+      }
+      final settings = await _settingsStore.load();
+      base = settings.serverBaseUrl;
+      token = settings.apiToken;
+      if (base == null || token == null || token.isEmpty) {
+        _set(AppUpdateError(AppUpdateFailure.unauthorized, release: release));
+        return;
+      }
+      _set(AppUpdateDownloading(release, 0));
+    } catch (_) {
+      _set(AppUpdateError(AppUpdateFailure.storage, release: release));
       return;
+    } finally {
+      _starting = false;
     }
-    final settings = await _settingsStore.load();
-    final base = settings.serverBaseUrl;
-    final token = settings.apiToken;
-    if (base == null || token == null || token.isEmpty) {
-      _set(AppUpdateError(AppUpdateFailure.unauthorized, release: release));
-      return;
-    }
-    _set(AppUpdateDownloading(release, 0));
     final fetched = await fetcher.download(
       baseUrl: base,
       token: token,
@@ -321,6 +334,7 @@ class AppUpdateController extends ChangeNotifier {
   }
 
   bool get _busy =>
+      _starting ||
       _state is AppUpdateChecking ||
       _state is AppUpdateDownloading ||
       _state is AppUpdateVerifying ||
