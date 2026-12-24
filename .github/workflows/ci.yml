@@ -118,7 +118,14 @@ jobs:
 
       - run: flutter pub get
 
-      - run: flutter build web --release --base-href /app/
+      # The Pi serves this build on a network without internet: CanvasKit must come from the
+      # build itself, not from gstatic.com.
+      - run: flutter build web --release --base-href /app/ --no-web-resources-cdn
+
+      - name: The build does not load its renderer from a CDN
+        run: |
+          grep -q '"useLocalCanvasKit":true' build/web/flutter_bootstrap.js
+          test -s build/web/canvaskit/chromium/canvaskit.wasm
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
