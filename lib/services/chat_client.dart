@@ -116,8 +116,7 @@ class ChatClient {
     };
     try {
       if (onSentence != null) {
-        final streamed = await _stream(root, headers, payload, onSentence)
-            .timeout(_totalTimeout);
+        final streamed = await _stream(root, headers, payload, onSentence);
         if (streamed != null) return streamed;
       }
       final response = await _httpClient
@@ -139,15 +138,19 @@ class ChatClient {
   }
 
   /// The streamed answer, or null when the server has no `/chat/stream`
-  /// route (the caller then uses `/chat`).
+  /// route (the caller then uses `/chat`). The time limit applies to the wait
+  /// for the server and to every pause in its answer, not to the whole: an
+  /// answer that is still being read aloud is never cut off. When it runs out
+  /// the stream is closed, so no late sentence is handed out.
   Future<ChatResult?> _stream(String root, Map<String, String> headers,
       Map<String, Object?> payload, void Function(String) onSentence) async {
     final request = http.Request('POST', Uri.parse('$root/chat/stream'))
       ..headers.addAll({...headers, 'Accept': 'text/event-stream'})
       ..body = jsonEncode(payload);
-    final response = await _httpClient.send(request);
+    final response = await _httpClient.send(request).timeout(_totalTimeout);
     if (response.statusCode != 200) {
-      final full = await http.Response.fromStream(response);
+      final full =
+          await http.Response.fromStream(response).timeout(_totalTimeout);
       // FastAPI's own 404 for an unknown route says "Not Found"; the route's
       // own 404 (unknown conversation) is a real answer.
       if (full.statusCode == 405 ||
@@ -159,9 +162,10 @@ class ChatClient {
     final type = response.headers['content-type'] ?? '';
     if (!type.toLowerCase().startsWith('text/event-stream')) {
       // A whole JSON answer (a proxy or server that does not stream).
-      return _result(await http.Response.fromStream(response));
+      return _result(
+          await http.Response.fromStream(response).timeout(_totalTimeout));
     }
-    await for (final event in parseSse(response.stream)) {
+    await for (final event in parseSse(response.stream.timeout(_totalTimeout))) {
       Object? data;
       try {
         data = jsonDecode(event.data);

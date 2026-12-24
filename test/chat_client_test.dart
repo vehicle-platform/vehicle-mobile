@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -169,6 +170,57 @@ void main() {
             .send(baseUrl: 'https://s', apiToken: 't', message: 'x');
     expect(result.outcome, ChatOutcome.failed);
     expect(result.message, 'no api token configured');
+  });
+
+  group('time limit of a streamed answer', () {
+    String event(String name, Object data) =>
+        'event: $name\ndata: ${jsonEncode(data)}\n\n';
+
+    Future<ChatResult> ask(
+            Stream<List<int>> body, List<String> spoken, Duration limit) =>
+        ChatClient(
+          httpClient: MockClient.streaming((_, __) async =>
+              http.StreamedResponse(body, 200,
+                  headers: {'content-type': 'text/event-stream'})),
+          totalTimeout: limit,
+        ).send(
+            baseUrl: 'https://vehicle.example.test',
+            apiToken: 't',
+            message: 'hi',
+            onSentence: spoken.add);
+
+    test('a slow answer that keeps arriving is not cut off', () async {
+      Stream<List<int>> body() async* {
+        for (var i = 1; i <= 6; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          yield utf8.encode(event('sentence', {'text': 'Sentence $i.'}));
+        }
+        yield utf8.encode(event('done', {
+          'response': {'answer': 'All.', 'source': 'llm'},
+          'replaced': false,
+          'rest': '',
+        }));
+      }
+
+      final spoken = <String>[];
+      final r = await ask(body(), spoken, const Duration(milliseconds: 400));
+      expect(r.outcome, ChatOutcome.ok);
+      expect(spoken, hasLength(6));
+    });
+
+    test('a stalled answer is "unreachable" and hands out nothing later',
+        () async {
+      final body = StreamController<List<int>>();
+      final spoken = <String>[];
+      body.add(utf8.encode(event('sentence', {'text': 'First.'})));
+      final r =
+          await ask(body.stream, spoken, const Duration(milliseconds: 50));
+      expect(r.outcome, ChatOutcome.unreachable);
+      expect(body.hasListener, isFalse);
+      body.add(utf8.encode(event('sentence', {'text': 'Late.'})));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(spoken, ['First.']);
+    });
   });
 
   test('a network error is "unreachable", also a timeout', () async {
