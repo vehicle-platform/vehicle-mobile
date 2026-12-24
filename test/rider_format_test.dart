@@ -44,6 +44,10 @@ void main() {
       expect(f.duration(42), '42 s');
       expect(f.duration(3720), '1 h 02 min');
       expect(f.duration(-1), '–');
+      final tr = _fmt('tr', now);
+      expect(tr.duration(42), '42 sn');
+      expect(tr.value(1215, 's'), '20 dk 15 sn');
+      expect(tr.duration(3720), '1 sa 02 dk');
       expect(f.unit('s'), isNull);
       expect(f.unit('count'), isNull);
       expect(f.unit('degC'), '°C');

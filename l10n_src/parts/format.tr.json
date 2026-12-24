@@ -1,4 +1,7 @@
 {
+  "formatHours": "sa",
+  "formatMinutes": "dk",
+  "formatSeconds": "sn",
   "formatToday": "Bugün",
   "formatYesterday": "Dün"
 }
