@@ -746,6 +746,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get logbookNoRides => 'No rides yet.';
+
+  @override
   String get logbookNoRidesInRange => 'No rides in this range.';
 
   @override
@@ -2081,6 +2084,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String settingsAuthInvalid(String detail) {
     return 'The details were not accepted: $detail';
+  }
+
+  @override
+  String get settingsAuthUsernameRule =>
+      'The username needs 3 to 32 characters: a-z, 0-9, dot, underscore or hyphen.';
+
+  @override
+  String settingsAuthPasswordShort(int count) {
+    return 'The password needs at least $count characters.';
   }
 
   @override

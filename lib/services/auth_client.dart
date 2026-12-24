@@ -45,6 +45,8 @@ class AuthResult {
       this.vehicles,
       this.statusCode,
       this.message,
+      this.invalidFields = const {},
+      this.passwordMinLength,
       this.retryAfterSeconds});
 
   final AuthOutcome outcome;
@@ -56,6 +58,12 @@ class AuthResult {
   final List<AccountVehicle>? vehicles;
   final int? statusCode;
   final String? message;
+
+  /// 422: the names of the refused request fields, e.g. `password`.
+  final Set<String> invalidFields;
+
+  /// 422 for a short password: the length the server asks for.
+  final int? passwordMinLength;
   final int? retryAfterSeconds;
 
   bool get isSuccess => outcome == AuthOutcome.ok;
@@ -187,9 +195,7 @@ class AuthClient {
           return AuthResult(AuthOutcome.conflict,
               statusCode: 409, message: message);
         case 422:
-          return AuthResult(AuthOutcome.invalid,
-              statusCode: 422,
-              message: _validation(response) ?? 'invalid input');
+          return _validation(response, status);
         case 429:
           return AuthResult(AuthOutcome.rateLimited,
               statusCode: 429,
@@ -209,23 +215,36 @@ class AuthClient {
     }
   }
 
-  String? _validation(http.Response response) {
+  /// A 422: the server's text, and for a refused body the fields it names.
+  AuthResult _validation(http.Response response, int status) {
+    var message = 'invalid input';
+    final fields = <String>{};
+    int? minLength;
     try {
       final decoded = jsonDecode(response.body);
-      if (decoded is Map) {
-        final detail = decoded['detail'];
-        if (detail is String && detail.isNotEmpty) return detail;
-        if (detail is List) {
-          final msgs = [
-            for (final item in detail)
-              if (item is Map && item['msg'] is String) item['msg'] as String,
-          ];
-          if (msgs.isNotEmpty) return msgs.join('; ');
+      final detail = decoded is Map ? decoded['detail'] : null;
+      if (detail is String && detail.isNotEmpty) message = detail;
+      if (detail is List) {
+        final items = detail.whereType<Map<Object?, Object?>>();
+        final msgs = [for (final i in items) i['msg']].whereType<String>();
+        if (msgs.isNotEmpty) message = msgs.join('; ');
+        for (final item in items) {
+          final loc = item['loc'];
+          if (loc is! List || loc.isEmpty) continue;
+          final field = '${loc.last}';
+          fields.add(field);
+          final ctx = item['ctx'];
+          final min = ctx is Map ? ctx['min_length'] : null;
+          if (field == 'password' && min is int) minLength = min;
         }
       }
     } on FormatException {
-      // fall through
+      // Not JSON: the fallback text.
     }
-    return null;
+    return AuthResult(AuthOutcome.invalid,
+        statusCode: status,
+        message: message,
+        invalidFields: fields,
+        passwordMinLength: minLength);
   }
 }

@@ -189,7 +189,7 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
-    expect(find.text('No rides in this range.'), findsOneWidget);
+    expect(find.text('No rides yet.'), findsOneWidget); // no range is chosen
     expect(find.textContaining('2 sessions without a stored summary skipped'),
         findsOneWidget);
   });

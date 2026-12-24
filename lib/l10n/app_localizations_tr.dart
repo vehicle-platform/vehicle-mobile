@@ -746,6 +746,9 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get logbookNoRides => 'Henüz sürüş yok.';
+
+  @override
   String get logbookNoRidesInRange => 'Bu aralıkta sürüş yok.';
 
   @override
@@ -2078,6 +2081,15 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String settingsAuthInvalid(String detail) {
     return 'Bilgiler kabul edilmedi: $detail';
+  }
+
+  @override
+  String get settingsAuthUsernameRule =>
+      'Kullanıcı adı 3-32 karakter olmalı: a-z, 0-9, nokta, alt çizgi veya tire.';
+
+  @override
+  String settingsAuthPasswordShort(int count) {
+    return 'Parola en az $count karakter olmalı.';
   }
 
   @override

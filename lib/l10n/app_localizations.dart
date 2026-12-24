@@ -1389,6 +1389,12 @@ abstract class AppLocalizations {
   /// **'{from} – {to}'**
   String logbookRange(String from, String to);
 
+  /// No description provided for @logbookNoRides.
+  ///
+  /// In en, this message translates to:
+  /// **'No rides yet.'**
+  String get logbookNoRides;
+
   /// No description provided for @logbookNoRidesInRange.
   ///
   /// In en, this message translates to:
@@ -3687,6 +3693,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The details were not accepted: {detail}'**
   String settingsAuthInvalid(String detail);
+
+  /// No description provided for @settingsAuthUsernameRule.
+  ///
+  /// In en, this message translates to:
+  /// **'The username needs 3 to 32 characters: a-z, 0-9, dot, underscore or hyphen.'**
+  String get settingsAuthUsernameRule;
+
+  /// No description provided for @settingsAuthPasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The password needs at least {count} characters.'**
+  String settingsAuthPasswordShort(int count);
 
   /// No description provided for @settingsAuthInvalidFallback.
   ///
