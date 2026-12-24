@@ -308,8 +308,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     super.didChangeDependencies();
     // Speech recognition, the voice and the stored notification texts follow
     // the app language.
+    final before = _localeCode;
     _localeCode = Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
     _voice.localeTag = voiceTagFor(_localeCode);
+    if (_localeCode != before) {
+      // The server writes the alert and inbox texts: ask again.
+      _alerts.restart();
+      unawaited(_center.refresh(full: true));
+    }
   }
 
   @override
