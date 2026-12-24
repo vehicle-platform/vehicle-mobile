@@ -222,7 +222,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantExample2 => 'Summary of the last ride';
 
   @override
-  String get assistantExample3 => 'Any recorded faults?';
+  String get assistantExample3 => 'What faults can this bike have?';
 
   @override
   String get assistantHint => 'Type a question';
@@ -686,6 +686,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get garageFaultsRetry => 'Retry';
+
+  @override
+  String get garageFaultsCatalogNote =>
+      'Faults this bike can have, from its catalog. This list does not mean that one was detected.';
 
   @override
   String get garageFaultsEmpty => 'The host lists no faults.';

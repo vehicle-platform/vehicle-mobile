@@ -220,7 +220,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assistantExample2 => 'Son sürüşün özeti';
 
   @override
-  String get assistantExample3 => 'Kayıtlı arızalar var mı?';
+  String get assistantExample3 => 'Bu motosiklette hangi arızalar olabilir?';
 
   @override
   String get assistantHint => 'Bir soru yaz';
@@ -686,6 +686,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get garageFaultsRetry => 'Tekrar dene';
+
+  @override
+  String get garageFaultsCatalogNote =>
+      'Bu motosiklette olabilecek arızaların kataloğu. Bu liste, bir arızanın tespit edildiği anlamına gelmez.';
 
   @override
   String get garageFaultsEmpty => 'Sunucu hiç arıza listelemiyor.';

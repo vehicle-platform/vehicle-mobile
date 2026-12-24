@@ -8,9 +8,11 @@ import 'package:vehicle_mobile/ui/telemetry/link_status.dart';
 import 'package:vehicle_mobile/ui/shell/shell_scope.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
 import 'package:vehicle_mobile/ui/theme/layout.dart';
+import 'package:vehicle_mobile/ui/widgets/common.dart';
 
 /// Fault catalogue of the vehicle from the active host (`GET /faults`). Texts
-/// are the server's (catalogue from vehicle-defs); the app adds no advice.
+/// are the server's (catalogue from vehicle-defs); the app adds no advice. A
+/// note on top says that these are possible faults, not detected ones.
 class FaultsScreen extends StatefulWidget {
   const FaultsScreen(
       {super.key,
@@ -146,8 +148,16 @@ class _FaultsScreenState extends State<FaultsScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(
             Spacing.lg, Spacing.sm, Spacing.lg, Spacing.xl),
-        itemCount: entries.length,
-        itemBuilder: (_, i) => _FaultTile(entry: entries[i]),
+        itemCount: entries.length + 1,
+        itemBuilder: (_, i) => i == 0
+            ? Padding(
+                padding: const EdgeInsets.only(bottom: Spacing.md),
+                child: InfoBanner(
+                    icon: Icons.info_outline,
+                    tone: Tone.neutral,
+                    text: l.garageFaultsCatalogNote),
+              )
+            : _FaultTile(entry: entries[i - 1]),
       ),
     );
   }
@@ -185,7 +195,7 @@ class _FaultTile extends StatelessWidget {
     final rider = _text('rider_text');
     final cause = _text('root_cause');
     final subsystem = _text('subsystem');
-    final accent = _accent(t);
+    final place = subsystem?.replaceAll('_', ' ');
     return DecoratedBox(
       decoration:
           BoxDecoration(border: Border(bottom: BorderSide(color: t.hairline))),
@@ -193,27 +203,24 @@ class _FaultTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(width: 3, color: accent),
+            Container(width: 3, color: _accent(t)),
             Expanded(
               child: Theme(
                 data: theme.copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
-                  title: Text(id,
-                      style: numberFace(20, FontWeight.w600, color: accent)),
-                  subtitle: subsystem == null
-                      ? null
-                      : Text(upperFor(context, subsystem),
-                          style: theme.textTheme.labelSmall),
+                  title: Text(cause ?? id, style: theme.textTheme.titleSmall),
+                  subtitle: Text(
+                      upperFor(
+                          context,
+                          [if (cause != null) id, if (place != null) place]
+                              .join(' · ')),
+                      style: theme.textTheme.labelSmall),
                   childrenPadding: const EdgeInsets.fromLTRB(
                       Spacing.lg, 0, Spacing.lg, Spacing.md),
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (cause != null)
-                      Text(cause, style: theme.textTheme.bodyMedium),
-                    if (rider != null) ...[
-                      const SizedBox(height: Spacing.sm),
+                    if (rider != null)
                       Text(rider, style: theme.textTheme.bodyMedium),
-                    ],
                   ],
                 ),
               ),
