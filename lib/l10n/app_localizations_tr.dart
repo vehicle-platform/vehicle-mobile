@@ -2188,6 +2188,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsMemoryDeletedAll => 'Tüm kayıtlı bilgiler silindi.';
 
   @override
+  String get settingsMemorySaveFailed =>
+      'Değişiklik kaydedilemedi. Bilgi eskisi gibi duruyor.';
+
+  @override
+  String get settingsMemoryDeleteFailed =>
+      'Silinemedi. Kayıtlı bilgiler duruyor.';
+
+  @override
   String get settingsMemoryExport => 'Sohbetlerimi dışa aktar';
 
   @override

@@ -258,6 +258,8 @@
   "settingsMemoryDeleteAllTitle": "Delete all saved facts?",
   "settingsMemoryDeleteAllBody": "Removes every saved fact from the assistant's memory on the server.",
   "settingsMemoryDeletedAll": "All saved facts deleted.",
+  "settingsMemorySaveFailed": "Could not save the change. The fact is unchanged.",
+  "settingsMemoryDeleteFailed": "Could not delete. The saved facts are unchanged.",
   "settingsMemoryExport": "Export my chats",
   "settingsMemoryExportSubtitle": "Download or share all conversations and memory facts as JSON.",
   "settingsMemoryExportDone": "Chat export ready.",

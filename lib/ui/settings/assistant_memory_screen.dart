@@ -153,8 +153,14 @@ class _AssistantMemoryScreenState extends State<AssistantMemoryScreen> {
           for (final item in _facts) item.key == fact.key ? res.value! : item,
         ];
       });
+    } else {
+      _snack(context.l10n.settingsMemorySaveFailed);
     }
   }
+
+  void _snack(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
 
   Future<void> _deleteOne(MemoryFact fact) async {
     final res = await _client.deleteMemory(
@@ -162,7 +168,12 @@ class _AssistantMemoryScreenState extends State<AssistantMemoryScreen> {
       token: widget.token,
       key: fact.key,
     );
-    if (!mounted || !res.isSuccess) return;
+    if (!mounted) return;
+    // 404: the fact is already gone on the server (deleted elsewhere).
+    if (!res.isSuccess && res.outcome != ConvOutcome.notFound) {
+      _snack(context.l10n.settingsMemoryDeleteFailed);
+      return;
+    }
     setState(() {
       _facts = _facts.where((f) => f.key != fact.key).toList(growable: false);
     });
@@ -192,7 +203,11 @@ class _AssistantMemoryScreenState extends State<AssistantMemoryScreen> {
       baseUrl: widget.baseUrl,
       token: widget.token,
     );
-    if (!mounted || !res.isSuccess) return;
+    if (!mounted) return;
+    if (!res.isSuccess) {
+      _snack(l.settingsMemoryDeleteFailed);
+      return;
+    }
     setState(() => _facts = const []);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l.settingsMemoryDeletedAll)),

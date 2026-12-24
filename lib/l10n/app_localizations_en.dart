@@ -2191,6 +2191,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMemoryDeletedAll => 'All saved facts deleted.';
 
   @override
+  String get settingsMemorySaveFailed =>
+      'Could not save the change. The fact is unchanged.';
+
+  @override
+  String get settingsMemoryDeleteFailed =>
+      'Could not delete. The saved facts are unchanged.';
+
+  @override
   String get settingsMemoryExport => 'Export my chats';
 
   @override

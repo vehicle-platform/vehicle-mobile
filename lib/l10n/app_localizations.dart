@@ -3880,6 +3880,18 @@ abstract class AppLocalizations {
   /// **'All saved facts deleted.'**
   String get settingsMemoryDeletedAll;
 
+  /// No description provided for @settingsMemorySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the change. The fact is unchanged.'**
+  String get settingsMemorySaveFailed;
+
+  /// No description provided for @settingsMemoryDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete. The saved facts are unchanged.'**
+  String get settingsMemoryDeleteFailed;
+
   /// No description provided for @settingsMemoryExport.
   ///
   /// In en, this message translates to:

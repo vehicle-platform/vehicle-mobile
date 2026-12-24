@@ -1360,6 +1360,8 @@
   "settingsMemoryDeleteAllTitle": "Tüm kayıtlı bilgiler silinsin mi?",
   "settingsMemoryDeleteAllBody": "Asistanın hafızasındaki tüm kayıtlı bilgiler sunucudan silinir.",
   "settingsMemoryDeletedAll": "Tüm kayıtlı bilgiler silindi.",
+  "settingsMemorySaveFailed": "Değişiklik kaydedilemedi. Bilgi eskisi gibi duruyor.",
+  "settingsMemoryDeleteFailed": "Silinemedi. Kayıtlı bilgiler duruyor.",
   "settingsMemoryExport": "Sohbetlerimi dışa aktar",
   "settingsMemoryExportSubtitle": "Tüm sohbetleri ve hafıza bilgilerini JSON olarak indir veya paylaş.",
   "settingsMemoryExportDone": "Sohbet dışa aktarımı hazır.",
