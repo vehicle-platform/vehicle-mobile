@@ -87,8 +87,7 @@ class NotificationCenter extends ChangeNotifier {
     if (_pulling || _disposed) return;
     _pulling = true;
     try {
-      final result =
-          await sync.pull(full: full || !_loadedOnce, locale: locale);
+      final result = await sync.pull(full: full || !_loadedOnce, locale: locale);
       if (_disposed) return;
       switch (result.state) {
         case SyncState.ok:

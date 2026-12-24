@@ -1,6 +1,7 @@
 import 'package:vehicle_mobile/l10n/app_localizations.dart';
 import 'package:vehicle_mobile/l10n/rider_format.dart';
 
+
 /// Rider-meaningful quantities (D-130 follow-up): the ones the Logbook list and
 /// the assistant data cards show first, in this order. Everything else is an
 /// engineering signal that stays under "All signals" / the raw expander.

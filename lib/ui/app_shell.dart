@@ -5,8 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:vehicle_mobile/services/alerts/alert_voice.dart';
-import 'package:vehicle_mobile/ui/assistant/ride_voice_view.dart'
-    show ListeningIndicator;
+import 'package:vehicle_mobile/ui/assistant/ride_voice_view.dart' show ListeningIndicator;
 import 'package:vehicle_mobile/ui/telemetry/signal_readout.dart';
 import 'package:vehicle_mobile/ui/widgets/readout_overlay.dart';
 import 'package:vehicle_mobile/ui/brand/kanthaka_logo.dart';
@@ -749,8 +748,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                             _VoiceOverlays(
                                 voice: _voice,
                                 readout: _readout,
-                                showVoice:
-                                    _riding || _tab != ShellTab.assistant),
+                                showVoice: _riding ||
+                                    _tab != ShellTab.assistant),
                           ],
                         ),
                       ),
