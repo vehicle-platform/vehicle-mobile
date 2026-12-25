@@ -164,9 +164,16 @@
   "logbookBringupUnauthorized": "Unauthorized: check the API token in Settings.",
   "logbookBringupNotFound": "the server does not have this session (upload it first)",
   "logbookBringupInvalid": "invalid request",
-  "logbookBringupUnavailable": "server unavailable",
-  "logbookBringupFailed": "request failed",
   "logbookSettingsReadFailed": "Could not read the server settings.",
+  "logbookErrorUnreachable": "Could not reach the server. Check that it is on and that the phone can reach its network.",
+  "logbookErrorNotReady": "The server is not ready: {detail}",
+  "@logbookErrorNotReady": {
+    "placeholders": {"detail": {"type": "String"}}
+  },
+  "logbookErrorFailed": "The request failed: {detail}",
+  "@logbookErrorFailed": {
+    "placeholders": {"detail": {"type": "String"}}
+  },
   "logbookNoBringupAnswer": "The server returned no bring-up answer.",
   "logbookNoChecks": "The server returned no checks for this gate.",
   "logbookChecks": "Checks",
