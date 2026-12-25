@@ -54,7 +54,7 @@ class _FaultsScreenState extends State<FaultsScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Could not read the host settings.';
+        _error = context.l10n.logbookSettingsReadFailed;
       });
       return;
     }
@@ -73,8 +73,7 @@ class _FaultsScreenState extends State<FaultsScreen> {
     setState(() {
       _loading = false;
       _entries = result.data;
-      _error =
-          result.isSuccess ? null : (result.message ?? result.outcome.name);
+      _error = result.isSuccess ? null : rideErrorText(context.l10n, result);
     });
   }
 

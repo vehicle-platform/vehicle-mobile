@@ -133,8 +133,6 @@ class _BringupScreenState extends State<BringupScreen> {
       unauthorized: l.logbookBringupUnauthorized,
       notFound: l.logbookBringupNotFound,
       invalid: l.logbookBringupInvalid,
-      unavailable: l.logbookBringupUnavailable,
-      failed: l.logbookBringupFailed,
     );
   }
 
@@ -151,8 +149,9 @@ class _BringupScreenState extends State<BringupScreen> {
             result.message!.trim(),
         ].join(': '),
       RideOutcome.invalid => result.message ?? texts.invalid,
-      RideOutcome.unavailable => result.message ?? texts.unavailable,
-      RideOutcome.failed => result.message ?? texts.failed,
+      RideOutcome.unavailable ||
+      RideOutcome.failed =>
+        rideErrorText(context.l10n, result),
       RideOutcome.ok => '',
     };
   }
@@ -447,14 +446,10 @@ class _ErrorTexts {
     required this.unauthorized,
     required this.notFound,
     required this.invalid,
-    required this.unavailable,
-    required this.failed,
   });
 
   final String unsupported;
   final String unauthorized;
   final String notFound;
   final String invalid;
-  final String unavailable;
-  final String failed;
 }

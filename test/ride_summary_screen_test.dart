@@ -367,7 +367,7 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
-    expect(find.text('HTTP 500'), findsOneWidget);
+    expect(find.text('The request failed: HTTP 500'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
 
     await tester.tap(find.text('Retry'));
@@ -375,7 +375,7 @@ void main() {
 
     expect(requests, 3);
     expect(find.text('ride cl250_ride.yaml'), findsOneWidget);
-    expect(find.text('HTTP 500'), findsNothing);
+    expect(find.text('The request failed: HTTP 500'), findsNothing);
   });
 
   testWidgets('renders the header, scalar values, one-axis chart, heat grid, mismatch and unavailable list', (tester) async {
@@ -649,7 +649,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ride cl250_ride.yaml'), findsOneWidget);
-    expect(find.text('HTTP 500'), findsOneWidget);
+    expect(find.text('The request failed: HTTP 500'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

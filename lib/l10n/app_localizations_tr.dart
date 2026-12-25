@@ -890,13 +890,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get logbookBringupInvalid => 'geçersiz istek';
 
   @override
-  String get logbookBringupUnavailable => 'sunucu kullanılamıyor';
-
-  @override
-  String get logbookBringupFailed => 'istek başarısız';
-
-  @override
   String get logbookSettingsReadFailed => 'Sunucu ayarları okunamadı.';
+
+  @override
+  String get logbookErrorUnreachable =>
+      'Sunucuya ulaşılamadı. Açık olduğunu ve telefonun aynı ağa eriştiğini kontrol et.';
+
+  @override
+  String logbookErrorNotReady(String detail) {
+    return 'Sunucu hazır değil: $detail';
+  }
+
+  @override
+  String logbookErrorFailed(String detail) {
+    return 'İstek başarısız: $detail';
+  }
 
   @override
   String get logbookNoBringupAnswer => 'Sunucu devreye alma yanıtı döndürmedi.';

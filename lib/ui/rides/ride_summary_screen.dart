@@ -107,7 +107,7 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
         _notFound = true;
       } else {
         _summary = null;
-        _error = result.message ?? result.outcome.name;
+        _error = rideErrorText(context.l10n, result);
         _notFound = false;
       }
     });
@@ -186,7 +186,7 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
       _healthWindows = result.isSuccess
           ? parseHealthWindows(result.data)
           : HealthWindowsResult.unavailable(
-              result.message ?? result.outcome.name);
+              rideErrorText(context.l10n, result));
     });
   }
 

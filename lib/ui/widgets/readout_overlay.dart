@@ -46,7 +46,7 @@ class ReadoutOverlay extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(readout.label.toUpperCase(),
+              Text(upperFor(context, readout.label),
                   style: titleFace(14, FontWeight.w600,
                       color: t.textSecondary, letterSpacing: 1.2)),
               const SizedBox(height: Spacing.sm),

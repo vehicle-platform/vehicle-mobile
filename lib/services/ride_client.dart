@@ -28,12 +28,16 @@ enum RideOutcome {
 }
 
 class RideResult<T> {
-  const RideResult(this.outcome, {this.data, this.statusCode, this.message});
+  const RideResult(this.outcome,
+      {this.data, this.statusCode, this.message, this.unreachable = false});
 
   final RideOutcome outcome;
   final T? data;
   final int? statusCode;
   final String? message;
+
+  /// True when no answer came from the server (network error or timeout).
+  final bool unreachable;
 
   bool get isSuccess => outcome == RideOutcome.ok && data != null;
 }
@@ -176,12 +180,14 @@ class RideClient {
     } on TimeoutException {
       return RideResult(
         RideOutcome.failed,
+        unreachable: true,
         message:
             'timed out after ${_totalTimeout.inSeconds} s (is the server reachable from this network?)',
       );
     } catch (error) {
       if (isNetworkError(error)) {
-        return RideResult(RideOutcome.failed, message: 'network error: $error');
+        return RideResult(RideOutcome.failed,
+            unreachable: true, message: 'network error: $error');
       }
       return RideResult(RideOutcome.failed, message: error.toString());
     }

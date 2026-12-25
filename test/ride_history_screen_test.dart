@@ -165,7 +165,7 @@ void main() {
 
     first.complete(http.Response('', 500));
     await tester.pumpAndSettle();
-    expect(find.text('HTTP 500'), findsOneWidget);
+    expect(find.text('The request failed: HTTP 500'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.text('Logbook'), findsOneWidget);
 
@@ -174,7 +174,7 @@ void main() {
 
     expect(requests, 2);
     expect(find.text(_when('2026-01-16T09:00:00Z')), findsOneWidget);
-    expect(find.text('HTTP 500'), findsNothing);
+    expect(find.text('The request failed: HTTP 500'), findsNothing);
   });
 
   testWidgets('shows the empty range and the skipped-session count',

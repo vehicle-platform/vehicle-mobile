@@ -1593,23 +1593,29 @@ abstract class AppLocalizations {
   /// **'invalid request'**
   String get logbookBringupInvalid;
 
-  /// No description provided for @logbookBringupUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'server unavailable'**
-  String get logbookBringupUnavailable;
-
-  /// No description provided for @logbookBringupFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'request failed'**
-  String get logbookBringupFailed;
-
   /// No description provided for @logbookSettingsReadFailed.
   ///
   /// In en, this message translates to:
   /// **'Could not read the server settings.'**
   String get logbookSettingsReadFailed;
+
+  /// No description provided for @logbookErrorUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check that it is on and that the phone can reach its network.'**
+  String get logbookErrorUnreachable;
+
+  /// No description provided for @logbookErrorNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is not ready: {detail}'**
+  String logbookErrorNotReady(String detail);
+
+  /// No description provided for @logbookErrorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The request failed: {detail}'**
+  String logbookErrorFailed(String detail);
 
   /// No description provided for @logbookNoBringupAnswer.
   ///

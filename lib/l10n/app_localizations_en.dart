@@ -891,13 +891,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logbookBringupInvalid => 'invalid request';
 
   @override
-  String get logbookBringupUnavailable => 'server unavailable';
-
-  @override
-  String get logbookBringupFailed => 'request failed';
-
-  @override
   String get logbookSettingsReadFailed => 'Could not read the server settings.';
+
+  @override
+  String get logbookErrorUnreachable =>
+      'Could not reach the server. Check that it is on and that the phone can reach its network.';
+
+  @override
+  String logbookErrorNotReady(String detail) {
+    return 'The server is not ready: $detail';
+  }
+
+  @override
+  String logbookErrorFailed(String detail) {
+    return 'The request failed: $detail';
+  }
 
   @override
   String get logbookNoBringupAnswer =>
