@@ -41,6 +41,10 @@ class ConversationsController extends ChangeNotifier {
   bool _unsupported = false;
   bool _everLoaded = false;
   bool _loadFailed = false;
+  String? _nextBefore;
+  bool _loadingMore = false;
+  bool _loadMoreFailed = false;
+  int _loadSeq = 0;
   List<ConversationSearchHit>? _searchHits;
   bool _searching = false;
   bool _searchFailed = false;
@@ -57,6 +61,13 @@ class ConversationsController extends ChangeNotifier {
   /// The last list load failed with a transient error (no answer, server
   /// error): the list is empty but the feature may be there, so show a retry.
   bool get loadFailed => _loadFailed;
+
+  /// The server has older conversations than the ones in the list.
+  bool get hasMore => _nextBefore != null;
+  bool get loadingMore => _loadingMore;
+
+  /// The last [loadMore] failed; the list stays and it can be tried again.
+  bool get loadMoreFailed => _loadMoreFailed;
 
   /// Search hits for the current query; `null` when no search is active.
   List<ConversationSearchHit>? get searchHits => _searchHits;
@@ -102,14 +113,18 @@ class ConversationsController extends ChangeNotifier {
   Future<void> load() async {
     final target = await _target();
     if (target == null || _disposed) return;
+    final seq = ++_loadSeq;
     _loading = true;
+    _loadingMore = false;
     _changed();
     final res = await _client.list(baseUrl: target.$1, token: target.$2);
-    if (_disposed) return;
+    if (_disposed || seq != _loadSeq) return;
     _loading = false;
     _probed = true;
     if (res.isSuccess && res.value != null) {
       _conversations = res.value!.conversations;
+      _nextBefore = res.value!.nextBefore;
+      _loadMoreFailed = false;
       _unsupported = false;
       _loadFailed = false;
       _everLoaded = true;
@@ -119,6 +134,37 @@ class ConversationsController extends ChangeNotifier {
       _loadFailed = false;
     } else {
       _loadFailed = true;
+    }
+    _changed();
+  }
+
+  /// Appends the next page of older conversations. A [load] meanwhile wins.
+  Future<void> loadMore() async {
+    final before = _nextBefore;
+    if (before == null || _loading || _loadingMore) return;
+    final seq = _loadSeq;
+    _loadingMore = true;
+    _loadMoreFailed = false;
+    _changed();
+    final target = await _target();
+    if (_disposed || seq != _loadSeq) return;
+    final res = target == null
+        ? null
+        : await _client.list(
+            baseUrl: target.$1, token: target.$2, before: before);
+    if (_disposed || seq != _loadSeq) return;
+    _loadingMore = false;
+    final page = res?.value;
+    if (page == null) {
+      _loadMoreFailed = true;
+    } else {
+      final known = {for (final c in _conversations) c.id};
+      _conversations = [
+        ..._conversations,
+        for (final c in page.conversations)
+          if (!known.contains(c.id)) c,
+      ];
+      _nextBefore = page.nextBefore;
     }
     _changed();
   }
