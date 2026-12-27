@@ -155,11 +155,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         NotificationCenter(
             locale: () => _localeCode,
             announcer: CriticalAnnouncer(
-                speak: _voice.speak,
+                speak: _voice.speakAlert,
                 sentences: () => AnnouncerSentences.fromL10n(context.l10n)));
     _center.start();
     _alertAnnouncer = CriticalAnnouncer(
-        speak: _voice.speak,
+        speak: _voice.speakAlert,
         sentences: () => AnnouncerSentences.fromL10n(context.l10n));
     _alertVoice = AlertVoice(
       announcer: _alertAnnouncer,

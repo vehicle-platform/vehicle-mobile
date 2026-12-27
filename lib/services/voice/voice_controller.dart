@@ -112,10 +112,17 @@ class VoiceController extends ChangeNotifier {
   int _session = 0;
   int _speakGen = 0;
   bool _sessionDone = true;
+  bool _releasedEarly = false;
+  Completer<void>? _alert;
+  int _stopCount = 0;
 
   VoiceState get state => _state;
   bool get isListening => _state == VoiceState.listening;
   bool get isSpeaking => _state == VoiceState.speaking;
+  bool get _micBusy =>
+      _state == VoiceState.listening ||
+      _state == VoiceState.preparing ||
+      _state == VoiceState.finishing;
 
   /// Live partial transcript while listening.
   String get partial => _partial;
@@ -197,6 +204,7 @@ class VoiceController extends ChangeNotifier {
     final session = ++_session;
     _sessionDone = false;
     _emptyPolicy = EmptyTranscript.message;
+    _releasedEarly = false;
     _error = null;
     _partial = '';
     _set(VoiceState.preparing);
@@ -236,6 +244,10 @@ class VoiceController extends ChangeNotifier {
       await _releaseRoute();
       return;
     }
+    if (_releasedEarly) {
+      await _complete('');
+      return;
+    }
     try {
       await _recognizer.listen(onResult: _onResult, localeTag: localeTag);
     } catch (_) {
@@ -244,6 +256,7 @@ class VoiceController extends ChangeNotifier {
     }
     if (session != _session) return;
     _set(VoiceState.listening);
+    if (_releasedEarly) await stopListening(onEmpty: _emptyPolicy);
   }
 
   void _onResult(String text, bool isFinal) {
@@ -292,9 +305,15 @@ class VoiceController extends ChangeNotifier {
   }
 
   /// Rider stops listening (second tap, button released): the transcript so
-  /// far, or the final one if it arrives within [finalWait], is sent.
+  /// far, or the final one if it arrives within [finalWait], is sent. A button
+  /// released before the microphone was open ends the session unheard.
   Future<void> stopListening(
       {EmptyTranscript onEmpty = EmptyTranscript.message}) async {
+    if (_state == VoiceState.preparing) {
+      _releasedEarly = true;
+      _emptyPolicy = onEmpty;
+      return;
+    }
     if (_state != VoiceState.listening) return;
     _emptyPolicy = onEmpty;
     final session = _session;
@@ -364,10 +383,54 @@ class VoiceController extends ChangeNotifier {
 
   /// Reads [text] aloud when "read answers aloud" is on (or [force]).
   /// Completes with true when it was spoken to the end, false when it was
-  /// skipped (setting off), interrupted or failed.
+  /// skipped (setting off), interrupted or failed. Waits for a warning that is
+  /// being read ([speakAlert]).
   Future<bool> speak(String text, {bool force = false}) async {
     if (text.trim().isEmpty) return false;
     if (!force && !await _settings.readAnswers()) return false;
+    if (!await _alertsDone()) return false;
+    return _speak(text);
+  }
+
+  /// Reads a warning: it interrupts an answer, waits until the microphone is
+  /// free, and no answer cuts it off. Follows "read answers aloud" as well.
+  Future<bool> speakAlert(String text) async {
+    if (text.trim().isEmpty || !await _settings.readAnswers()) return false;
+    while (_micBusy || _alert != null) {
+      if (_disposed) return false;
+      await (_alert?.future ?? _nextChange());
+    }
+    if (_disposed) return false;
+    final alert = _alert = Completer<void>();
+    try {
+      return await _speak(text);
+    } finally {
+      _alert = null;
+      alert.complete();
+    }
+  }
+
+  /// Waits for running warnings; false when speech was stopped meanwhile.
+  Future<bool> _alertsDone() async {
+    final stops = _stopCount;
+    while (_alert != null) {
+      await _alert!.future;
+    }
+    return stops == _stopCount;
+  }
+
+  Future<void> _nextChange() {
+    final changed = Completer<void>();
+    late final VoidCallback listener;
+    listener = () {
+      removeListener(listener);
+      changed.complete();
+    };
+    addListener(listener);
+    return changed.future;
+  }
+
+  Future<bool> _speak(String text) async {
     if (_disposed) return false;
     if (_state == VoiceState.listening ||
         _state == VoiceState.preparing ||
@@ -403,6 +466,7 @@ class VoiceController extends ChangeNotifier {
 
   /// Stops speaking (tapped mic, new question, leaving the screen).
   Future<void> stopSpeaking() async {
+    _stopCount++;
     if (_state != VoiceState.speaking && !_routeHeld) {
       _speakGen++;
       return;
@@ -497,6 +561,7 @@ class SpeechStream {
     if (_cancelled || _voice._disposed) return false;
     _enabled ??= await _voice._settings.readAnswers();
     if (!_enabled! || _cancelled) return false;
+    if (!await _voice._alertsDone() || _cancelled) return false;
     final v = _voice;
     if (v._state == VoiceState.listening ||
         v._state == VoiceState.preparing ||
