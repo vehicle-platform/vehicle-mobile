@@ -234,6 +234,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantSend => 'Send';
 
   @override
+  String get assistantMore => 'More';
+
+  @override
   String get assistantClear => 'Clear conversation';
 
   @override

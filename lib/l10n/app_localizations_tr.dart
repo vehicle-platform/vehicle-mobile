@@ -232,6 +232,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assistantSend => 'Gönder';
 
   @override
+  String get assistantMore => 'Diğer';
+
+  @override
   String get assistantClear => 'Konuşmayı temizle';
 
   @override

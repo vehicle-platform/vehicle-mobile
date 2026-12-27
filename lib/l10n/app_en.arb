@@ -126,6 +126,7 @@
   "assistantHint": "Type a question",
   "assistantHintListening": "Listening...",
   "assistantSend": "Send",
+  "assistantMore": "More",
   "assistantClear": "Clear conversation",
   "assistantRideChip": "Ride {id}",
   "@assistantRideChip": {
