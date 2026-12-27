@@ -220,7 +220,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assistantExample2 => 'Son sürüşün özeti';
 
   @override
-  String get assistantExample3 => 'Kayıtlı arızalar var mı?';
+  String get assistantExample3 => 'Bu motosiklette hangi arızalar olabilir?';
 
   @override
   String get assistantHint => 'Bir soru yaz';
@@ -230,6 +230,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get assistantSend => 'Gönder';
+
+  @override
+  String get assistantMore => 'Diğer';
 
   @override
   String get assistantClear => 'Konuşmayı temizle';
@@ -264,6 +267,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get assistantModelNone => 'Yanıtlanmadı (model yok)';
+
+  @override
+  String get assistantModelLocal => 'Yerel model';
 
   @override
   String assistantModelChipLabel(String text) {
@@ -456,6 +462,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get assistantChatsLoadFailed => 'Sohbetlerin yüklenemedi.';
 
   @override
+  String get assistantOlderChats => 'Eski sohbetleri göster';
+
+  @override
   String get assistantChatsRetry => 'Tekrar dene';
 
   @override
@@ -621,6 +630,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get revScaleUnit => 'x1000 dev/dk';
 
   @override
+  String get formatHours => 'sa';
+
+  @override
+  String get formatMinutes => 'dk';
+
+  @override
+  String get formatSeconds => 'sn';
+
+  @override
   String get formatToday => 'Bugün';
 
   @override
@@ -688,6 +706,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get garageFaultsRetry => 'Tekrar dene';
 
   @override
+  String get garageFaultsCatalogNote =>
+      'Bu motosiklette olabilecek arızaların kataloğu. Bu liste, bir arızanın tespit edildiği anlamına gelmez.';
+
+  @override
   String get garageFaultsEmpty => 'Sunucu hiç arıza listelemiyor.';
 
   @override
@@ -744,6 +766,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String logbookRange(String from, String to) {
     return '$from – $to';
   }
+
+  @override
+  String get logbookNoRides => 'Henüz sürüş yok.';
 
   @override
   String get logbookNoRidesInRange => 'Bu aralıkta sürüş yok.';
@@ -890,13 +915,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get logbookBringupInvalid => 'geçersiz istek';
 
   @override
-  String get logbookBringupUnavailable => 'sunucu kullanılamıyor';
-
-  @override
-  String get logbookBringupFailed => 'istek başarısız';
-
-  @override
   String get logbookSettingsReadFailed => 'Sunucu ayarları okunamadı.';
+
+  @override
+  String get logbookErrorUnreachable =>
+      'Sunucuya ulaşılamadı. Açık olduğunu ve telefonun aynı ağa eriştiğini kontrol et.';
+
+  @override
+  String logbookErrorNotReady(String detail) {
+    return 'Sunucu hazır değil: $detail';
+  }
+
+  @override
+  String logbookErrorFailed(String detail) {
+    return 'İstek başarısız: $detail';
+  }
 
   @override
   String get logbookNoBringupAnswer => 'Sunucu devreye alma yanıtı döndürmedi.';
@@ -1118,6 +1151,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get logbookCompareDone => 'Tamam';
+
+  @override
+  String get rideLiveOtherBike =>
+      'Eşleşmiş motorunuz bulunamadı ama yakında başka bir motor var. Değiştirmek için Ayarlar\'dan eşleşmiş motoru unutun.';
 
   @override
   String get rideLiveOpenRecord => 'Kayıt ekranını aç';
@@ -1810,7 +1847,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get settingsHosts => 'Sunucular (vehicle-server)';
+  String get settingsHosts => 'Sunucular';
 
   @override
   String get settingsAddHost => 'Sunucu ekle';
@@ -1883,6 +1920,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsUpload => 'Yükleme';
+
+  @override
+  String get settingsPairedBike => 'Eşleşmiş motor';
+
+  @override
+  String settingsPairedBikeId(String id) {
+    return 'Sonu $id olan motor';
+  }
+
+  @override
+  String get settingsPairedBikeHint =>
+      'Uygulama yalnızca bu motora bağlanır. Yeni bir kart eşleştirmeden önce bunu unutun.';
+
+  @override
+  String get settingsPairedBikeForget => 'Bu motoru unut';
 
   @override
   String get settingsWifiOnly => 'Yalnızca Wi-Fi ile yükle';
@@ -2093,6 +2145,15 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get settingsAuthUsernameRule =>
+      'Kullanıcı adı 3-32 karakter olmalı: a-z, 0-9, nokta, alt çizgi veya tire.';
+
+  @override
+  String settingsAuthPasswordShort(int count) {
+    return 'Parola en az $count karakter olmalı.';
+  }
+
+  @override
   String get settingsAuthInvalidFallback => 'geçersiz giriş';
 
   @override
@@ -2198,6 +2259,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsMemoryDeletedAll => 'Tüm kayıtlı bilgiler silindi.';
+
+  @override
+  String get settingsMemorySaveFailed =>
+      'Değişiklik kaydedilemedi. Bilgi eskisi gibi duruyor.';
+
+  @override
+  String get settingsMemoryDeleteFailed =>
+      'Silinemedi. Kayıtlı bilgiler duruyor.';
 
   @override
   String get settingsMemoryExport => 'Sohbetlerimi dışa aktar';

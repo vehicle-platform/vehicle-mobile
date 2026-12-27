@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -72,6 +73,7 @@ class _Server {
   int putStatus = 200;
   Object putBody = const {'detail': 'x'};
   int modelsStatus = 200;
+  Completer<void>? modelsGate;
   Map<String, Object?> testBody = {
     'ok': true,
     'latency_ms': 321,
@@ -128,6 +130,7 @@ class _Server {
               'fallback_reason': null,
             });
           case 'GET /assistant/models':
+            await modelsGate?.future;
             if (modelsStatus != 200) {
               return _json(modelsStatus, {'detail': 'provider error'});
             }
@@ -506,5 +509,47 @@ void main() {
       expect(find.text('Assistant model', skipOffstage: false), findsNothing);
       expect(server.paths, isEmpty);
     });
+  });
+
+  testWidgets('a model list that arrives late is not shown for another provider',
+      (tester) async {
+    _tall(tester);
+    final server = _Server(
+        choice: _choice(
+            provider: 'anthropic', model: 'claude-x', hasKey: true, consent: true))
+      ..modelsGate = Completer<void>();
+    await tester.pumpWidget(MaterialApp(
+        theme: buildAppTheme(),
+        home: AssistantModelScreen(
+            baseUrl: _base, token: 't', client: server.client)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Custom (OpenAI compatible)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('consent-accept')));
+    await tester.pumpAndSettle();
+    server.modelsGate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('provider-url')), findsOneWidget);
+    expect(find.byKey(const ValueKey('model-text')), findsOneWidget);
+  });
+
+  testWidgets('a saved model the provider does not list survives a save',
+      (tester) async {
+    _tall(tester);
+    final server = _Server(
+        choice: _choice(
+            provider: 'anthropic',
+            model: 'claude-preview',
+            hasKey: true,
+            consent: true));
+    await tester.pumpWidget(MaterialApp(
+        theme: buildAppTheme(),
+        home: AssistantModelScreen(
+            baseUrl: _base, token: 't', client: server.client)));
+    await tester.pumpAndSettle();
+    expect(find.text('claude-preview'), findsOneWidget);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(server.puts.single['model'], 'claude-preview');
   });
 }

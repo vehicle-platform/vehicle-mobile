@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:vehicle_mobile/models/session_meta.dart';
-import 'package:vehicle_mobile/services/session_recorder.dart' show DocumentsDirProvider, resolveSessionsRootDir;
+import 'package:vehicle_mobile/services/session_recorder.dart' show DocumentsDirProvider, SessionRecorder, resolveSessionsRootDir;
+import 'package:vehicle_mobile/services/session_recovery.dart';
+import 'package:vehicle_mobile/services/session_upload.dart' show sessionArchiveFileNames;
 
 /// Read-only view of one recorded session's directory, combining `meta.json`
 /// and `summary.json` (either may be missing, e.g. a session that crashed
@@ -99,15 +101,15 @@ class SessionStore {
     }
   }
 
-  /// The session's files that exist, in a sensible share order: meta.json,
-  /// telemetry.csv, events.csv, summary.json, imu.csv, gps.csv. Deliberately excludes
+  /// The session's files that exist: the same files, in the same order, as the
+  /// upload archive ([sessionArchiveFileNames]). Deliberately excludes
   /// `upload.json` -- that is app-local bookkeeping, not session data.
   Future<List<File>> shareableFiles(String sessionId) async {
     final root = await rootDir();
     final dir = Directory('${root.path}/$sessionId');
-    const candidates = ['meta.json', 'telemetry.csv', 'events.csv', 'summary.json', 'imu.csv', 'gps.csv'];
+    if (!SessionRecorder.isRecordingSession(sessionId)) await recoverInterruptedSession(dir);
     final files = <File>[];
-    for (final name in candidates) {
+    for (final name in sessionArchiveFileNames) {
       final file = File('${dir.path}/$name');
       if (await file.exists()) files.add(file);
     }

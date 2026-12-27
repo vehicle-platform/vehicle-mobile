@@ -99,6 +99,9 @@ class BikeLiveService extends ChangeNotifier implements ValueListenable<bool> {
 abstract interface class RideSessionPort {
   bool get isRecording;
 
+  /// Id of the session being recorded, null when none is.
+  String? get sessionId;
+
   /// Starts a session without the Record form (last-used metadata).
   Future<void> startAuto();
 
@@ -125,7 +128,9 @@ class AutoRideSession {
 
   Timer? _graceTimer;
   final ValueNotifier<bool> _rideActive = ValueNotifier<bool>(false);
-  bool _startedByUs = false;
+
+  /// The session this driver started; another id is one the rider started.
+  String? _ourSession;
   bool _busy = false;
   bool _disposed = false;
 
@@ -135,7 +140,8 @@ class AutoRideSession {
   ValueListenable<bool> get rideActive => _rideActive;
 
   /// True while a session started by this driver may still be running.
-  bool get ownsSession => _startedByUs;
+  bool get ownsSession =>
+      _ourSession != null && _ourSession == session.sessionId;
 
   void _onChange() {
     if (bikeLive.value) {
@@ -157,11 +163,11 @@ class AutoRideSession {
     _busy = true;
     try {
       await session.startAuto();
-      _startedByUs = session.isRecording;
+      _ourSession = session.sessionId;
     } catch (_) {
       // A failed start leaves the manual button available; try again on the
       // next live edge.
-      _startedByUs = false;
+      _ourSession = null;
     } finally {
       _busy = false;
     }
@@ -169,14 +175,16 @@ class AutoRideSession {
 
   Future<void> _stopIfOurs() async {
     if (_disposed || bikeLive.value) return;
-    final ours = _startedByUs;
-    _startedByUs = false;
-    if (!ours || !session.isRecording) return;
+    final ours = ownsSession;
+    _ourSession = null;
+    if (!ours) return;
     try {
       await session.stop();
     } catch (_) {
       // Already stopped by hand.
     }
+    // The bike came back while the files were being closed.
+    if (bikeLive.value) await _startIfNeeded();
   }
 
   void dispose() {

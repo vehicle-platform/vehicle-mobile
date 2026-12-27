@@ -25,6 +25,7 @@ import 'package:vehicle_mobile/ui/assistant/ride_voice_view.dart';
 import 'package:vehicle_mobile/ui/rides/quantities.dart';
 import 'package:vehicle_mobile/ui/widgets/cockpit.dart';
 import 'package:vehicle_mobile/ui/assistant/voice_widgets.dart';
+import 'package:vehicle_mobile/ui/shell/command_bar.dart';
 import 'package:vehicle_mobile/ui/shell/shell_scope.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
 import 'package:vehicle_mobile/ui/theme/layout.dart';
@@ -314,6 +315,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
           onDelete: _deleteConversation,
           onSearch: _convs.search,
           onRetry: _convs.load,
+          onLoadMore: _convs.hasMore ? _convs.loadMore : null,
+          loadingMore: _convs.loadingMore,
+          loadMoreFailed: _convs.loadMoreFailed,
         ),
       );
 
@@ -625,6 +629,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
           ),
         );
 
+        // Five buttons leave no room for the name and the model on a phone.
+        final compactBar =
+            Breakpoints.isCompact(MediaQuery.sizeOf(context).width);
         return Scaffold(
           appBar: AppBar(
             toolbarHeight: 64,
@@ -656,21 +663,24 @@ class _AssistantScreenState extends State<AssistantScreen> {
                         icon: const Icon(Icons.history),
                         onPressed: _openConversationsSheet,
                       ),
-                    IconButton(
-                      key: const ValueKey('temporary-chat-toggle'),
-                      tooltip: _temporary
-                          ? l.assistantTemporaryOff
-                          : l.assistantTemporaryChat,
-                      icon: Icon(
-                        _temporary
-                            ? Icons.visibility_off
-                            : Icons.visibility_off_outlined,
-                        color: _temporary ? t.accent : null,
+                    if (!compactBar)
+                      IconButton(
+                        key: const ValueKey('temporary-chat-toggle'),
+                        tooltip: _temporary
+                            ? l.assistantTemporaryOff
+                            : l.assistantTemporaryChat,
+                        icon: Icon(
+                          _temporary
+                              ? Icons.visibility_off
+                              : Icons.visibility_off_outlined,
+                          color: _temporary ? t.accent : null,
+                        ),
+                        onPressed: _sending ? null : _toggleTemporary,
                       ),
-                      onPressed: _sending ? null : _toggleTemporary,
-                    ),
                     const HeaderActions(),
-                    if (_messages.isNotEmpty)
+                    if (compactBar)
+                      _moreMenu(l, t)
+                    else if (_messages.isNotEmpty)
                       IconButton(
                         tooltip: l.assistantClear,
                         icon: const Icon(Icons.delete_sweep_outlined),
@@ -696,6 +706,31 @@ class _AssistantScreenState extends State<AssistantScreen> {
       },
     );
   }
+
+  /// Phone width: the rarely used actions behind one button. Its icon shows a
+  /// running temporary chat, so the state stays visible.
+  Widget _moreMenu(AppLocalizations l, VehicleTokens t) =>
+      PopupMenuButton<VoidCallback>(
+        key: const ValueKey('chat-more-menu'),
+        tooltip: l.assistantMore,
+        icon: Icon(_temporary ? Icons.visibility_off : Icons.more_vert,
+            color: _temporary ? t.accent : null),
+        enabled: !_sending,
+        onSelected: (run) => run(),
+        itemBuilder: (_) => [
+          CheckedPopupMenuItem(
+            key: const ValueKey('temporary-chat-toggle'),
+            value: _toggleTemporary,
+            checked: _temporary,
+            child: Text(l.assistantTemporaryChat),
+          ),
+          if (_messages.isNotEmpty)
+            PopupMenuItem(
+              value: _startNewChat,
+              child: Text(l.assistantClear),
+            ),
+        ],
+      );
 
   /// Last assistant message with data, for the riding voice mode and the panel.
   ChatMessage? get _lastAnswer {
@@ -744,7 +779,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     ]);
   }
 
-  /// The conversation list with the Cmd+K search bar on top (wide layout).
+  /// The conversation list with the search bar on top (wide layout).
   Widget _sidebar() {
     final t = context.vehicle;
     final shell = ShellScope.maybeOf(context);
@@ -774,7 +809,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                               .bodySmall!
                               .copyWith(color: t.noData)),
                     ),
-                    Text('Cmd+K',
+                    Text(commandBarShortcutText(context.l10n),
                         style:
                             numberFace(12, FontWeight.w500, color: t.noData)),
                   ],

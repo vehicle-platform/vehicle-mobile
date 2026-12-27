@@ -84,10 +84,10 @@ class _LiveScreenState extends State<LiveScreen> {
 
   void _onMarkRejected() {
     if (!mounted) return;
-    _showMarkMessage(context.l10n.rideMarkRejected);
+    _showMessage(context.l10n.rideMarkRejected);
   }
 
-  void _showMarkMessage(String message) {
+  void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
@@ -109,9 +109,9 @@ class _LiveScreenState extends State<LiveScreen> {
     final kindLabel = selection.kind.label(l);
     switch (outcome) {
       case MarkSendOutcome.sent:
-        _showMarkMessage(l.rideMarkSaved(kindLabel));
+        _showMessage(l.rideMarkSaved(kindLabel));
       case MarkSendOutcome.queued:
-        _showMarkMessage(
+        _showMessage(
             l.rideMarkQueuedOffline(_markQueue.pendingCount.value, kindLabel));
       case MarkSendOutcome.rejected:
         break; // `_onMarkRejected` already told the rider.
@@ -127,7 +127,11 @@ class _LiveScreenState extends State<LiveScreen> {
     setState(() => _connecting = true);
     _connectTimeout?.cancel();
     _connectTimeout = Timer(const Duration(seconds: 20), () {
-      if (mounted) setState(() => _connecting = false);
+      if (!mounted) return;
+      setState(() => _connecting = false);
+      if (widget.bleService.otherBikeSeen) {
+        _showMessage(context.l10n.rideLiveOtherBike);
+      }
     });
     widget.bleService.connectToBike();
   }

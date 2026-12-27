@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -84,6 +85,26 @@ void main() {
     expect(r.error, ApkFetchError.unreachable);
     expect(Directory('${dir.path}/app_update').listSync().whereType<File>(),
         isEmpty);
+  });
+
+  test('a transfer that stalls fails as unreachable and leaves no file',
+      () async {
+    final body = StreamController<List<int>>();
+    addTearDown(body.close);
+    final f = IoApkFetcher(
+        httpClient: MockClient.streaming((request, _) async =>
+            http.StreamedResponse(body.stream, 200,
+                contentLength: bytes.length)),
+        cacheDir: () async => dir,
+        stallTimeout: const Duration(milliseconds: 50));
+    body.add(bytes.sublist(0, 500));
+    final r = await f.download(
+        baseUrl: _base,
+        token: 't',
+        release: releaseFor(bytes),
+        onProgress: (_) {});
+    expect(r.error, ApkFetchError.unreachable);
+    expect(Directory('${dir.path}/app_update').listSync(), isEmpty);
   });
 
   test('a SHA-256 mismatch is rejected and the file is deleted', () async {

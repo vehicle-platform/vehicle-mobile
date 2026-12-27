@@ -9,12 +9,25 @@ import 'package:vehicle_defs/vehicle_defs.dart';
 import 'package:vehicle_mobile/models/gps_block.dart';
 import 'package:vehicle_mobile/models/rider_input.dart';
 import 'package:vehicle_mobile/models/telemetry_data.dart';
+import 'package:vehicle_mobile/services/paired_bike.dart';
 
 /// BLE client. GATT UUIDs and the requested ATT MTU come from the generated
 /// [BleGatt] (vehicle-defs `ble/ble_schema.json`, D-061); nothing about
 /// the GATT layout is hand-written here.
 class BleService {
-  /// Advertised-name prefix of the vehicle's BLE server. Exposed so callers
+  BleService({this.pairedBike = const PairedBikeStore()});
+
+  /// The bike to connect to once a pairing succeeded (MOB-4).
+  final PairedBikeStore pairedBike;
+
+  bool _otherBikeSeen = false;
+
+  /// The last scan saw a device with a bike's name that is not the paired one
+  /// (it is never connected). Lets the UI say why nothing connects.
+  bool get otherBikeSeen => _otherBikeSeen;
+
+  /// Advertised-name prefix of the vehicle's BLE server; only a hint, used
+  /// until a bike is paired (see [matchBike]). Exposed so callers
   /// (e.g. session metadata) can reference the same constant instead of
   /// hand-copying the literal. Not part of the BLE schema (a scan filter, not
   /// a layout fact).
@@ -130,6 +143,8 @@ class BleService {
 
       await FlutterBluePlus.stopScan();
       await _scanSubscription?.cancel();
+      _otherBikeSeen = false;
+      final pairedId = await pairedBike.load();
 
       // Start scanning for Honda CL250 BLE server
       await FlutterBluePlus.startScan(timeout: const Duration(seconds: 15));
@@ -137,7 +152,14 @@ class BleService {
       _scanSubscription = FlutterBluePlus.scanResults.listen((results) async {
         for (ScanResult r in results) {
           final devName = r.device.platformName.isNotEmpty ? r.device.platformName : r.device.advName;
-          if (devName.contains(targetDeviceNamePrefix)) {
+          final match = matchBike(
+            id: r.device.remoteId.str,
+            name: devName,
+            namePrefix: targetDeviceNamePrefix,
+            pairedId: pairedId,
+          );
+          if (match == BikeMatch.otherBike) _otherBikeSeen = true;
+          if (match == BikeMatch.connect) {
             await _scanSubscription?.cancel();
             _scanSubscription = null;
             await FlutterBluePlus.stopScan();
@@ -289,6 +311,11 @@ class BleService {
               _setGpsLink(const GpsLinkStatus(GpsLinkState.notOffered));
             } else {
               await _subscribeGps(_targetDevice!, gpsCharacteristic);
+              // The gps subscription needs a bonded link, so it proves the
+              // pairing: from now on only this device is connected.
+              if (_gpsLinkStatus.state == GpsLinkState.subscribed) {
+                await pairedBike.save(r.device.remoteId.str);
+              }
             }
             break;
           }

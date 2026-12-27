@@ -41,6 +41,7 @@ class AppNotification {
     this.vehicleId,
     this.sessionId,
     this.faultId,
+    this.ruleId,
     this.read = false,
   });
 
@@ -52,6 +53,9 @@ class AppNotification {
   final String body;
   final String? sessionId;
   final String? faultId;
+
+  /// The alert rule of vehicle-defs behind an in-ride alert, else null.
+  final String? ruleId;
   final String createdUtc;
   final bool read;
 
@@ -68,6 +72,7 @@ class AppNotification {
         body: body,
         sessionId: sessionId,
         faultId: faultId,
+        ruleId: ruleId,
         createdUtc: createdUtc,
         read: read ?? this.read,
       );
@@ -94,6 +99,7 @@ class AppNotification {
       body: json['body'] is String ? json['body'] as String : '',
       sessionId: str('session_id'),
       faultId: str('fault_id'),
+      ruleId: str('rule_id'),
       createdUtc:
           json['created_utc'] is String ? json['created_utc'] as String : '',
       read: json['read'] == true,

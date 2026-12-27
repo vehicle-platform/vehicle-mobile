@@ -252,7 +252,8 @@ class _AssistantModelScreenState extends State<AssistantModelScreen> {
     }
     final result =
         await _client.models(baseUrl: widget.baseUrl, token: widget.token);
-    if (!mounted) return;
+    // Another provider may have been picked while the list was loading.
+    if (!mounted || _selected != provider.id) return;
     setState(() => _models = result.isSuccess ? result.value! : const []);
   }
 
@@ -615,7 +616,10 @@ class _AssistantModelScreenState extends State<AssistantModelScreen> {
     if (_models.isNotEmpty) {
       final ids = _models.map((m) => m.id).toList();
       final current = _model.text.trim();
-      final value = ids.contains(current)
+      // A model the provider does not list (typed before the list was there)
+      // stays the choice; only an empty field takes the default.
+      final unlisted = current.isNotEmpty && !ids.contains(current);
+      final value = current.isNotEmpty
           ? current
           : (ids.contains(_provider?.defaultModel)
               ? _provider!.defaultModel
@@ -627,6 +631,7 @@ class _AssistantModelScreenState extends State<AssistantModelScreen> {
         isExpanded: true,
         decoration: InputDecoration(labelText: l.settingsModelLabel),
         items: [
+          if (unlisted) DropdownMenuItem(value: current, child: Text(current)),
           for (final m in _models)
             DropdownMenuItem(value: m.id, child: Text(m.label)),
         ],

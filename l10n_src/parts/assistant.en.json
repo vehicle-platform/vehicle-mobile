@@ -2,10 +2,11 @@
   "assistantGreeting": "Hello, I am Kanthaka. What would you like to know?",
   "assistantExample1": "How was my last ride?",
   "assistantExample2": "Summary of the last ride",
-  "assistantExample3": "Any recorded faults?",
+  "assistantExample3": "What faults can this bike have?",
   "assistantHint": "Type a question",
   "assistantHintListening": "Listening...",
   "assistantSend": "Send",
+  "assistantMore": "More",
   "assistantClear": "Clear conversation",
   "assistantRideChip": "Ride {id}",
   "@assistantRideChip": {
@@ -30,6 +31,7 @@
   "assistantSourceError": "Error",
   "assistantModelTemplate": "Template answer (no model)",
   "assistantModelNone": "Not answered (no model)",
+  "assistantModelLocal": "Local model",
   "assistantModelChipLabel": "Assistant model: {text}",
   "@assistantModelChipLabel": {
     "placeholders": {
@@ -152,6 +154,7 @@
   "assistantDeleteFailed": "Could not delete the conversation.",
   "assistantSearchFailed": "Search failed. Try again.",
   "assistantChatsLoadFailed": "Could not load your conversations.",
+  "assistantOlderChats": "Show older conversations",
   "assistantChatsRetry": "Try again",
   "assistantYou": "You",
   "assistantListening": "Listening",

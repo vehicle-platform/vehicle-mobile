@@ -2,9 +2,22 @@ import 'package:flutter/material.dart';
 
 import 'package:vehicle_mobile/l10n/l10n.dart';
 import 'package:vehicle_mobile/services/app_settings.dart';
+import 'package:vehicle_mobile/services/ride_client.dart';
 import 'package:vehicle_mobile/ui/telemetry/link_status.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
 import 'package:vehicle_mobile/ui/widgets/common.dart';
+
+/// What went wrong with a read request, in the app language. The client's own
+/// message is English, so it only follows as the detail of an unexpected answer.
+String rideErrorText(AppLocalizations l, RideResult<Object?> result) {
+  if (result.unreachable) return l.logbookErrorUnreachable;
+  final detail = result.message ?? result.outcome.name;
+  return switch (result.outcome) {
+    RideOutcome.unauthorized => l.logbookBringupUnauthorized,
+    RideOutcome.unavailable => l.logbookErrorNotReady(detail),
+    _ => l.logbookErrorFailed(detail),
+  };
+}
 
 /// The same cleartext warning the Settings screen shows, for the read-only
 /// ride screens that send the same bearer token.

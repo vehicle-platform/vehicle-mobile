@@ -155,6 +155,40 @@ Future<void> _openMenu(WidgetTester tester, String id, String item) async {
 }
 
 void main() {
+  testWidgets('on a phone the rare actions share one menu', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final server = _Server()
+      ..onChat = (_) => _json({
+            'answer': 'An answer.',
+            'source': 'template',
+            'chips': <String>[],
+          });
+    await tester.pumpWidget(server.screen());
+    await tester.pumpAndSettle();
+    const menu = ValueKey('chat-more-menu');
+
+    await tester.tap(find.byKey(menu));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear conversation'), findsNothing); // nothing to clear
+    await tester.tap(find.byKey(const ValueKey('temporary-chat-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('temporary-chat-banner')), findsOneWidget);
+    expect(find.descendant(
+            of: find.byKey(menu), matching: find.byIcon(Icons.visibility_off)),
+        findsOneWidget);
+
+    await _type(tester, 'a question');
+    await tester.pumpAndSettle();
+    expect(server.chatBodies.last['temporary'], isTrue);
+    await tester.tap(find.byKey(menu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear conversation'));
+    await tester.pumpAndSettle();
+    expect(find.text('An answer.'), findsNothing);
+  });
+
   testWidgets(
       'temporary mode: switching OFF starts a new chat, a returned conversation_id is ignored and the list is not refreshed',
       (tester) async {

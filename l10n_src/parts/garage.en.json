@@ -26,6 +26,7 @@
   "garageFaultsLoading": "Loading faults...",
   "garageFaultsNoServer": "No vehicle-server configured. Add a host with its device token in Settings.",
   "garageFaultsRetry": "Retry",
+  "garageFaultsCatalogNote": "Faults this bike can have, from its catalog. This list does not mean that one was detected.",
   "garageFaultsEmpty": "The host lists no faults.",
   "garageAnnounceAdviseStop": "Stop in a safe place and have the engine checked.",
   "garageAnnounceFault": "High-priority warning: {title}. Stop in a safe place and have the engine checked.",

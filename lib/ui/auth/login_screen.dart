@@ -24,6 +24,12 @@ String authFailureText(AppLocalizations l, AuthResult result) {
     case AuthOutcome.conflict:
       return l.settingsAuthUsernameTaken;
     case AuthOutcome.invalid:
+      if (result.invalidFields.contains('username')) {
+        return l.settingsAuthUsernameRule;
+      }
+      if (result.passwordMinLength case final min?) {
+        return l.settingsAuthPasswordShort(min);
+      }
       return l
           .settingsAuthInvalid(result.message ?? l.settingsAuthInvalidFallback);
     case AuthOutcome.rateLimited:

@@ -314,6 +314,12 @@ New keys (D-066 item 4):
   `vehicle_signal_lost_blocks`, `vehicle_signal_lost_percent` (0 / `0.0` when
   no block arrived; percent = lost / (count + lost) * 100).
 
+An interrupted recording (the app was killed or the phone switched off) has no
+`summary.json`. Before it is uploaded or shared, the app drops a half-written
+last CSV row and writes a `summary.json` with `interrupted: true` and only
+`duration_ms`, `packet_count`, `lost_count`, `loss_percent`,
+`first_packet_utc` and `last_packet_utc`, read from the CSV files.
+
 ## Upload to vehicle-server
 
 - `POST {baseUrl}/sessions`, `multipart/form-data`, field name `archive`,

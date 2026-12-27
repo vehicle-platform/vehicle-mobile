@@ -230,8 +230,10 @@ class _RecordScreenState extends State<RecordScreen> {
     );
   }
 
+  /// Accepts "72.5" and "72,5": the number keyboard of many languages (Turkish
+  /// too) offers only the comma.
   double? _parseDouble(String text) =>
-      text.trim().isEmpty ? null : double.tryParse(text.trim());
+      double.tryParse(text.trim().replaceAll(',', '.'));
 
   SessionMeta _buildMetaFromForm() {
     return SessionMeta(
@@ -300,8 +302,10 @@ class _RecordScreenState extends State<RecordScreen> {
     setState(() => _uploadStatuses[sessionId] =
         const SessionUploadStatus(state: SessionUploadState.uploading));
     final status = await _uploader.upload(sessionId, _settings);
+    // A failed repeat of a successful upload stays "uploaded" in the list.
+    final stored = await _uploader.readStatus(sessionId);
     if (!mounted) return;
-    setState(() => _uploadStatuses[sessionId] = status);
+    setState(() => _uploadStatuses[sessionId] = stored);
     final l = context.l10n;
     if (status.state == SessionUploadState.failed) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
