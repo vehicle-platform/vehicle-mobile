@@ -392,7 +392,17 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
+    // The date is the title, the id a detail.
+    final start = DateTime.utc(2026, 1, 16, 9).toLocal();
+    expect(
+        find.textContaining(
+            '${start.hour.toString().padLeft(2, '0')}:00'),
+        findsOneWidget);
     expect(find.text('20260116-090000-bbbb'), findsOneWidget);
+    // Engineering signals are closed at first.
+    expect(_readout('12.3', 'km'), findsNothing);
+    await tester.tap(find.text('All signals (2)'));
+    await tester.pumpAndSettle();
     expect(find.text('ride cl250_ride.yaml'), findsOneWidget);
     expect(find.text('defs 1.2.3'), findsOneWidget);
     expect(_readout('12.3', 'km'), findsOneWidget);

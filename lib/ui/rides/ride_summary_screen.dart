@@ -7,6 +7,7 @@ import 'package:vehicle_mobile/l10n/rider_format.dart';
 import 'package:vehicle_mobile/models/health_windows.dart';
 import 'package:vehicle_mobile/models/ride_mark.dart';
 import 'package:vehicle_mobile/models/ride_summary.dart';
+import 'package:vehicle_mobile/models/session_meta.dart';
 import 'package:vehicle_mobile/services/app_settings.dart';
 import 'package:vehicle_mobile/services/marks_client.dart';
 import 'package:vehicle_mobile/services/ride_client.dart';
@@ -277,6 +278,12 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
         .where((signal) => signal.status == 'computed')
         .toList(growable: false);
     final scalars = computed.whereType<ScalarSummary>().toList(growable: false);
+    final rider = scalars.where((s) => isRiderQuantity(s.name)).toList()
+      ..sort((a, b) => riderQuantityOrder
+          .indexOf(a.name)
+          .compareTo(riderQuantityOrder.indexOf(b.name)));
+    final engineering =
+        scalars.where((s) => !isRiderQuantity(s.name)).toList(growable: false);
     final perGear =
         computed.whereType<PerGearSummary>().toList(growable: false);
     final binned = computed.whereType<BinnedSummary>().toList(growable: false);
@@ -305,10 +312,15 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
         if (summary.signals.isEmpty)
           SectionCard(child: Text(context.l10n.logbookNoSignals))
         else ...[
-          if (scalars.isNotEmpty) ...[
-            SectionLabel(context.l10n.logbookSignals),
-            _scalarList(scalars),
+          if (rider.isNotEmpty) ...[
+            SectionLabel(context.l10n.logbookRiderQuantities),
+            _scalarList(rider),
           ],
+          if (engineering.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Spacing.lg),
+              child: _allSignals(engineering),
+            ),
           if (perGear.isNotEmpty) ...[
             SectionLabel(context.l10n.logbookPerGear),
             for (final signal in perGear) _perGearSection(signal),
@@ -344,15 +356,33 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
     );
   }
 
+  /// The engineering signals, closed at first (D-130).
+  Widget _allSignals(List<ScalarSummary> signals) {
+    return SectionCard(
+      padding: EdgeInsets.zero,
+      child: ExpansionTile(
+        key: const ValueKey('all-signals'),
+        title: Text('${context.l10n.logbookAllSignals} (${signals.length})'),
+        childrenPadding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [_scalarList(signals)],
+      ),
+    );
+  }
+
   Widget _header(RideSummary summary) {
     final theme = Theme.of(context);
     final l = context.l10n;
+    final start = sessionStartUtc(summary.sessionId);
     return Padding(
       padding: const EdgeInsets.only(bottom: Spacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(summary.sessionId,
+          Text(
+              start == null
+                  ? summary.sessionId
+                  : RiderFormat.of(context).dateTime(start),
               style: numberFace(24, FontWeight.w600,
                   color: context.vehicle.textPrimary)),
           const SizedBox(height: Spacing.xs),
@@ -360,6 +390,8 @@ class _RideSummaryScreenState extends State<RideSummaryScreen> {
             spacing: Spacing.lg,
             runSpacing: Spacing.xs,
             children: [
+              if (start != null)
+                Text(summary.sessionId, style: theme.textTheme.bodySmall),
               Text(l.logbookRideDefinition(summary.rideDefinition ?? '–'),
                   style: theme.textTheme.bodySmall),
               Text(l.logbookDefsVersion(summary.defsVersion ?? '–'),
