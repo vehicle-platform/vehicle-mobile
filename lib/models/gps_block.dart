@@ -172,8 +172,33 @@ enum GpsLinkState {
   failed,
 }
 
+/// What the rider can do about a failed `gps` subscription (D-157).
+enum GpsLinkFailure {
+  /// The phone is not bonded and bonding failed: the node refuses an unknown
+  /// phone while its pairing window is closed.
+  notPaired,
+
+  /// The phone has a bond, but the encrypted subscription failed. The node
+  /// keeps 4 bonds and drops the oldest, so its side may be gone. A short
+  /// radio problem looks the same, so the bond is never removed by the app.
+  savedPairingFailed,
+
+  /// Bonding worked on this connection, the subscription did not.
+  other;
+
+  /// [bondedBefore] is null where the platform does not tell (iOS): pairing is
+  /// then the likely cause. [bondedNow]: bonding completed on this connection.
+  static GpsLinkFailure of({required bool? bondedBefore, required bool bondedNow}) {
+    if (bondedNow) return other;
+    return bondedBefore == true ? savedPairingFailed : notPaired;
+  }
+}
+
 class GpsLinkStatus {
-  const GpsLinkStatus(this.state, {this.reason});
+  const GpsLinkStatus(this.state, {this.reason, this.failure});
+
+  /// [GpsLinkState.failed] only.
+  final GpsLinkFailure? failure;
 
   /// Why the subscription failed ([GpsLinkState.failed] only), with any
   /// device address redacted (see [redactDeviceIds]).
