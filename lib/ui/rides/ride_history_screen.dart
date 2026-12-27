@@ -95,7 +95,7 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
         _selected = _validSelection(result.data!);
       } else {
         _table = null;
-        _error = result.message ?? result.outcome.name;
+        _error = rideErrorText(context.l10n, result);
       }
     });
   }
