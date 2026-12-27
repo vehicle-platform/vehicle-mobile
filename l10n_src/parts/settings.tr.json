@@ -49,7 +49,7 @@
       }
     }
   },
-  "settingsHosts": "Sunucular (vehicle-server)",
+  "settingsHosts": "Sunucular",
   "settingsAddHost": "Sunucu ekle",
   "settingsEditHost": "Sunucuyu düzenle",
   "settingsDeleteHost": "Sunucuyu sil",
