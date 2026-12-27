@@ -698,6 +698,7 @@
   "logbookRiderQuantities": "Ride quantities",
   "logbookAllSignals": "All signals",
   "logbookCompareDone": "Done",
+  "rideLiveOtherBike": "Your paired bike was not found, but another one is nearby. To switch, forget the paired bike in Settings.",
   "rideLiveOpenRecord": "Open the Record screen",
   "rideSynthTitle": "SYNTHETIC DATA",
   "rideSynthText": "The node is generating mock values. Nothing shown here comes from the bike.",
@@ -1181,6 +1182,17 @@
   "settingsEnterName": "Enter a name",
   "settingsEnterUrl": "Enter the server URL",
   "settingsUpload": "Upload",
+  "settingsPairedBike": "Paired bike",
+  "settingsPairedBikeId": "Bike ending in {id}",
+  "@settingsPairedBikeId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPairedBikeHint": "The app connects only to this bike. Forget it before pairing a new board.",
+  "settingsPairedBikeForget": "Forget this bike",
   "settingsWifiOnly": "Upload only on Wi-Fi",
   "settingsWifiOnlyHint": "Session archives can be several MB; avoid mobile data by default.",
   "settingsReadAnswers": "Read answers aloud",

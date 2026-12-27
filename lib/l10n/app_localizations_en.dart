@@ -1123,6 +1123,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logbookCompareDone => 'Done';
 
   @override
+  String get rideLiveOtherBike =>
+      'Your paired bike was not found, but another one is nearby. To switch, forget the paired bike in Settings.';
+
+  @override
   String get rideLiveOpenRecord => 'Open the Record screen';
 
   @override
@@ -1873,6 +1877,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsUpload => 'Upload';
+
+  @override
+  String get settingsPairedBike => 'Paired bike';
+
+  @override
+  String settingsPairedBikeId(String id) {
+    return 'Bike ending in $id';
+  }
+
+  @override
+  String get settingsPairedBikeHint =>
+      'The app connects only to this bike. Forget it before pairing a new board.';
+
+  @override
+  String get settingsPairedBikeForget => 'Forget this bike';
 
   @override
   String get settingsWifiOnly => 'Upload only on Wi-Fi';

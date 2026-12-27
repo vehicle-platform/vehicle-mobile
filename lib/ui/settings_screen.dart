@@ -23,6 +23,7 @@ import 'package:vehicle_mobile/ui/settings/assistant_memory_screen.dart';
 import 'package:vehicle_mobile/ui/settings/assistant_model_screen.dart';
 import 'package:vehicle_mobile/ui/settings/app_update_section.dart';
 import 'package:vehicle_mobile/ui/settings/assistant_switch_section.dart';
+import 'package:vehicle_mobile/ui/settings/paired_bike_section.dart';
 import 'package:vehicle_mobile/services/app_update/app_update_controller.dart';
 import 'package:vehicle_mobile/ui/telemetry/link_status.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
@@ -357,6 +358,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: Spacing.lg),
+                    const PairedBikeSection(),
                     const AlertTypesSection(),
                     const SizedBox(height: Spacing.lg),
                     SectionLabel(l.settingsUpload),
