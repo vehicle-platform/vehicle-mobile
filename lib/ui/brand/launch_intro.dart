@@ -132,7 +132,8 @@ class _LaunchIntroState extends State<LaunchIntro>
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _finish,
-      child: ColoredBox(
+      // A Material, not a ColoredBox: without one Flutter underlines the text.
+      child: Material(
         color: Colors.black,
         child: SafeArea(
           child: Center(
