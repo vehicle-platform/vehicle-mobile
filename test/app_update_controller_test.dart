@@ -118,6 +118,19 @@ void main() {
     expect(controller.state, isA<AppUpdateReadyToInstall>());
   });
 
+  test('a second tap or a check during the start does not run twice',
+      () async {
+    await controller.check();
+    final first = controller.startUpdate();
+    final second = controller.startUpdate();
+    final check = controller.check();
+    await Future.wait([first, second, check]);
+    expect(fetcher.calls, ['download', 'verify']);
+    expect(port.calls.where((c) => c.startsWith('install:')), hasLength(1));
+    expect(latestCalls, 1);
+    expect(controller.state, isA<AppUpdateReadyToInstall>());
+  });
+
   test('SHA mismatch rejects, nothing is installed', () async {
     fetcher.verdict = ApkVerdict.hashMismatch;
     await controller.check();
@@ -208,6 +221,29 @@ void main() {
     expect(controller.state, isA<AppUpdateAvailable>());
     moving.value = false;
     expect(controller.indicatorVisible, isTrue);
+  });
+
+  test('a ride that starts during the download holds the install dialog back',
+      () async {
+    await controller.check();
+    controller.addListener(() {
+      if (controller.state is AppUpdateVerifying) moving.value = true;
+    });
+    final update = controller.startUpdate();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(fetcher.calls, ['download', 'verify']);
+    expect(port.calls.where((c) => c.startsWith('install')), isEmpty);
+
+    // The shell goes away and comes back during the ride (sign-out).
+    controller.movingSource = null;
+    controller.movingSource = moving;
+    await Future<void>.delayed(Duration.zero);
+    expect(port.calls.where((c) => c.startsWith('install')), isEmpty);
+
+    moving.value = false;
+    await update;
+    expect(port.calls.last, 'install:/cache/12.apk');
+    expect(controller.state, isA<AppUpdateReadyToInstall>());
   });
 
   test('foreground resume checks again only when the interval has passed',

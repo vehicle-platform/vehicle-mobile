@@ -122,10 +122,11 @@
   "assistantGreeting": "Hello, I am Kanthaka. What would you like to know?",
   "assistantExample1": "How was my last ride?",
   "assistantExample2": "Summary of the last ride",
-  "assistantExample3": "Any recorded faults?",
+  "assistantExample3": "What faults can this bike have?",
   "assistantHint": "Type a question",
   "assistantHintListening": "Listening...",
   "assistantSend": "Send",
+  "assistantMore": "More",
   "assistantClear": "Clear conversation",
   "assistantRideChip": "Ride {id}",
   "@assistantRideChip": {
@@ -150,6 +151,7 @@
   "assistantSourceError": "Error",
   "assistantModelTemplate": "Template answer (no model)",
   "assistantModelNone": "Not answered (no model)",
+  "assistantModelLocal": "Local model",
   "assistantModelChipLabel": "Assistant model: {text}",
   "@assistantModelChipLabel": {
     "placeholders": {
@@ -272,6 +274,7 @@
   "assistantDeleteFailed": "Could not delete the conversation.",
   "assistantSearchFailed": "Search failed. Try again.",
   "assistantChatsLoadFailed": "Could not load your conversations.",
+  "assistantOlderChats": "Show older conversations",
   "assistantChatsRetry": "Try again",
   "assistantYou": "You",
   "assistantListening": "Listening",
@@ -354,6 +357,9 @@
   "linkUp": "Live",
   "linkDown": "Not connected",
   "revScaleUnit": "x1000 rpm",
+  "formatHours": "h",
+  "formatMinutes": "min",
+  "formatSeconds": "s",
   "formatToday": "Today",
   "formatYesterday": "Yesterday",
   "garageNotificationsTitle": "Notifications",
@@ -395,6 +401,7 @@
   "garageFaultsLoading": "Loading faults...",
   "garageFaultsNoServer": "No vehicle-server configured. Add a host with its device token in Settings.",
   "garageFaultsRetry": "Retry",
+  "garageFaultsCatalogNote": "Faults this bike can have, from its catalog. This list does not mean that one was detected.",
   "garageFaultsEmpty": "The host lists no faults.",
   "garageAnnounceAdviseStop": "Stop in a safe place and have the engine checked.",
   "garageAnnounceFault": "High-priority warning: {title}. Stop in a safe place and have the engine checked.",
@@ -429,6 +436,7 @@
       }
     }
   },
+  "logbookNoRides": "No rides yet.",
   "logbookNoRidesInRange": "No rides in this range.",
   "logbookSkippedHint": "{count, plural, =1{1 session without a stored summary skipped.} other{{count} sessions without a stored summary skipped.}}",
   "@logbookSkippedHint": {
@@ -570,9 +578,24 @@
   "logbookBringupUnauthorized": "Unauthorized: check the API token in Settings.",
   "logbookBringupNotFound": "the server does not have this session (upload it first)",
   "logbookBringupInvalid": "invalid request",
-  "logbookBringupUnavailable": "server unavailable",
-  "logbookBringupFailed": "request failed",
   "logbookSettingsReadFailed": "Could not read the server settings.",
+  "logbookErrorUnreachable": "Could not reach the server. Check that it is on and that the phone can reach its network.",
+  "logbookErrorNotReady": "The server is not ready: {detail}",
+  "@logbookErrorNotReady": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "logbookErrorFailed": "The request failed: {detail}",
+  "@logbookErrorFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "logbookNoBringupAnswer": "The server returned no bring-up answer.",
   "logbookNoChecks": "The server returned no checks for this gate.",
   "logbookChecks": "Checks",
@@ -698,6 +721,7 @@
   "logbookRiderQuantities": "Ride quantities",
   "logbookAllSignals": "All signals",
   "logbookCompareDone": "Done",
+  "rideLiveOtherBike": "Your paired bike was not found, but another one is nearby. To switch, forget the paired bike in Settings.",
   "rideLiveOpenRecord": "Open the Record screen",
   "rideSynthTitle": "SYNTHETIC DATA",
   "rideSynthText": "The node is generating mock values. Nothing shown here comes from the bike.",
@@ -1151,7 +1175,7 @@
       }
     }
   },
-  "settingsHosts": "Hosts (vehicle-server)",
+  "settingsHosts": "Hosts",
   "settingsAddHost": "Add host",
   "settingsEditHost": "Edit host",
   "settingsDeleteHost": "Delete host",
@@ -1181,6 +1205,17 @@
   "settingsEnterName": "Enter a name",
   "settingsEnterUrl": "Enter the server URL",
   "settingsUpload": "Upload",
+  "settingsPairedBike": "Paired bike",
+  "settingsPairedBikeId": "Bike ending in {id}",
+  "@settingsPairedBikeId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPairedBikeHint": "The app connects only to this bike. Forget it before pairing a new board.",
+  "settingsPairedBikeForget": "Forget this bike",
   "settingsWifiOnly": "Upload only on Wi-Fi",
   "settingsWifiOnlyHint": "Session archives can be several MB; avoid mobile data by default.",
   "settingsReadAnswers": "Read answers aloud",
@@ -1321,6 +1356,15 @@
       }
     }
   },
+  "settingsAuthUsernameRule": "The username needs 3 to 32 characters: a-z, 0-9, dot, underscore or hyphen.",
+  "settingsAuthPasswordShort": "The password needs at least {count} characters.",
+  "@settingsAuthPasswordShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsAuthInvalidFallback": "invalid input",
   "settingsAuthNotSupported": "This server does not support account sign-in. Connect with a device token under Advanced.",
   "settingsAuthRequestFailed": "The request failed: {detail}",
@@ -1360,6 +1404,8 @@
   "settingsMemoryDeleteAllTitle": "Delete all saved facts?",
   "settingsMemoryDeleteAllBody": "Removes every saved fact from the assistant's memory on the server.",
   "settingsMemoryDeletedAll": "All saved facts deleted.",
+  "settingsMemorySaveFailed": "Could not save the change. The fact is unchanged.",
+  "settingsMemoryDeleteFailed": "Could not delete. The saved facts are unchanged.",
   "settingsMemoryExport": "Export my chats",
   "settingsMemoryExportSubtitle": "Download or share all conversations and memory facts as JSON.",
   "settingsMemoryExportDone": "Chat export ready.",

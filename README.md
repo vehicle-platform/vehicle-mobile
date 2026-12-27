@@ -126,11 +126,11 @@ python3 tool/l10n_merge.py           # merge l10n_src/parts into lib/l10n/app_{e
 flutter gen-l10n                     # regenerate lib/l10n/app_localizations*.dart
 flutter analyze
 flutter test
-flutter build web --release --base-href /app/   # computer client served by vehicle-server at /app
+flutter build web --release --base-href /app/ --no-web-resources-cdn   # computer client served by vehicle-server at /app
 flutter build apk --release                     # Android APK (debug-signed in CI)
 ```
 
-Web and macOS: `flutter build macos` for the desktop client. `vehicle-server` serves the web build without auth at `/app` on the same origin: point `VEHICLE_WEB_APP_DIR` at `build/web`. BLE telemetry, signals, recording and diagnostics are phone-only (Android/iOS) and compiled out of the web build (`lib/ui/phone/phone_tabs_stub.dart`). The macOS sandbox has `com.apple.security.network.client` plus the audio-input entitlement for voice. Speech recognition and read-aloud work on Android, web (browser speech APIs) and macOS.
+Web and macOS: `flutter build macos` for the desktop client. `vehicle-server` serves the web build without auth at `/app` on the same origin: point `VEHICLE_WEB_APP_DIR` at `build/web`. Keep `--no-web-resources-cdn`: without it the page loads its renderer from gstatic.com and stays blank on a network without internet, such as the Pi's own. BLE telemetry, signals, recording and diagnostics are phone-only (Android/iOS) and compiled out of the web build (`lib/ui/phone/phone_tabs_stub.dart`). The macOS sandbox has `com.apple.security.network.client` plus the audio-input entitlement for voice. Speech recognition and read-aloud work on Android, web (browser speech APIs) and macOS.
 
 ## License
 

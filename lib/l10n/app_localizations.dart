@@ -485,7 +485,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistantExample3.
   ///
   /// In en, this message translates to:
-  /// **'Any recorded faults?'**
+  /// **'What faults can this bike have?'**
   String get assistantExample3;
 
   /// No description provided for @assistantHint.
@@ -505,6 +505,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send'**
   String get assistantSend;
+
+  /// No description provided for @assistantMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get assistantMore;
 
   /// No description provided for @assistantClear.
   ///
@@ -565,6 +571,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not answered (no model)'**
   String get assistantModelNone;
+
+  /// No description provided for @assistantModelLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local model'**
+  String get assistantModelLocal;
 
   /// No description provided for @assistantModelChipLabel.
   ///
@@ -878,6 +890,12 @@ abstract class AppLocalizations {
   /// **'Could not load your conversations.'**
   String get assistantChatsLoadFailed;
 
+  /// No description provided for @assistantOlderChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older conversations'**
+  String get assistantOlderChats;
+
   /// No description provided for @assistantChatsRetry.
   ///
   /// In en, this message translates to:
@@ -1167,6 +1185,24 @@ abstract class AppLocalizations {
   /// **'x1000 rpm'**
   String get revScaleUnit;
 
+  /// No description provided for @formatHours.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get formatHours;
+
+  /// No description provided for @formatMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get formatMinutes;
+
+  /// No description provided for @formatSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'s'**
+  String get formatSeconds;
+
   /// No description provided for @formatToday.
   ///
   /// In en, this message translates to:
@@ -1287,6 +1323,12 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get garageFaultsRetry;
 
+  /// No description provided for @garageFaultsCatalogNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Faults this bike can have, from its catalog. This list does not mean that one was detected.'**
+  String get garageFaultsCatalogNote;
+
   /// No description provided for @garageFaultsEmpty.
   ///
   /// In en, this message translates to:
@@ -1388,6 +1430,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{from} – {to}'**
   String logbookRange(String from, String to);
+
+  /// No description provided for @logbookNoRides.
+  ///
+  /// In en, this message translates to:
+  /// **'No rides yet.'**
+  String get logbookNoRides;
 
   /// No description provided for @logbookNoRidesInRange.
   ///
@@ -1593,23 +1641,29 @@ abstract class AppLocalizations {
   /// **'invalid request'**
   String get logbookBringupInvalid;
 
-  /// No description provided for @logbookBringupUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'server unavailable'**
-  String get logbookBringupUnavailable;
-
-  /// No description provided for @logbookBringupFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'request failed'**
-  String get logbookBringupFailed;
-
   /// No description provided for @logbookSettingsReadFailed.
   ///
   /// In en, this message translates to:
   /// **'Could not read the server settings.'**
   String get logbookSettingsReadFailed;
+
+  /// No description provided for @logbookErrorUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check that it is on and that the phone can reach its network.'**
+  String get logbookErrorUnreachable;
+
+  /// No description provided for @logbookErrorNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is not ready: {detail}'**
+  String logbookErrorNotReady(String detail);
+
+  /// No description provided for @logbookErrorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The request failed: {detail}'**
+  String logbookErrorFailed(String detail);
 
   /// No description provided for @logbookNoBringupAnswer.
   ///
@@ -1994,6 +2048,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get logbookCompareDone;
+
+  /// No description provided for @rideLiveOtherBike.
+  ///
+  /// In en, this message translates to:
+  /// **'Your paired bike was not found, but another one is nearby. To switch, forget the paired bike in Settings.'**
+  String get rideLiveOtherBike;
 
   /// No description provided for @rideLiveOpenRecord.
   ///
@@ -3217,7 +3277,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHosts.
   ///
   /// In en, this message translates to:
-  /// **'Hosts (vehicle-server)'**
+  /// **'Hosts'**
   String get settingsHosts;
 
   /// No description provided for @settingsAddHost.
@@ -3351,6 +3411,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload'**
   String get settingsUpload;
+
+  /// No description provided for @settingsPairedBike.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired bike'**
+  String get settingsPairedBike;
+
+  /// No description provided for @settingsPairedBikeId.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike ending in {id}'**
+  String settingsPairedBikeId(String id);
+
+  /// No description provided for @settingsPairedBikeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app connects only to this bike. Forget it before pairing a new board.'**
+  String get settingsPairedBikeHint;
+
+  /// No description provided for @settingsPairedBikeForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this bike'**
+  String get settingsPairedBikeForget;
 
   /// No description provided for @settingsWifiOnly.
   ///
@@ -3688,6 +3772,18 @@ abstract class AppLocalizations {
   /// **'The details were not accepted: {detail}'**
   String settingsAuthInvalid(String detail);
 
+  /// No description provided for @settingsAuthUsernameRule.
+  ///
+  /// In en, this message translates to:
+  /// **'The username needs 3 to 32 characters: a-z, 0-9, dot, underscore or hyphen.'**
+  String get settingsAuthUsernameRule;
+
+  /// No description provided for @settingsAuthPasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The password needs at least {count} characters.'**
+  String settingsAuthPasswordShort(int count);
+
   /// No description provided for @settingsAuthInvalidFallback.
   ///
   /// In en, this message translates to:
@@ -3879,6 +3975,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All saved facts deleted.'**
   String get settingsMemoryDeletedAll;
+
+  /// No description provided for @settingsMemorySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the change. The fact is unchanged.'**
+  String get settingsMemorySaveFailed;
+
+  /// No description provided for @settingsMemoryDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete. The saved facts are unchanged.'**
+  String get settingsMemoryDeleteFailed;
 
   /// No description provided for @settingsMemoryExport.
   ///

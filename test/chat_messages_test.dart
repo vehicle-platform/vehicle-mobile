@@ -79,6 +79,11 @@ void main() {
       ]);
     });
 
+    test('a number of things has no decimals', () {
+      final data = chatData({'count': 31, 'fault_count': 2, 'ratio': 2.5}, l);
+      expect([for (final d in data) d.value], ['31', '2', '2.5']);
+    });
+
     test('a ride summary shows only rider quantities with human labels', () {
       final data = chatData({
         'session_id': '20261118-090000-8394',

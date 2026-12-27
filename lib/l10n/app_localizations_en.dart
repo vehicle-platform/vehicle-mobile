@@ -222,7 +222,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantExample2 => 'Summary of the last ride';
 
   @override
-  String get assistantExample3 => 'Any recorded faults?';
+  String get assistantExample3 => 'What faults can this bike have?';
 
   @override
   String get assistantHint => 'Type a question';
@@ -232,6 +232,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantSend => 'Send';
+
+  @override
+  String get assistantMore => 'More';
 
   @override
   String get assistantClear => 'Clear conversation';
@@ -266,6 +269,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantModelNone => 'Not answered (no model)';
+
+  @override
+  String get assistantModelLocal => 'Local model';
 
   @override
   String assistantModelChipLabel(String text) {
@@ -457,6 +463,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantChatsLoadFailed => 'Could not load your conversations.';
 
   @override
+  String get assistantOlderChats => 'Show older conversations';
+
+  @override
   String get assistantChatsRetry => 'Try again';
 
   @override
@@ -621,6 +630,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get revScaleUnit => 'x1000 rpm';
 
   @override
+  String get formatHours => 'h';
+
+  @override
+  String get formatMinutes => 'min';
+
+  @override
+  String get formatSeconds => 's';
+
+  @override
   String get formatToday => 'Today';
 
   @override
@@ -688,6 +706,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get garageFaultsRetry => 'Retry';
 
   @override
+  String get garageFaultsCatalogNote =>
+      'Faults this bike can have, from its catalog. This list does not mean that one was detected.';
+
+  @override
   String get garageFaultsEmpty => 'The host lists no faults.';
 
   @override
@@ -744,6 +766,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String logbookRange(String from, String to) {
     return '$from – $to';
   }
+
+  @override
+  String get logbookNoRides => 'No rides yet.';
 
   @override
   String get logbookNoRidesInRange => 'No rides in this range.';
@@ -891,13 +916,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logbookBringupInvalid => 'invalid request';
 
   @override
-  String get logbookBringupUnavailable => 'server unavailable';
-
-  @override
-  String get logbookBringupFailed => 'request failed';
-
-  @override
   String get logbookSettingsReadFailed => 'Could not read the server settings.';
+
+  @override
+  String get logbookErrorUnreachable =>
+      'Could not reach the server. Check that it is on and that the phone can reach its network.';
+
+  @override
+  String logbookErrorNotReady(String detail) {
+    return 'The server is not ready: $detail';
+  }
+
+  @override
+  String logbookErrorFailed(String detail) {
+    return 'The request failed: $detail';
+  }
 
   @override
   String get logbookNoBringupAnswer =>
@@ -1121,6 +1154,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logbookCompareDone => 'Done';
+
+  @override
+  String get rideLiveOtherBike =>
+      'Your paired bike was not found, but another one is nearby. To switch, forget the paired bike in Settings.';
 
   @override
   String get rideLiveOpenRecord => 'Open the Record screen';
@@ -1800,7 +1837,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsHosts => 'Hosts (vehicle-server)';
+  String get settingsHosts => 'Hosts';
 
   @override
   String get settingsAddHost => 'Add host';
@@ -1873,6 +1910,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsUpload => 'Upload';
+
+  @override
+  String get settingsPairedBike => 'Paired bike';
+
+  @override
+  String settingsPairedBikeId(String id) {
+    return 'Bike ending in $id';
+  }
+
+  @override
+  String get settingsPairedBikeHint =>
+      'The app connects only to this bike. Forget it before pairing a new board.';
+
+  @override
+  String get settingsPairedBikeForget => 'Forget this bike';
 
   @override
   String get settingsWifiOnly => 'Upload only on Wi-Fi';
@@ -2084,6 +2136,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsAuthUsernameRule =>
+      'The username needs 3 to 32 characters: a-z, 0-9, dot, underscore or hyphen.';
+
+  @override
+  String settingsAuthPasswordShort(int count) {
+    return 'The password needs at least $count characters.';
+  }
+
+  @override
   String get settingsAuthInvalidFallback => 'invalid input';
 
   @override
@@ -2189,6 +2250,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMemoryDeletedAll => 'All saved facts deleted.';
+
+  @override
+  String get settingsMemorySaveFailed =>
+      'Could not save the change. The fact is unchanged.';
+
+  @override
+  String get settingsMemoryDeleteFailed =>
+      'Could not delete. The saved facts are unchanged.';
 
   @override
   String get settingsMemoryExport => 'Export my chats';

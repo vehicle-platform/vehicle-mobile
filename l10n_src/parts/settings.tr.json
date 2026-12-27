@@ -49,7 +49,7 @@
       }
     }
   },
-  "settingsHosts": "Sunucular (vehicle-server)",
+  "settingsHosts": "Sunucular",
   "settingsAddHost": "Sunucu ekle",
   "settingsEditHost": "Sunucuyu düzenle",
   "settingsDeleteHost": "Sunucuyu sil",
@@ -79,6 +79,10 @@
   "settingsEnterName": "Bir ad gir",
   "settingsEnterUrl": "Sunucu adresini gir",
   "settingsUpload": "Yükleme",
+  "settingsPairedBike": "Eşleşmiş motor",
+  "settingsPairedBikeId": "Sonu {id} olan motor",
+  "settingsPairedBikeHint": "Uygulama yalnızca bu motora bağlanır. Yeni bir kart eşleştirmeden önce bunu unutun.",
+  "settingsPairedBikeForget": "Bu motoru unut",
   "settingsWifiOnly": "Yalnızca Wi-Fi ile yükle",
   "settingsWifiOnlyHint": "Oturum arşivleri birkaç MB olabilir; varsayılan olarak mobil veri kullanılmaz.",
   "settingsReadAnswers": "Cevapları sesli oku",
@@ -219,6 +223,15 @@
       }
     }
   },
+  "settingsAuthUsernameRule": "Kullanıcı adı 3-32 karakter olmalı: a-z, 0-9, nokta, alt çizgi veya tire.",
+  "settingsAuthPasswordShort": "Parola en az {count} karakter olmalı.",
+  "@settingsAuthPasswordShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsAuthInvalidFallback": "geçersiz giriş",
   "settingsAuthNotSupported": "Bu sunucu hesap girişini desteklemiyor. Gelişmiş bölümünden cihaz token'ı ile bağlan.",
   "settingsAuthRequestFailed": "İstek başarısız: {detail}",
@@ -258,6 +271,8 @@
   "settingsMemoryDeleteAllTitle": "Tüm kayıtlı bilgiler silinsin mi?",
   "settingsMemoryDeleteAllBody": "Asistanın hafızasındaki tüm kayıtlı bilgiler sunucudan silinir.",
   "settingsMemoryDeletedAll": "Tüm kayıtlı bilgiler silindi.",
+  "settingsMemorySaveFailed": "Değişiklik kaydedilemedi. Bilgi eskisi gibi duruyor.",
+  "settingsMemoryDeleteFailed": "Silinemedi. Kayıtlı bilgiler duruyor.",
   "settingsMemoryExport": "Sohbetlerimi dışa aktar",
   "settingsMemoryExportSubtitle": "Tüm sohbetleri ve hafıza bilgilerini JSON olarak indir veya paylaş.",
   "settingsMemoryExportDone": "Sohbet dışa aktarımı hazır.",

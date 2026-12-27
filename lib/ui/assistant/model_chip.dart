@@ -9,11 +9,13 @@ import 'package:vehicle_mobile/ui/settings/assistant_model_screen.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
 
 /// `label · model` of the selected provider (D-127 item 1). The model falls
-/// back to the provider's default model when the user never picked one.
-String activeModelText(
-    AssistantChoice choice, List<AssistantProvider> providers) {
+/// back to the provider's default model when the user never picked one. The
+/// server names the local model in English only, so [localLabel] replaces it.
+String activeModelText(AssistantChoice choice, List<AssistantProvider> providers,
+    {required String localLabel}) {
   final provider = providers.where((p) => p.id == choice.provider).firstOrNull;
-  final label = provider?.label ?? choice.provider;
+  final label =
+      choice.isLocal ? localLabel : provider?.label ?? choice.provider;
   final model = (choice.model?.isNotEmpty ?? false)
       ? choice.model
       : provider?.defaultModel;
@@ -39,7 +41,7 @@ class ActiveModelChip extends StatefulWidget {
 class _ActiveModelChipState extends State<ActiveModelChip> {
   late final AssistantProviderClient _client =
       widget.client ?? AssistantProviderClient();
-  String? _text;
+  (AssistantChoice, List<AssistantProvider>)? _active;
 
   @override
   void initState() {
@@ -55,7 +57,7 @@ class _ActiveModelChipState extends State<ActiveModelChip> {
   }
 
   Future<void> _load() async {
-    String? text;
+    (AssistantChoice, List<AssistantProvider>)? active;
     try {
       final target = await _target();
       if (target != null) {
@@ -64,13 +66,13 @@ class _ActiveModelChipState extends State<ActiveModelChip> {
         if (choice.isSuccess) {
           final providers =
               await _client.providers(baseUrl: target.$1, token: target.$2);
-          text = activeModelText(choice.value!, providers.value ?? const []);
+          active = (choice.value!, providers.value ?? const []);
         }
       }
     } catch (_) {
-      text = null;
+      active = null;
     }
-    if (mounted) setState(() => _text = text);
+    if (mounted) setState(() => _active = active);
   }
 
   Future<void> _open() async {
@@ -84,8 +86,10 @@ class _ActiveModelChipState extends State<ActiveModelChip> {
 
   @override
   Widget build(BuildContext context) {
-    final text = _text;
-    if (text == null) return const SizedBox.shrink();
+    final active = _active;
+    if (active == null) return const SizedBox.shrink();
+    final text = activeModelText(active.$1, active.$2,
+        localLabel: context.l10n.assistantModelLocal);
     final t = context.vehicle;
     return Semantics(
       button: true,

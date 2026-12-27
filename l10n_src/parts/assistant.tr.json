@@ -2,10 +2,11 @@
   "assistantGreeting": "Merhaba, ben Kanthaka. Ne öğrenmek istersin?",
   "assistantExample1": "Son sürüşüm nasıldı?",
   "assistantExample2": "Son sürüşün özeti",
-  "assistantExample3": "Kayıtlı arızalar var mı?",
+  "assistantExample3": "Bu motosiklette hangi arızalar olabilir?",
   "assistantHint": "Bir soru yaz",
   "assistantHintListening": "Dinliyorum...",
   "assistantSend": "Gönder",
+  "assistantMore": "Diğer",
   "assistantClear": "Konuşmayı temizle",
   "assistantRideChip": "Sürüş {id}",
   "@assistantRideChip": {
@@ -30,6 +31,7 @@
   "assistantSourceError": "Hata",
   "assistantModelTemplate": "Şablon yanıt (model yok)",
   "assistantModelNone": "Yanıtlanmadı (model yok)",
+  "assistantModelLocal": "Yerel model",
   "assistantModelChipLabel": "Asistan modeli: {text}",
   "@assistantModelChipLabel": {
     "placeholders": {
@@ -152,6 +154,7 @@
   "assistantDeleteFailed": "Sohbet silinemedi.",
   "assistantSearchFailed": "Arama başarısız oldu. Tekrar dene.",
   "assistantChatsLoadFailed": "Sohbetlerin yüklenemedi.",
+  "assistantOlderChats": "Eski sohbetleri göster",
   "assistantChatsRetry": "Tekrar dene",
   "assistantYou": "Sen",
   "assistantListening": "Dinliyor",

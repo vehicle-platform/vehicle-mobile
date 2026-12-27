@@ -91,15 +91,17 @@ class RiderFormat {
   String duration(num seconds) {
     if (!seconds.isFinite || seconds < 0) return '–';
     final total = seconds.round();
-    if (total < 60) return '$total s';
+    if (total < 60) return '$total ${l.formatSeconds}';
     final minutes = total ~/ 60;
     final rest = total % 60;
     if (total < 3600) {
-      return '$minutes min ${rest.toString().padLeft(2, '0')} s';
+      return '$minutes ${l.formatMinutes} '
+          '${rest.toString().padLeft(2, '0')} ${l.formatSeconds}';
     }
     final hours = total ~/ 3600;
     final hourMinutes = (total % 3600) ~/ 60;
-    return '$hours h ${hourMinutes.toString().padLeft(2, '0')} min';
+    return '$hours ${l.formatHours} '
+        '${hourMinutes.toString().padLeft(2, '0')} ${l.formatMinutes}';
   }
 
   /// Formats [t] with [pattern] in the active locale; when that locale's date
@@ -120,8 +122,9 @@ class RiderFormat {
   String day(DateTime t) {
     final local = t.toLocal();
     final now = _now().toLocal();
-    final diff = DateTime(now.year, now.month, now.day)
-        .difference(DateTime(local.year, local.month, local.day))
+    // Calendar days in UTC: a local day is 23 or 25 h at a clock change.
+    final diff = DateTime.utc(now.year, now.month, now.day)
+        .difference(DateTime.utc(local.year, local.month, local.day))
         .inDays;
     if (diff == 0) return l.formatToday;
     if (diff == 1) return l.formatYesterday;

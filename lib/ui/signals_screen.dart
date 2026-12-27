@@ -451,7 +451,7 @@ class _SignalRow extends StatelessWidget {
             runSpacing: Spacing.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(_kindText(l).toUpperCase(),
+              Text(upperFor(context, _kindText(l)),
                   style: theme.textTheme.labelSmall
                       ?.copyWith(color: t.textSecondary, letterSpacing: 0.6)),
               if (view != null) StateChip(view.state, nrc: view.nrc),

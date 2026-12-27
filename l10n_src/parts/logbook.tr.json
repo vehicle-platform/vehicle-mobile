@@ -23,6 +23,7 @@
       }
     }
   },
+  "logbookNoRides": "Henüz sürüş yok.",
   "logbookNoRidesInRange": "Bu aralıkta sürüş yok.",
   "logbookSkippedHint": "{count, plural, =1{Özeti kayıtlı olmayan 1 oturum atlandı.} other{Özeti kayıtlı olmayan {count} oturum atlandı.}}",
   "@logbookSkippedHint": {
@@ -164,9 +165,10 @@
   "logbookBringupUnauthorized": "Yetkisiz: Ayarlar'daki API anahtarını kontrol et.",
   "logbookBringupNotFound": "sunucuda bu oturum yok (önce yükle)",
   "logbookBringupInvalid": "geçersiz istek",
-  "logbookBringupUnavailable": "sunucu kullanılamıyor",
-  "logbookBringupFailed": "istek başarısız",
   "logbookSettingsReadFailed": "Sunucu ayarları okunamadı.",
+  "logbookErrorUnreachable": "Sunucuya ulaşılamadı. Açık olduğunu ve telefonun aynı ağa eriştiğini kontrol et.",
+  "logbookErrorNotReady": "Sunucu hazır değil: {detail}",
+  "logbookErrorFailed": "İstek başarısız: {detail}",
   "logbookNoBringupAnswer": "Sunucu devreye alma yanıtı döndürmedi.",
   "logbookNoChecks": "Sunucu bu kapı için kontrol döndürmedi.",
   "logbookChecks": "Kontroller",

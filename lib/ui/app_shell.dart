@@ -155,11 +155,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         NotificationCenter(
             locale: () => _localeCode,
             announcer: CriticalAnnouncer(
-                speak: _voice.speak,
+                speak: _voice.speakAlert,
                 sentences: () => AnnouncerSentences.fromL10n(context.l10n)));
     _center.start();
     _alertAnnouncer = CriticalAnnouncer(
-        speak: _voice.speak,
+        speak: _voice.speakAlert,
         sentences: () => AnnouncerSentences.fromL10n(context.l10n));
     _alertVoice = AlertVoice(
       announcer: _alertAnnouncer,
@@ -308,8 +308,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     super.didChangeDependencies();
     // Speech recognition, the voice and the stored notification texts follow
     // the app language.
+    final before = _localeCode;
     _localeCode = Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
     _voice.localeTag = voiceTagFor(_localeCode);
+    if (_localeCode != before) {
+      // The server writes the alert and inbox texts: ask again.
+      _alerts.restart();
+      unawaited(_center.refresh(full: true));
+    }
   }
 
   @override
@@ -569,7 +575,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         if (wide)
                           _RailAction(
                             icon: Icons.search,
-                            label: l.commandBarShortcut,
+                            label: commandBarShortcutText(l),
                             onTap: _openCommandBar,
                           ),
                         _RailAction(

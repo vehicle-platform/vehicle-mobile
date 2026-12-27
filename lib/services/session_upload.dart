@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:archive/archive.dart';
 
 import 'package:vehicle_mobile/services/app_settings.dart';
 import 'package:vehicle_mobile/services/network_info.dart';
-import 'package:vehicle_mobile/services/session_recorder.dart' show DocumentsDirProvider, resolveSessionsRootDir;
+import 'package:vehicle_mobile/services/session_recorder.dart' show DocumentsDirProvider, SessionRecorder, resolveSessionsRootDir;
+import 'package:vehicle_mobile/services/session_recovery.dart';
 import 'package:vehicle_mobile/services/upload_client.dart';
 
 /// Per-session upload state, persisted as `<session>/upload.json`. This file
@@ -64,10 +66,18 @@ const List<String> sessionArchiveFileNames = [
 /// Builds the store-only-or-deflated zip archive for one session directory,
 /// containing exactly [sessionArchiveFileNames] (whichever of them exist) at
 /// the zip root. Never includes `upload.json`.
-Future<List<int>> buildSessionArchiveBytes(Directory sessionDir) async {
+///
+/// Runs in its own isolate: an hour of riding is tens of megabytes of CSV, and
+/// compressing it here would freeze the screen for seconds.
+Future<List<int>> buildSessionArchiveBytes(Directory sessionDir) {
+  final path = sessionDir.path; // the closure must hold nothing but the path
+  return Isolate.run(() => _zipSession(path));
+}
+
+Future<List<int>> _zipSession(String sessionPath) async {
   final archive = Archive();
   for (final name in sessionArchiveFileNames) {
-    final file = File('${sessionDir.path}/$name');
+    final file = File('$sessionPath/$name');
     if (!await file.exists()) continue;
     final bytes = await file.readAsBytes();
     archive.addFile(ArchiveFile(name, bytes.length, bytes));
@@ -130,14 +140,51 @@ class SessionUploader {
     await file.writeAsString(const JsonEncoder.withIndent('  ').convert(status.toJson()));
   }
 
-  /// Uploads [sessionId] using [settings]. Always leaves a status behind on
-  /// disk (uploading -> uploaded/failed), so a caller that dies mid-upload
-  /// leaves a truthful "failed"/"uploading" state rather than nothing.
+  /// Uploads [sessionId] using [settings] and returns the outcome of this
+  /// attempt; it never throws. A status always stays on disk (uploading ->
+  /// uploaded/failed), so a caller that dies mid-upload leaves a truthful state
+  /// rather than nothing. A failed repeat of an upload that already succeeded
+  /// leaves "uploaded" on disk: the server still has the session.
   Future<SessionUploadStatus> upload(String sessionId, AppSettings settings) async {
+    final before = await readStatus(sessionId);
+    SessionUploadStatus status;
+    var recorded = true;
+    try {
+      status = await _upload(sessionId, settings);
+    } catch (e) {
+      recorded = false;
+      status = SessionUploadStatus(
+        state: SessionUploadState.failed,
+        reason: 'could not prepare the upload: $e',
+      );
+    }
+    final keepUploaded =
+        before.state == SessionUploadState.uploaded && status.state != SessionUploadState.uploaded;
+    if (keepUploaded || !recorded) {
+      try {
+        await _writeStatus(sessionId, keepUploaded ? before : status);
+      } catch (_) {
+        // Storage full or the session was deleted meanwhile: the caller still
+        // gets the outcome.
+      }
+    }
+    return status;
+  }
+
+  Future<SessionUploadStatus> _upload(String sessionId, AppSettings settings) async {
     if (!settings.isServerConfigured) {
       const status = SessionUploadStatus(
         state: SessionUploadState.failed,
         reason: 'no server configured (set it in Settings)',
+      );
+      await _writeStatus(sessionId, status);
+      return status;
+    }
+
+    if (SessionRecorder.isRecordingSession(sessionId)) {
+      const status = SessionUploadStatus(
+        state: SessionUploadState.failed,
+        reason: 'still recording (stop the recording first)',
       );
       await _writeStatus(sessionId, status);
       return status;
@@ -175,6 +222,7 @@ class SessionUploader {
     try {
       await _writeStatus(sessionId, const SessionUploadStatus(state: SessionUploadState.uploading));
 
+      await recoverInterruptedSession(dir);
       final archiveBytes = await buildSessionArchiveBytes(dir);
 
       result = await _uploadClient.uploadSession(

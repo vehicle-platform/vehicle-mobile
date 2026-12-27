@@ -103,7 +103,56 @@ void main() {
     expect(find.byType(AlertBanner), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
-    await stream.close();
+    unawaited(stream.close());
+  });
+
+  testWidgets('a language change opens the alert stream again', (tester) async {
+    var opened = 0;
+    final streams = <StreamController<List<int>>>[];
+    final store = signedInStore();
+    final voice = VoiceController(
+      recognizer: FakeRecognizer(),
+      output: FakeOutput()..instant = true,
+      intercom: IntercomAudio(supported: false),
+    );
+    final alerts = AlertController(
+      settingsStore: store,
+      opener: (url, headers) async {
+        opened++;
+        final c = StreamController<List<int>>();
+        streams.add(c);
+        return c.stream;
+      },
+    );
+    final shell = AppShell(
+      settingsStore: store,
+      voice: voice,
+      alerts: alerts,
+      localNotifier: const NoopLocalNotifier(),
+      backgroundPull: false,
+    );
+    Widget app(String code) => MaterialApp(
+          theme: buildAppTheme(),
+          locale: Locale(code),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: shell,
+        );
+    await tester.pumpWidget(app('en'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(opened, 1);
+    await tester.pumpWidget(app('tr'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(opened, 2);
+    expect(alerts.connected, isTrue);
+
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets(
@@ -175,7 +224,7 @@ void main() {
     expect(tester.getSize(appBar).height, plainHeight);
 
     await tester.pumpWidget(const SizedBox());
-    await stream.close();
+    unawaited(stream.close());
   });
 
   testWidgets('settings: a P1 type mutes only its voice, a P2 type can be hidden',

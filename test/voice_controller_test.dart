@@ -163,6 +163,80 @@ void main() {
     expect(c.state, VoiceState.idle);
   });
 
+  test('a warning during listening is read once the microphone is free',
+      () async {
+    final stt = FakeRecognizer();
+    final tts = FakeOutput();
+    final c = _controller(stt, tts);
+    await c.startListening();
+    final warning = c.speakAlert('Warning. Coolant temperature high');
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    expect(tts.spoken, isEmpty);
+    expect(c.state, VoiceState.listening);
+    stt.finalResult('how was my last ride');
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    expect(tts.spoken, ['Warning. Coolant temperature high']);
+    tts.finish();
+    expect(await warning, isTrue);
+    expect(c.state, VoiceState.idle);
+  });
+
+  test('an answer that arrives during a warning waits for its end', () async {
+    final tts = FakeOutput();
+    final c = _controller(FakeRecognizer(), tts);
+    final warning = c.speakAlert('Warning');
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    final answer = c.speak('Answer');
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    expect(tts.spoken, ['Warning']);
+    tts.finish();
+    expect(await warning, isTrue);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    expect(tts.spoken, ['Warning', 'Answer']);
+    tts.finish();
+    expect(await answer, isTrue);
+
+    // The same for an answer that is streamed.
+    final next = c.speakAlert('Next warning');
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    final stream = c.beginSpeech()..add('Streamed');
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    expect(tts.spoken.last, 'Next warning');
+    tts.finish();
+    expect(await next, isTrue);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    expect(tts.spoken.last, 'Streamed');
+    await stream.cancel();
+
+    // Stopping the speech also drops the answer that was waiting.
+    final second = c.speakAlert('Second warning');
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    final dropped = c.speak('Late answer');
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await c.stopSpeaking();
+    expect(await second, isFalse);
+    expect(await dropped, isFalse);
+    expect(tts.spoken, isNot(contains('Late answer')));
+  });
+
+  test('a button released while the microphone is prepared does not listen',
+      () async {
+    final stt = FakeRecognizer();
+    final c = _controller(stt, FakeOutput());
+    var repeats = 0;
+    c.onEmptyTap = () => repeats++;
+    final start = c.startListening();
+    while (c.state != VoiceState.preparing) {
+      await Future<void>.microtask(() {});
+    }
+    await c.stopListening(onEmpty: EmptyTranscript.repeat);
+    await start;
+    expect(c.state, VoiceState.idle);
+    expect(stt.listenCalls, 0);
+    expect(repeats, 1);
+    expect(c.error, isNull);
+  });
+
   test('tapping the mic while speaking stops the speech and starts listening',
       () async {
     final tts = FakeOutput();

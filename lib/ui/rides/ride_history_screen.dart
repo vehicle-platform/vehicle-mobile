@@ -95,7 +95,7 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
         _selected = _validSelection(result.data!);
       } else {
         _table = null;
-        _error = result.message ?? result.outcome.name;
+        _error = rideErrorText(context.l10n, result);
       }
     });
   }
@@ -245,7 +245,9 @@ class _RideHistoryScreenState extends State<RideHistoryScreen> {
                     height: constraints.maxHeight,
                     child: EmptyState(
                       icon: Icons.route_outlined,
-                      message: context.l10n.logbookNoRidesInRange,
+                      message: _from == null && _to == null
+                          ? context.l10n.logbookNoRides
+                          : context.l10n.logbookNoRidesInRange,
                       hint: table.skipped > 0
                           ? context.l10n.logbookSkippedHint(table.skipped)
                           : null,
