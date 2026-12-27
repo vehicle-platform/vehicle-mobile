@@ -103,7 +103,7 @@ void main() {
     expect(find.byType(AlertBanner), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
-    await stream.close();
+    unawaited(stream.close());
   });
 
   testWidgets(
@@ -175,7 +175,7 @@ void main() {
     expect(tester.getSize(appBar).height, plainHeight);
 
     await tester.pumpWidget(const SizedBox());
-    await stream.close();
+    unawaited(stream.close());
   });
 
   testWidgets('settings: a P1 type mutes only its voice, a P2 type can be hidden',

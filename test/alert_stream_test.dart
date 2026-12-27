@@ -139,11 +139,14 @@ void main() {
       Duration p1 = const Duration(seconds: 30),
       Duration p2 = const Duration(seconds: 12),
       String? Function()? locale,
+      Duration idle = alertStreamIdleTimeout,
+      AlertOpener? opener,
     }) {
       reconnects = 0;
       return AlertController(
         settingsStore: signedInStore(),
-        opener: server.open,
+        opener: opener ?? server.open,
+        idleTimeout: idle,
         onReconnect: () async => reconnects++,
         onSpeak: (a) async => spoken.add(a.text),
         locale: locale,
@@ -241,6 +244,59 @@ void main() {
       server.send(_event('alert', _alert(rule: 'ALR-002', cls: 'P2', speak: false, id: 11)));
       await _settle();
       expect(c.banner, isNull, reason: 'muted P2 is not shown live');
+    });
+
+    test('stop closes the connection at once, also between two alerts',
+        () async {
+      final c = make();
+      addTearDown(c.dispose);
+      c.start();
+      await _settle();
+      server.send(': heartbeat\n\n');
+      await _settle();
+      c.stop();
+      await _settle();
+      expect(server.streams.single.hasListener, isFalse);
+    });
+
+    test('a silent stream is closed and opened again; heartbeats keep it',
+        () async {
+      final c = make(idle: const Duration(milliseconds: 300));
+      addTearDown(c.dispose);
+      c.start();
+      await _settle();
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        server.send(': heartbeat\n\n');
+      }
+      expect(server.streams, hasLength(1));
+
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      expect(server.streams, hasLength(2));
+      expect(server.streams.first.hasListener, isFalse);
+      expect(c.connected, isTrue);
+    });
+
+    test('a server that never answers the request does not block a retry',
+        () async {
+      final late = Completer<Stream<List<int>>>();
+      var calls = 0;
+      final c = make(
+        idle: const Duration(milliseconds: 100),
+        opener: (url, headers) =>
+            calls++ == 0 ? late.future : server.open(url, headers),
+      );
+      addTearDown(c.dispose);
+      c.start();
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      expect(calls, 2);
+      expect(c.connected, isTrue);
+
+      var closed = false;
+      late.complete(
+          StreamController<List<int>>(onCancel: () => closed = true).stream);
+      await _settle();
+      expect(closed, isTrue, reason: 'the late stream is not left open');
     });
 
     test('reconnects with backoff and pulls the inbox again (no replay)',
