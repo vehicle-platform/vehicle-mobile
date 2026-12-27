@@ -77,21 +77,36 @@ class NotificationCenter extends ChangeNotifier {
     if (_pulling || _disposed) return;
     _pulling = true;
     try {
-      final result = await sync.pull(full: full || !_loadedOnce, locale: locale);
+      final pullAll = full || !_loadedOnce;
+      final result = await sync.pull(full: pullAll, locale: locale);
       if (_disposed) return;
       switch (result.state) {
         case SyncState.ok:
+          final fresh = [...result.fresh];
+          var complete = true;
           if (_hostId != result.hostId) {
             _items.clear();
             _hostId = result.hostId;
+            if (!pullAll) {
+              // Another host became active: its older entries are missing.
+              final all = await sync.pull(full: true, locale: locale);
+              if (_disposed) return;
+              complete = all.state == SyncState.ok && all.hostId == _hostId;
+              if (complete) {
+                for (final n in all.fetched) {
+                  _items[n.id] = n;
+                }
+                fresh.addAll(all.fresh);
+              }
+            }
           }
           _available = true;
           _signedOut = false;
-          _loadedOnce = true;
+          _loadedOnce = complete;
           for (final n in result.fetched) {
             _items[n.id] = n;
           }
-          for (final n in result.fresh) {
+          for (final n in fresh) {
             if (n.isCritical && !n.read) {
               unawaited(announcer?.announce(
                   HighSeverityFaultEvent(id: 'n${n.id}', title: n.title)));

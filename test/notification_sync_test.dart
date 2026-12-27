@@ -6,6 +6,8 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:vehicle_mobile/services/app_settings.dart';
+import 'package:vehicle_mobile/services/host_resolver.dart';
+import 'package:vehicle_mobile/services/host_store.dart';
 import 'package:vehicle_mobile/services/notifications/notification_center.dart';
 import 'package:vehicle_mobile/services/notifications/notification_store.dart';
 import 'package:vehicle_mobile/services/notifications/notification_sync.dart';
@@ -13,6 +15,7 @@ import 'package:vehicle_mobile/services/notifications_client.dart';
 import 'package:vehicle_mobile/services/voice/critical_announcer.dart';
 
 import 'notifications_client_test.dart' show note;
+import 'support/memory_secrets.dart';
 import 'support/signed_in.dart';
 
 /// Serves a growing inbox honouring since_id / limit like the server.
@@ -168,6 +171,37 @@ void main() {
       expect(c.unreadCount, 1);
       await c.markAllRead();
       expect(c.unreadCount, 0);
+      c.dispose();
+    });
+
+    test('switching to another host shows its whole inbox', () async {
+      final secrets = MemorySecrets();
+      signedInStore(secrets: secrets);
+      secrets.values[HostStore.tokenKey('h2')] = 'tok2';
+      SharedPreferences.setMockInitialValues({
+        'hosts.v1': jsonEncode([
+          for (final id in ['h1', 'h2'])
+            {'id': id, 'name': id, 'base_url': 'https://$id.example.test'}
+        ]),
+        'notifications.h2.last_id': 2, // seen in an earlier session
+      });
+      var reachable = 'h1.example.test';
+      store = AppSettingsStore(
+          secrets: secrets,
+          probeClient: MockClient((req) async =>
+              http.Response('', req.url.host == reachable ? 200 : 503)));
+      HostResolver.invalidate();
+      addTearDown(HostResolver.invalidate);
+      server.all.addAll([note(1), note(2), note(3, severity: 'critical')]);
+      final c = center();
+      await c.refresh();
+      spoken.clear();
+
+      reachable = 'h2.example.test';
+      HostResolver.invalidate();
+      await c.refresh();
+      expect(c.items.map((n) => n.id), [3, 2, 1]);
+      expect(spoken, isEmpty); // announced for h1 under the same id
       c.dispose();
     });
 
