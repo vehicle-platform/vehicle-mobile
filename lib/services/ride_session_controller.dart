@@ -45,6 +45,9 @@ class RideSessionController implements RideSessionPort {
   @override
   bool get isRecording => recorder.isRecording;
 
+  @override
+  String? get sessionId => isRecording ? recorder.currentSessionId : null;
+
   void _onRecorderChanged() {
     RecordingActivity.active.value = recorder.isRecording;
   }
