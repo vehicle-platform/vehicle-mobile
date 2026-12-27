@@ -12,6 +12,7 @@ import 'package:vehicle_mobile/models/imu_block.dart';
 import 'package:vehicle_mobile/models/session_meta.dart';
 import 'package:vehicle_mobile/models/telemetry_data.dart';
 import 'package:vehicle_mobile/models/vehicle_signal_block.dart';
+import 'package:vehicle_mobile/services/app_version.dart';
 import 'package:vehicle_mobile/services/line_file.dart';
 
 /// Provides the platform's app-documents directory. Overridden in tests so
@@ -444,6 +445,7 @@ class SessionRecorder extends ChangeNotifier {
     final finalMeta = meta.copyWith(
       sessionId: sessionId,
       createdUtc: nowUtc.toIso8601String(),
+      appVersion: await readAppVersion(),
     );
 
     final root = await resolveSessionsRootDir(_documentsDirProvider);
