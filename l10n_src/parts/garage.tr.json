@@ -26,6 +26,7 @@
   "garageFaultsLoading": "Arızalar yükleniyor...",
   "garageFaultsNoServer": "vehicle-server ayarlanmamış. Ayarlar'dan cihaz anahtarıyla bir sunucu ekle.",
   "garageFaultsRetry": "Tekrar dene",
+  "garageFaultsCatalogNote": "Bu motosiklette olabilecek arızaların kataloğu. Bu liste, bir arızanın tespit edildiği anlamına gelmez.",
   "garageFaultsEmpty": "Sunucu hiç arıza listelemiyor.",
   "garageAnnounceAdviseStop": "Güvenli bir yerde dur ve motoru kontrol ettir.",
   "garageAnnounceFault": "Yüksek öncelikli uyarı: {title}. Güvenli bir yerde dur ve motoru kontrol ettir.",

@@ -2,7 +2,7 @@
   "assistantGreeting": "Hello, I am Kanthaka. What would you like to know?",
   "assistantExample1": "How was my last ride?",
   "assistantExample2": "Summary of the last ride",
-  "assistantExample3": "Any recorded faults?",
+  "assistantExample3": "What faults can this bike have?",
   "assistantHint": "Type a question",
   "assistantHintListening": "Listening...",
   "assistantSend": "Send",
