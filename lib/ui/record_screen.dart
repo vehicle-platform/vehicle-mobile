@@ -230,8 +230,10 @@ class _RecordScreenState extends State<RecordScreen> {
     );
   }
 
+  /// Accepts "72.5" and "72,5": the number keyboard of many languages (Turkish
+  /// too) offers only the comma.
   double? _parseDouble(String text) =>
-      text.trim().isEmpty ? null : double.tryParse(text.trim());
+      double.tryParse(text.trim().replaceAll(',', '.'));
 
   SessionMeta _buildMetaFromForm() {
     return SessionMeta(
