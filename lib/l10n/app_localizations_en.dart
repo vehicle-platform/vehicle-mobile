@@ -621,6 +621,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get revScaleUnit => 'x1000 rpm';
 
   @override
+  String get formatHours => 'h';
+
+  @override
+  String get formatMinutes => 'min';
+
+  @override
+  String get formatSeconds => 's';
+
+  @override
   String get formatToday => 'Today';
 
   @override

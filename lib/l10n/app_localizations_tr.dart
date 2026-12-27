@@ -621,6 +621,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get revScaleUnit => 'x1000 dev/dk';
 
   @override
+  String get formatHours => 'sa';
+
+  @override
+  String get formatMinutes => 'dk';
+
+  @override
+  String get formatSeconds => 'sn';
+
+  @override
   String get formatToday => 'Bugün';
 
   @override
