@@ -118,6 +118,19 @@ void main() {
     expect(controller.state, isA<AppUpdateReadyToInstall>());
   });
 
+  test('a second tap or a check during the start does not run twice',
+      () async {
+    await controller.check();
+    final first = controller.startUpdate();
+    final second = controller.startUpdate();
+    final check = controller.check();
+    await Future.wait([first, second, check]);
+    expect(fetcher.calls, ['download', 'verify']);
+    expect(port.calls.where((c) => c.startsWith('install:')), hasLength(1));
+    expect(latestCalls, 1);
+    expect(controller.state, isA<AppUpdateReadyToInstall>());
+  });
+
   test('SHA mismatch rejects, nothing is installed', () async {
     fetcher.verdict = ApkVerdict.hashMismatch;
     await controller.check();
