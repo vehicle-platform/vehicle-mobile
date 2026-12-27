@@ -25,6 +25,7 @@ import 'package:vehicle_mobile/ui/assistant/ride_voice_view.dart';
 import 'package:vehicle_mobile/ui/rides/quantities.dart';
 import 'package:vehicle_mobile/ui/widgets/cockpit.dart';
 import 'package:vehicle_mobile/ui/assistant/voice_widgets.dart';
+import 'package:vehicle_mobile/ui/shell/command_bar.dart';
 import 'package:vehicle_mobile/ui/shell/shell_scope.dart';
 import 'package:vehicle_mobile/ui/theme/app_theme.dart';
 import 'package:vehicle_mobile/ui/theme/layout.dart';
@@ -744,7 +745,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     ]);
   }
 
-  /// The conversation list with the Cmd+K search bar on top (wide layout).
+  /// The conversation list with the search bar on top (wide layout).
   Widget _sidebar() {
     final t = context.vehicle;
     final shell = ShellScope.maybeOf(context);
@@ -774,7 +775,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
                               .bodySmall!
                               .copyWith(color: t.noData)),
                     ),
-                    Text('Cmd+K',
+                    Text(commandBarShortcutText(context.l10n),
                         style:
                             numberFace(12, FontWeight.w500, color: t.noData)),
                   ],

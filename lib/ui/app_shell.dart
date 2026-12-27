@@ -569,7 +569,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         if (wide)
                           _RailAction(
                             icon: Icons.search,
-                            label: l.commandBarShortcut,
+                            label: commandBarShortcutText(l),
                             onTap: _openCommandBar,
                           ),
                         _RailAction(
