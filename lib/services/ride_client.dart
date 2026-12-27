@@ -191,8 +191,8 @@ class RideClient {
 Uri _ridesUri(
     String baseUrl, DateTime? from, DateTime? to, List<String>? names) {
   final query = <String, String>{};
-  if (from != null) query['from'] = formatQueryDate(from);
-  if (to != null) query['to'] = formatQueryDate(to);
+  if (from != null) query['from'] = dayStartUtc(from);
+  if (to != null) query['to'] = dayEndUtc(to);
   if (names != null && names.isNotEmpty) query['names'] = names.join(',');
   final uri = Uri.parse('${_withoutTrailingSlash(baseUrl)}/rides');
   return query.isEmpty ? uri : uri.replace(queryParameters: query);
@@ -214,14 +214,17 @@ Uri _bringupUri(String baseUrl, String sessionId, String gate) {
       .replace(queryParameters: {'gate': gate});
 }
 
-/// `YYYY-MM-DD` of the calendar date as picked; vehicle-server reads it as
-/// that whole UTC day (`/rides` `from`/`to`, inclusive).
-String formatQueryDate(DateTime value) {
-  final year = value.year.toString().padLeft(4, '0');
-  final month = value.month.toString().padLeft(2, '0');
-  final day = value.day.toString().padLeft(2, '0');
-  return '$year-$month-$day';
-}
+/// First instant of the picked calendar day in the phone's time zone, as UTC.
+/// A bare date would be read by vehicle-server as the UTC day, which puts a
+/// ride shortly after local midnight on the day before.
+String dayStartUtc(DateTime day) =>
+    DateTime(day.year, day.month, day.day).toUtc().toIso8601String();
+
+/// Last instant of the picked calendar day (`/rides` `to` is inclusive).
+String dayEndUtc(DateTime day) => DateTime(day.year, day.month, day.day + 1)
+    .subtract(const Duration(microseconds: 1))
+    .toUtc()
+    .toIso8601String();
 
 String _withoutTrailingSlash(String url) =>
     url.endsWith('/') ? url.substring(0, url.length - 1) : url;
