@@ -23,6 +23,7 @@
       }
     }
   },
+  "logbookNoRides": "No rides yet.",
   "logbookNoRidesInRange": "No rides in this range.",
   "logbookSkippedHint": "{count, plural, =1{1 session without a stored summary skipped.} other{{count} sessions without a stored summary skipped.}}",
   "@logbookSkippedHint": {

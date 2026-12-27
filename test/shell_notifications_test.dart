@@ -354,6 +354,19 @@ void main() {
       expect(find.text('CL250'), findsOneWidget);
       expect(find.text('Add vehicle'), findsOneWidget);
 
+      // Enter in the code field sends the claim (the fake answers 204).
+      await tester.tap(find.text('Add vehicle'));
+      await tester.pumpAndSettle();
+      final fields = find.descendant(
+          of: find.byType(AlertDialog), matching: find.byType(TextField));
+      await tester.enterText(fields.first, 'veh-2');
+      await tester.enterText(fields.last, 'AAAA');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(calls, ['POST /vehicles/claim Bearer tok']);
+      calls.clear();
+
       await tester.tap(find.byKey(const ValueKey('logout')));
       await tester.pumpAndSettle();
       expect(calls, ['POST /auth/logout Bearer tok']);
